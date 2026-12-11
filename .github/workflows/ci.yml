@@ -12,7 +12,8 @@ jobs:
   native:
     name: Native (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
+    # Homebrew builds updated Intel dependencies from source.
+    timeout-minutes: ${{ matrix.arch == 'x86_64' && 120 || 30 }}
     strategy:
       fail-fast: false
       matrix:
