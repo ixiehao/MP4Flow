@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { shareImageMeta } from './share-image.mjs';
 
 export const tutorialContent = JSON.parse(await readFile(new URL('tutorials.json', import.meta.url), 'utf8'));
 export const guidePath = (slug, id) => (id === 'en' ? '' : `${id}/`) + `guides/${slug}/`;
@@ -30,10 +31,12 @@ export function renderGuide({ slug, language, languages, siteURL, styles, siteCo
   const editionsMeta = editions.map(edition => `<link rel="alternate" hreflang="${edition.locale}" href="${siteURL}${guidePath(slug, edition.id)}" />`).join('\n    ');
   const editionLinks = editions.map(edition => `<a href="${prefix}${guidePath(slug, edition.id)}" lang="${edition.locale}" hreflang="${edition.locale}"${edition.id === language.id ? ' aria-current="page"' : ''}>${edition.name}</a>`).join('');
   const title = `${story.title} | MP4Flow`;
-  const shareImage = siteURL + media.src;
-  const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: story.title, description: story.description, url: canonical, inLanguage: language.locale, image: shareImage };
+  const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: story.title, description: story.description, url: canonical, inLanguage: language.locale, image: siteURL + media.src };
+  const responsive = media.compact
+    ? ` srcset="${prefix}${media.compact.src} ${media.compact.width}w, ${prefix}${media.src} ${media.width}w" sizes="auto, (max-width: 760px) calc(100vw - 68px), 822px"`
+    : '';
   const illustration = `<figure class="guide-figure">
-    <img src="${prefix}${media.src}" width="${media.width}" height="${media.height}" alt="${escape(story.alt)}" decoding="async" />
+    <img src="${prefix}${media.src}"${responsive} width="${media.width}" height="${media.height}" alt="${escape(story.alt)}" loading="lazy" decoding="async" />
     <figcaption>${escape(story.caption)} <a href="${prefix}${media.src}">${escape(ui.image)}</a></figcaption>
   </figure>`;
   const illustrationIndex = slug === 'mkv-to-mp4' ? 2 : 1;
@@ -59,8 +62,9 @@ export function renderGuide({ slug, language, languages, siteURL, styles, siteCo
     <meta property="og:locale" content="${language.og}" />
     <meta property="og:title" content="${escape(title)}" />
     <meta property="og:description" content="${escape(story.description)}" />
-    <meta property="og:image" content="${shareImage}" />
-    <meta property="og:image:alt" content="${escape(story.alt)}" />
+    ${shareImageMeta(siteURL, language.id, siteCopy.stageAlt)}
+    <meta name="twitter:title" content="${escape(title)}" />
+    <meta name="twitter:description" content="${escape(story.description)}" />
     <link rel="icon" sizes="128x128" type="image/png" href="${prefix}assets/mp4flow-icon-128.png" />
     <link rel="stylesheet" href="${prefix}styles.css?v=${styles}" />
     <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>

@@ -42,7 +42,7 @@
         </div>
 
         <figure class="hero-stage" aria-label="{{stageLabel}}">
-          <img id="hero-app-screen" src="{{queueSource}}" width="{{queueWidth}}" height="{{queueHeight}}" alt="{{stageAlt}}" decoding="async" fetchpriority="high" />
+          <img id="hero-app-screen" src="{{queueSource}}" srcset="{{queueSourceSet}}" sizes="(max-width: 520px) calc(100vw - 30px), (max-width: 760px) min(648px, calc(100vw - 42px)), min(610px, calc(52vw - 46px))" width="{{queueWidth}}" height="{{queueHeight}}" alt="{{stageAlt}}" decoding="async" fetchpriority="high" />
         </figure>
       </section>
 
@@ -66,19 +66,19 @@
         <div class="feature-grid">
           <article class="feature-card" id="trim-video">
             <div class="feature-copy"><h3>{{toolTwoTitle}}</h3><p>{{toolTwoBody}}</p></div>
-            <div class="feature-media" id="demo-trim"><img src="{{trimSource}}" width="{{trimWidth}}" height="{{trimHeight}}" alt="{{toolTwoTitle}} — MP4Flow ({{languageName}})" loading="lazy" decoding="async" /></div>
+            <div class="feature-media" id="demo-trim"><img src="{{trimSource}}" srcset="{{trimSourceSet}}" sizes="auto, (max-width: 640px) min(440px, calc(100vw - 60px)), (max-width: 760px) calc(50vw - 62px), min(485px, calc(50vw - 64px))" width="{{trimWidth}}" height="{{trimHeight}}" alt="{{toolTwoTitle}} — MP4Flow ({{languageName}})" loading="lazy" decoding="async" /></div>
           </article>
           <article class="feature-card" id="crop-rotate">
             <div class="feature-copy"><h3>{{cropRotateTitle}}</h3><p>{{cropRotateBody}}</p></div>
-            <div class="feature-media" id="demo-crop"><img src="{{cropSource}}" width="{{cropWidth}}" height="{{cropHeight}}" alt="{{toolThreeTitle}} — MP4Flow ({{languageName}})" loading="lazy" decoding="async" /></div>
+            <div class="feature-media" id="demo-crop"><img src="{{cropSource}}" srcset="{{cropSourceSet}}" sizes="auto, (max-width: 640px) min(440px, calc(100vw - 60px)), (max-width: 760px) calc(50vw - 62px), min(485px, calc(50vw - 64px))" width="{{cropWidth}}" height="{{cropHeight}}" alt="{{toolThreeTitle}} — MP4Flow ({{languageName}})" loading="lazy" decoding="async" /></div>
           </article>
           <article class="feature-card" id="aspect-correction">
             <div class="feature-copy"><h3>{{aspectTitle}}</h3><p>{{aspectBody}}</p></div>
-            <div class="feature-media" id="demo-aspect"><img src="{{aspectSource}}" width="{{aspectWidth}}" height="{{aspectHeight}}" alt="{{aspectTitle}} — MP4Flow ({{languageName}})" loading="lazy" decoding="async" /></div>
+            <div class="feature-media" id="demo-aspect"><img src="{{aspectSource}}" srcset="{{aspectSourceSet}}" sizes="auto, (max-width: 640px) min(440px, calc(100vw - 60px)), (max-width: 760px) calc(50vw - 62px), min(485px, calc(50vw - 64px))" width="{{aspectWidth}}" height="{{aspectHeight}}" alt="{{aspectTitle}} — MP4Flow ({{languageName}})" loading="lazy" decoding="async" /></div>
           </article>
           <article class="feature-card" id="image-adjustments">
             <div class="feature-copy"><h3 id="light-denoise">{{adjustTitle}}</h3><p>{{adjustBody}}</p><p class="feature-note">{{adjustNote}}</p></div>
-            <div class="feature-media" id="demo-adjust"><img src="{{adjustSource}}" width="{{adjustWidth}}" height="{{adjustHeight}}" alt="{{adjustTitle}} — MP4Flow ({{languageName}})" loading="lazy" decoding="async" /></div>
+            <div class="feature-media" id="demo-adjust"><img src="{{adjustSource}}" srcset="{{adjustSourceSet}}" sizes="auto, (max-width: 640px) min(440px, calc(100vw - 60px)), (max-width: 760px) calc(50vw - 62px), min(485px, calc(50vw - 64px))" width="{{adjustWidth}}" height="{{adjustHeight}}" alt="{{adjustTitle}} — MP4Flow ({{languageName}})" loading="lazy" decoding="async" /></div>
           </article>
         </div>
 
@@ -90,7 +90,7 @@
             <p class="export-audio">{{exportDetail}}</p>
             <p class="feature-note">{{exportNote}}</p>
           </div>
-          <div class="feature-media" id="demo-export"><img src="{{exportSource}}" width="{{exportWidth}}" height="{{exportHeight}}" alt="{{exportTitle}} — MP4Flow ({{languageName}})" loading="lazy" decoding="async" /></div>
+          <div class="feature-media" id="demo-export"><img src="{{exportSource}}" srcset="{{exportSourceSet}}" sizes="auto, (max-width: 760px) min(454px, calc(100vw - 68px)), min(514px, calc(60vw - 110px))" width="{{exportWidth}}" height="{{exportHeight}}" alt="{{exportTitle}} — MP4Flow ({{languageName}})" loading="lazy" decoding="async" /></div>
         </article>
       </section>
 

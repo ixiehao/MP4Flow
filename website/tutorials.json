@@ -59,6 +59,7 @@
         "caption": "Completed means the MP4 is ready. The folder icon locates it in Finder.",
         "media": {
           "src": "assets/tutorials/v153-convert-en.webp",
+          "compact": { "src": "assets/tutorials/v153-convert-en-660.webp", "width": 660, "sha256": "992e381e31398b19b53e7cfc108f4efe46eda1376735ebbca67b561668e99ee5" },
           "width": 980,
           "height": 395,
           "sha256": "727167ed2cf2877893d99bd261388b8c57e3ad2e421f628c37f16a5ad951e92f"
@@ -86,6 +87,7 @@
         "caption": "队列显示「已完成」。点击该行的文件夹图标可在访达找到成品。",
         "media": {
           "src": "assets/tutorials/v153-convert-zh.webp",
+          "compact": { "src": "assets/tutorials/v153-convert-zh-660.webp", "width": 660, "sha256": "78505fa8c7c752f793f5d68c83a8b8f8bcebb9b8766d44e7d115d4e252d01e20" },
           "width": 980,
           "height": 395,
           "sha256": "1a0fd91bd3820cdffaf0f404841b85c8c9051e8f961334508895c8dd17282ac6"
@@ -113,6 +115,7 @@
         "caption": "「完了」と表示されたら、フォルダアイコンから Finder で出力を確認できます。",
         "media": {
           "src": "assets/tutorials/v153-convert-ja.webp",
+          "compact": { "src": "assets/tutorials/v153-convert-ja-660.webp", "width": 660, "sha256": "a8ad52329963663619284729fcfecdd4135f5a85221b871df5e13a3d4a330a4a" },
           "width": 980,
           "height": 395,
           "sha256": "484ae39377008cd8e718cc74c2266ee5b51570d11b498a314048425323697f09"

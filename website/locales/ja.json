@@ -34,7 +34,6 @@
   "footerLicense": "MIT ライセンス",
   "pageTitle": "MP4Flow｜Mac用の無料MP4動画変換ソフト",
   "pageDescription": "約3 MBの軽量なmacOSネイティブ動画変換アプリ。変換・結合・編集をMac内で完結。無料・オープンソース。FFmpegは別途インストール。",
-  "socialImageAlt": "Mac 用動画変換アプリ MP4Flow。Tears of Steel を表示した実際の英語版切り抜き画面",
   "installEyebrow": "初回のみの設定",
   "installTitle": "FFmpeg の導入",
   "installIntro": "MP4Flow を開き、メニューバーの「ヘルプ → 依存ツールを確認…」を選びます。",

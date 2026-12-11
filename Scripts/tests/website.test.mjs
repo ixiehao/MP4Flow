@@ -5,6 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { appVersion, buildSite, languages, localePath, readCatalogs, siteURL } from '../build-website.mjs';
+import { shareImagePath } from "../../website/share-image.mjs";
 import { guidePath, tutorialContent } from '../../website/tutorials.mjs';
 
 test('seven canonical pages are complete, crawlable and use matching real screenshots', async t => {
@@ -74,7 +75,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
       assert.equal(schema.mainEntityOfPage, schema.url);
       assert.equal(schema.softwareRequirements, 'FFmpeg; ffprobe');
       assert.equal(schema.image, `${siteURL}assets/mp4flow-app-icon.png`);
-      assert.equal(schema.screenshot.contentUrl, `${siteURL}assets/mp4flow-v150-queue-${language.id}.jpg`);
+      assert.equal(schema.screenshot.contentUrl, `${siteURL}assets/screens/mp4flow-v150-queue-${language.id}-1120.webp`);
       assert.equal(schema.screenshot.isBasedOn.license, 'https://creativecommons.org/licenses/by/3.0/');
       assert.equal(schema.screenshot.inLanguage, language.locale);
       assert.equal(schema.screenshot.caption, copy.stageAlt);
@@ -95,13 +96,16 @@ test('seven canonical pages are complete, crawlable and use matching real screen
       assert.ok(html.includes(catalogs[language.id].adjustNote));
       assert.equal(schema.offers.price, '0');
       const image = html.match(/id="hero-app-screen" src="([^"]+)"/)[1];
-      assert.ok(image.endsWith(`mp4flow-v150-queue-${language.id}.jpg`));
+      assert.ok(image.endsWith(`mp4flow-v150-queue-${language.id}-720.webp`));
       const bytes = await readFile(path.resolve(pageDir, image));
-      assert.equal(bytes.subarray(0, 3).toString('hex'), 'ffd8ff', 'valid JPEG capture');
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+      assert.match(html, /id="hero-app-screen"[^>]*fetchpriority="high"/);
+      assert.doesNotMatch(html, /id="hero-app-screen"[^>]*loading="lazy"/);
+      await checkShareImage(output, html, language.id);
       shots.add(bytes.toString('base64'));
       for (const state of ['crop', 'aspect', 'adjust', 'trim', 'export']) {
         assert.ok(features.includes(`id="demo-${state}"`), 'preserve existing shared feature links');
-        assert.ok(features.includes(`mp4flow-v150-${state}-${language.id}.jpg`));
+        assert.ok(features.includes(`mp4flow-v150-${state}-${language.id}-`));
       }
       assert.equal((features.match(/loading="lazy"/g) ?? []).length, 5);
       assert.equal((html.match(/https:\/\/mango.blender.org\/">Tears of Steel/g) ?? []).length, 1);
@@ -135,7 +139,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
     assert.ok(chinese.includes('rel="canonical" href="https://ixiehao.github.io/MP4Flow/zh/"'));
     assert.ok(legacyEnglish.includes('<html data-language="en" data-root="../" lang="en">'));
     assert.ok(legacyEnglish.includes('rel="canonical" href="https://ixiehao.github.io/MP4Flow/"'));
-    assert.ok(legacyEnglish.includes('id="hero-app-screen" src="../assets/mp4flow-v150-queue-en.jpg"'));
+    assert.ok(legacyEnglish.includes('id="hero-app-screen" src="../assets/screens/mp4flow-v150-queue-en-720.webp"'));
     assert.ok(legacyEnglish.includes('href="../zh/" lang="zh-CN"'));
     const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
     const chineseReadme = await readFile(new URL('../../README.zh-CN.md', import.meta.url), 'utf8');
@@ -201,39 +205,46 @@ test('builder refuses output paths outside its dedicated build directories', asy
   await assert.rejects(buildSite('/tmp/unrelated-content'), /Output must be/);
 });
 
-test('README derivatives are lossless transparent WebP files tied to the original captures', async () => {
-  const { screenshots, format } = JSON.parse(await readFile(new URL('../../docs/assets/readme/screenshots.json', import.meta.url)));
+async function checkShareImage(output, html, id) {
+  const image = shareImagePath(id);
+  const png = await readFile(path.join(output, image));
+  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+  assert.ok(png.length < 500 * 1024, 'allow detailed PNG share cards within a bounded size');
+  for (const [attribute, name] of [['property', 'og:image'], ['name', 'twitter:image']]) {
+    assert.ok(html.includes(`<meta ${attribute}="${name}" content="${siteURL}${image}"`));
+  }
+  assert.ok(html.includes('property="og:image:type" content="image/png"'));
+  assert.ok(html.includes('property="og:image:width" content="1200"'));
+  assert.ok(html.includes('property="og:image:height" content="630"'));
+}
+
+test('shared responsive screenshots are lossless transparent WebP assets with verified provenance', async () => {
+  const optimized = JSON.parse(await readFile(new URL('../../website/web-images.json', import.meta.url)));
   const originals = JSON.parse(await readFile(new URL('../../website/screenshots.json', import.meta.url))).screenshots;
-  assert.equal(format, 'lossless WebP');
-  assert.deepEqual(Object.keys(screenshots).sort(), Object.keys(originals).sort());
-  for (const [kind, localized] of Object.entries(screenshots)) {
+  assert.deepEqual(Object.keys(optimized).sort(), Object.keys(originals).sort());
+  for (const [kind, localized] of Object.entries(optimized)) {
     assert.deepEqual(Object.keys(localized).sort(), languages.map(x => x.id).sort());
     for (const { id } of languages) {
       const shot = localized[id];
-      assert.equal(shot.src, `mp4flow-v150-${kind}-${id}.webp`);
-      assert.equal(shot.source, 'website/' + originals[kind][id].src);
-      assert.equal(shot.sourceSHA256, originals[kind][id].sha256);
-      assert.equal(shot.width, originals[kind][id].width);
-      assert.equal(shot.height, originals[kind][id].height);
-      const bytes = await readFile(new URL('../../docs/assets/readme/' + shot.src, import.meta.url));
-      assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
-      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
-      assert.equal(createHash('sha256').update(bytes).digest('hex'), shot.sha256);
-      let frame;
-      for (let offset = 12; offset + 8 <= bytes.length;) {
-        const size = bytes.readUInt32LE(offset + 4);
-        if (bytes.toString('ascii', offset, offset + 4) === 'VP8L') {
-          assert.equal(bytes[offset + 8], 0x2f);
-          frame = bytes.readUInt32LE(offset + 9);
-          break;
-        }
-        offset += 8 + size + (size & 1);
+      const original = originals[kind][id];
+      assert.equal(shot.sourceSHA256, original.sha256);
+      assert.ok(shot.standard.width < shot.large.width && shot.large.width < original.width);
+      for (const variant of [shot.standard, shot.large]) {
+        const bytes = await readFile(new URL('../../website/' + variant.src, import.meta.url));
+        assert.equal(bytes.length, variant.bytes);
+        assert.equal(createHash('sha256').update(bytes).digest('hex'), variant.sha256);
+        assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
+        assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+        assert.equal(bytes.toString('ascii', 12, 16), 'VP8L');
+        assert.equal(bytes[20], 0x2f);
+        const frame = bytes.readUInt32LE(21);
+        assert.equal((frame & 0x3fff) + 1, variant.width);
+        assert.equal(((frame >>> 14) & 0x3fff) + 1, variant.height);
+        assert.equal((frame >>> 28) & 1, 1, 'corners must use transparency');
+        assert.equal(variant.height, Math.round(original.height * variant.width / original.width));
       }
-      assert.notEqual(frame, undefined, 'use lossless image data');
-      assert.equal((frame & 0x3fff) + 1, shot.width);
-      assert.equal(((frame >>> 14) & 0x3fff) + 1, shot.height);
-      assert.equal((frame >>> 28) & 1, 1, 'corners must use transparency');
-      assert.ok(bytes.length < shot.pngBytes, 'prefer the smaller lossless web format');
     }
   }
 });
@@ -279,7 +290,13 @@ test('seven READMEs cover all ten features and use current App action names', as
     assert.match(readme, /HDR/);
     assert.ok((readme.match(/https:\/\/github\.com\/ixiehao\/MP4Flow\/releases\/latest/g) ?? []).length >= 2, language.id);
     assert.doesNotMatch(readme, /releases\/download\/v\d/);
-    for (const kind of ['queue', 'trim', 'crop', 'aspect', 'adjust', 'export']) assert.ok(readme.includes(`docs/assets/readme/mp4flow-v150-${kind}-${language.id}.webp`));
+    const paths = [...readme.matchAll(/<img src="(website\/assets\/screens\/[^"]+)" alt="[^"]+" width="(\d+)"/g)];
+    assert.equal(paths.length, 6);
+    for (const [, image, width] of paths) {
+      assert.match(image, new RegExp(`-${language.id}-\\d+\\.webp$`));
+      assert.ok(Number(width) <= 790);
+      assert.ok(await stat(new URL('../../' + image, import.meta.url)));
+    }
     assert.match(readme, /https:\/\/mango\.blender\.org\//);
     assert.match(readme, /https:\/\/creativecommons\.org\/licenses\/by\/3\.0\//);
     assert.doesNotMatch(readme, /mp4flow-v130/);

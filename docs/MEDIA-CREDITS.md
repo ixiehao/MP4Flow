@@ -46,12 +46,10 @@ licence.
 - [`website/screenshots.json`](../website/screenshots.json) records exact image
   dimensions and SHA-256 hashes. Originals and local capture records remain
   outside the published site.
-- README images in `docs/assets/readme/` are lossless WebP derivatives of those
-  captures, at the same dimensions. Only the outer corners are masked to
-  transparency; no UI or film content is replaced. The rounded edge works on
-  light and dark GitHub backgrounds without custom CSS. Their source hashes,
-  dimensions and corner radii are recorded in
-  [`docs/assets/readme/screenshots.json`](assets/readme/screenshots.json).
+- The website and READMEs share transparent, lossless WebP derivatives in
+  `website/assets/screens/`. The card encodes a resampled capture and masks only
+  its outer corners. Widths, byte counts and hashes are recorded in
+  [`website/web-images.json`](../website/web-images.json).
 
 Prepare a fresh set of captured windows on macOS with:
 
@@ -66,7 +64,8 @@ swift Scripts/create-social-preview.swift \
 Generate the README derivatives with `cwebp` from `brew install webp`:
 
 ```sh
-swift Scripts/prepare-readme-screenshots.swift website docs/assets/readme
+swift Scripts/prepare-web-screenshots.swift website
+swift Scripts/create-website-social-cards.swift website
 ```
 
 WebP is encoded losslessly so labels and controls do not acquire another layer

@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
 import { guidePath, renderGuide, renderGuideCards, tutorialContent } from '../website/tutorials.mjs';
+import { shareImageMeta, shareImagePath } from '../website/share-image.mjs';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const appInfo = await readFile(path.join(root, 'AppResources/Info.plist'), 'utf8');
@@ -41,7 +42,7 @@ export async function readCatalogs() {
 export function renderPage(template, language, copy, screenshots, assetVersions, pagePath = localePath(language.id)) {
   const url = siteURL + localePath(language.id);
   const prefix = pagePath ? '../' : './';
-  const queue = screenshots.queue[language.id];
+  const queue = screenshots.queue[language.id].large;
   const alternates = languages.map(l => `<link rel="alternate" hreflang="${l.locale}" href="${siteURL}${localePath(l.id)}" />`).join('\n    ');
   const schema = {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication', '@id': `${siteURL}#software`,
@@ -74,12 +75,8 @@ export function renderPage(template, language, copy, screenshots, assetVersions,
     meta('property', 'og:url', url), meta('property', 'og:locale', language.og),
     ...languages.filter(l => l.id !== language.id).map(l => meta('property', 'og:locale:alternate', l.og)),
     meta('property', 'og:title', copy.pageTitle), meta('property', 'og:description', copy.pageDescription),
-    meta('property', 'og:image', `${siteURL}assets/social-preview.jpg?v=20261101-tos`),
-    meta('property', 'og:image:width', '1280'), meta('property', 'og:image:height', '640'),
-    meta('property', 'og:image:type', 'image/jpeg'),
-    meta('property', 'og:image:alt', copy.socialImageAlt), meta('name', 'twitter:card', 'summary_large_image'),
+    shareImageMeta(siteURL, language.id, copy.stageAlt),
     meta('name', 'twitter:title', copy.pageTitle), meta('name', 'twitter:description', copy.pageDescription),
-    meta('name', 'twitter:image', `${siteURL}assets/social-preview.jpg?v=20261101-tos`), meta('name', 'twitter:image:alt', copy.socialImageAlt),
     '<link rel="icon" type="image/png" sizes="128x128" href="assets/mp4flow-icon-128.png" />',
     '<link rel="apple-touch-icon" sizes="256x256" href="assets/mp4flow-icon-256.png" />',
     `<link rel="stylesheet" href="styles.css?v=${assetVersions.styles}" />`,
@@ -93,10 +90,11 @@ export function renderPage(template, language, copy, screenshots, assetVersions,
     intelDownloadURL: `https://github.com/ixiehao/MP4Flow/releases/latest/download/MP4Flow-${appVersion}-x86_64.dmg`, scriptVersion: assetVersions.script, locale: language.locale, language: language.id, languageName: language.name,
     privacyURL: `https://github.com/ixiehao/MP4Flow/blob/main/PRIVACY${language.id === 'ja' ? '.ja' : ''}.md` };
   for (const [kind, localized] of Object.entries(screenshots)) {
-    const shot = localized[language.id];
-    values[kind + 'Source'] = shot.src;
-    values[kind + 'Width'] = shot.width;
-    values[kind + 'Height'] = shot.height;
+    const { standard, large } = localized[language.id];
+    values[kind + 'Source'] = standard.src;
+    values[kind + 'SourceSet'] = [standard, large].map(variant => `${prefix}${variant.src} ${variant.width}w`).join(', ');
+    values[kind + 'Width'] = standard.width;
+    values[kind + 'Height'] = standard.height;
   }
   let result = template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!(key in values)) throw new Error(`Missing template value: ${key}`);
@@ -116,15 +114,20 @@ export async function buildSite(output = path.join(root, '_site')) {
   const version = async file => createHash('sha256').update(await readFile(path.join(root, 'website', file))).digest('hex').slice(0, 12);
   const [styles, script] = await Promise.all([version('styles.css'), version('app.js')]);
   const assetVersions = { styles, script };
-  const { screenshots } = JSON.parse(await readFile(path.join(root, 'website/screenshots.json'), 'utf8'));
-  // Validate every localized screenshot before replacing an existing build.
-  for (const localized of Object.values(screenshots)) {
+  const { screenshots: captures } = JSON.parse(await readFile(path.join(root, 'website/screenshots.json'), 'utf8'));
+  const screenshots = JSON.parse(await readFile(path.join(root, 'website/web-images.json'), 'utf8'));
+  for (const [kind, localized] of Object.entries(captures)) {
     for (const { id } of languages) {
-      const shot = localized[id];
-      if (!shot?.src.startsWith('assets/mp4flow-v150-') || !Number.isInteger(shot.width) || !Number.isInteger(shot.height)) throw new Error(`Invalid screenshot: ${id}`);
-      await readFile(path.join(root, 'website', shot.src));
+      const capture = localized[id];
+      const { standard, large, sourceSHA256 } = screenshots[kind][id];
+      if (sourceSHA256 !== capture.sha256 || standard.width >= large.width) throw new Error(`Invalid screenshot: ${kind}/${id}`);
+      for (const shot of [standard, large]) {
+        if (shot.src !== `assets/screens/mp4flow-v150-${kind}-${id}-${shot.width}.webp`) throw new Error(`Invalid screenshot path: ${kind}/${id}`);
+        await readFile(path.join(root, 'website', shot.src));
+      }
     }
   }
+  for (const { id } of languages) await readFile(path.join(root, 'website', shareImagePath(id)));
   const guideLanguages = languages.filter(language => language.id in tutorialContent.locales);
   for (const [slug, guide] of Object.entries(tutorialContent.guides)) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || !/^[a-zA-Z0-9-]+\.(mkv|mov|mp4)$/.test(guide.sample)) {
@@ -138,8 +141,13 @@ export async function buildSite(output = path.join(root, '_site')) {
           || !Number.isSafeInteger(media.height) || media.height <= 0) {
         throw new Error(`Invalid tutorial screenshot: ${slug}/${id}`);
       }
-      const hash = createHash('sha256').update(await readFile(path.join(root, 'website', media.src))).digest('hex');
-      if (hash !== media.sha256) throw new Error(`Changed tutorial screenshot: ${slug}/${id}`);
+      if (media.compact && (media.compact.src !== imagePath.replace('.webp', '-660.webp') || media.compact.width !== 660)) {
+        throw new Error(`Invalid compact tutorial screenshot: ${slug}/${id}`);
+      }
+      for (const image of [media, media.compact].filter(Boolean)) {
+        const hash = createHash('sha256').update(await readFile(path.join(root, 'website', image.src))).digest('hex');
+        if (hash !== image.sha256) throw new Error(`Changed tutorial screenshot: ${image.src}`);
+      }
     }
   }
   await rm(output, { recursive: true, force: true });
