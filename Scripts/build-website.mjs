@@ -95,6 +95,7 @@ export function renderPage(template, language, copy, screenshots, assetVersions,
     values[kind + 'SourceSet'] = [standard, large].map(variant => `${prefix}${variant.src} ${variant.width}w`).join(', ');
     values[kind + 'Width'] = standard.width;
     values[kind + 'Height'] = standard.height;
+    values[kind + 'Ratio'] = (large.width / large.height).toFixed(6);
   }
   let result = template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!(key in values)) throw new Error(`Missing template value: ${key}`);

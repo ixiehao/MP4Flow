@@ -75,9 +75,9 @@ h2 { margin-bottom: 0; font-size: clamp(2rem, 3.4vw, 3.1rem); font-weight: 740; 
 .feature-copy { padding: 30px 30px 24px; }
 .feature-copy h3, .export-copy h3 { margin-bottom: 12px; font-size: 1.55rem; font-weight: 720; line-height: 1.3; letter-spacing: -.03em; }
 .feature-copy > p { max-width: 50ch; margin-bottom: 0; color: var(--muted); font-size: .92rem; line-height: 1.75; }
-.feature-media { display: flex; align-items: center; justify-content: center; min-width: 0; height: 345px; margin-top: auto; padding: 0 22px 24px; }
-/* Clip each real window, rather than a fixed object-fit letterbox. */
-.feature-media img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: 2.6% / 3.2%; box-shadow: 0 8px 25px #1731541a; }
+.feature-media { container-type: size; display: flex; align-items: center; justify-content: center; min-width: 0; height: 345px; margin-top: auto; padding: 0 22px 24px; }
+/* Size the window from its card and aspect ratio, independent of the chosen download. */
+.feature-media img { display: block; width: auto; width: min(100%, calc(100cqh * var(--capture-ratio))); height: auto; max-width: 100%; max-height: 100%; border-radius: 2.6% / 3.2%; box-shadow: 0 8px 25px #1731541a; }
 .feature-copy > .feature-note, .feature-note { margin-top: 12px; color: #748096; font-size: .75rem; line-height: 1.75; }
 .export-feature { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: 40px; margin-top: 24px; padding: 34px 38px; border: 1px solid var(--line); border-radius: 22px; background: #f8faff; }
 .export-copy { min-width: 0; max-width: 420px; }
