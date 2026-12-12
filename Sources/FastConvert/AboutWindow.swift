@@ -3,30 +3,32 @@ import SwiftUI
 
 @MainActor
 final class AboutWindow: NSWindow {
-    init() {
+    private let hosting: NSHostingView<AboutView>
+
+    init(language: AppLanguage) {
+        hosting = NSHostingView(rootView: AboutView(language: language))
         super.init(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
         isReleasedWhenClosed = false
-        let hosting = NSHostingView(rootView: AboutView())
         contentView = hosting
         setContentSize(hosting.fittingSize)
         center()
-        refreshTitle()
+        title = language.text("关于 MP4Flow")
     }
 
-    func refreshTitle() {
-        title = L10n.text("关于 MP4Flow")
+    func update(language: AppLanguage) {
+        guard hosting.rootView.language != language else { return }
+        hosting.rootView = AboutView(language: language)
+        title = language.text("关于 MP4Flow")
     }
 }
 
 private struct AboutView: View {
-    @AppStorage("appLanguage") private var languageIdentifier = AppLanguage.followSystem
+    let language: AppLanguage
     @State private var showingLicenses = false
     @State private var copiedAt: Date?
 
     private let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
     private let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
-
-    private var language: AppLanguage { AppLanguage.resolve(languageIdentifier) }
 
     var body: some View {
         VStack(spacing: 14) {
