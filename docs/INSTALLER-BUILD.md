@@ -25,6 +25,8 @@ OUTPUT_DIR="$PWD/dist/local-test" ./Scripts/package-dmg.sh
 
 Build just one architecture with `--arch arm64` or `--arch x86_64`. Use `--preflight-only` to check both destination names before compiling. Relative output directories are relative to the caller. Choose a new output directory when retaining an earlier test build with the same version.
 
+For GitHub Releases, use `MP4Flow-<version>-Mac-AppleSilicon.dmg` and `MP4Flow-<version>-Mac-Intel.dmg` for the verified DMGs. Generate each `.sha256` file using its public filename. Keep the build provenance and dSYM in the release archive.
+
 Architecture-specific SwiftPM caches are separate (`.build/native-arm64` and `.build/native-x86_64`). A packaging lock protects the shared tool environment. Owned staging directories are removed on failure; a mounted image that cannot be detached is preserved with its lock for diagnosis. Publication uses an exclusive atomic directory rename, so a concurrent file or directory cannot be overwritten.
 
 For an app-only build, set `MP4FLOW_ARCH=arm64` (or `x86_64`) and `APP_OUTPUT_PATH` to a **new** `.app` inside the project or the temporary build directory, then run `./Scripts/build-app.sh`. This entry point also refuses to replace an existing app. Both build entry points obtain the executable/resource location from SwiftPM instead of assuming `.build/release`.

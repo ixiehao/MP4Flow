@@ -42,7 +42,8 @@ BINARY_DIR="$(swift build "${BUILD_ARGS[@]}" --show-bin-path)"
 mkdir -p "$STAGED_APP/Contents/MacOS" "$STAGED_APP/Contents/Resources"
 cp "$BINARY_DIR/MP4Flow" "$STAGED_APP/Contents/MacOS/MP4Flow"
 cp AppResources/Info.plist "$STAGED_APP/Contents/Info.plist"
-cp AppResources/AppIcon.icns AppResources/ASSET_NOTICES.md "$STAGED_APP/Contents/Resources/"
+cp AppResources/AppIcon.icns AppResources/ASSET_NOTICES.md AppResources/Tabler-Icons-LICENSE.txt "$STAGED_APP/Contents/Resources/"
+cp LICENSE "$STAGED_APP/Contents/Resources/MP4Flow-LICENSE.txt"
 for localization in AppResources/*.lproj; do
   cp -R "$localization" "$STAGED_APP/Contents/Resources/"
 done

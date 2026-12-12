@@ -12,6 +12,7 @@ struct MP4FlowApp: App {
     @AppStorage("appLanguage") private var appLanguageIdentifier = AppLanguage.followSystem
 
     var body: some Scene {
+        let language = AppLanguage.resolve(appLanguageIdentifier)
         Window("MP4Flow", id: "main") {
             ContentView(
                 store: store,
@@ -20,23 +21,26 @@ struct MP4FlowApp: App {
                 dependencyCheckRequested: $dependencyCheckRequested
             )
                 .frame(minWidth: 980, minHeight: 650)
-                .environment(\.locale, (AppLanguage.resolve(appLanguageIdentifier)).locale)
+                .environment(\.locale, language.locale)
         }
         .windowStyle(.hiddenTitleBar)
         .commands {
             CommandGroup(replacing: .appInfo) {
-                Button(L10n.text("关于 MP4Flow")) {
-                    appDelegate.showAboutPanel(availableUpdate: updateChecker.availableUpdate)
+                Button(language.text("关于 MP4Flow")) {
+                    appDelegate.showAboutPanel()
                 }
             }
-            CommandMenu(AppLanguage.resolve(appLanguageIdentifier).text("Language")) {
-                Picker(selection: $appLanguageIdentifier) {
-                    Text(verbatim: L10n.text("跟随系统")).tag(AppLanguage.followSystem)
-                    ForEach(AppLanguage.allCases) { language in
-                        Text(verbatim: language.displayName).tag(language.rawValue)
+            CommandMenu(language.text("Language")) {
+                Picker(selection: Binding(get: { appLanguageIdentifier }, set: { identifier in
+                    appLanguageIdentifier = identifier
+                    appDelegate.updateLanguage(AppLanguage.resolve(identifier))
+                })) {
+                    Text(verbatim: language.text("跟随系统")).tag(AppLanguage.followSystem)
+                    ForEach(AppLanguage.allCases) { option in
+                        Text(verbatim: option.displayName).tag(option.rawValue)
                     }
                 } label: {
-                    Text(verbatim: AppLanguage.resolve(appLanguageIdentifier).text("Language"))
+                    Text(verbatim: language.text("Language"))
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
@@ -67,12 +71,12 @@ struct MP4FlowApp: App {
         Settings {
             UpdateSettingsView(updateChecker: updateChecker)
                 .id(appLanguageIdentifier)
-                .environment(\.locale, (AppLanguage.resolve(appLanguageIdentifier)).locale)
+                .environment(\.locale, language.locale)
         }
     }
 }
 
-private enum ProjectLinks {
+enum ProjectLinks {
     static let repository = URL(string: "https://github.com/ixiehao/MP4Flow")!
     static let issues = URL(string: "https://github.com/ixiehao/MP4Flow/issues/new/choose")!
     static let developer = URL(string: "https://github.com/ixiehao")!
@@ -85,50 +89,12 @@ private enum ProjectLinks {
     }
 }
 
-private enum AboutCredits {
-    static func make(availableUpdate: AvailableUpdate?) -> NSAttributedString {
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        paragraph.paragraphSpacing = 5
-        let body: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 12),
-            .foregroundColor: NSColor.secondaryLabelColor,
-            .paragraphStyle: paragraph
-        ]
-        let link: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 12, weight: .medium),
-            .foregroundColor: NSColor.linkColor,
-            .paragraphStyle: paragraph,
-            .underlineStyle: NSUnderlineStyle.single.rawValue
-        ]
-        let credits = NSMutableAttributedString()
-        func appendBody(_ text: String) { credits.append(NSAttributedString(string: text, attributes: body)) }
-        func appendLink(_ text: String, _ destination: URL) {
-            var attributes = link
-            attributes[.link] = destination
-            credits.append(NSAttributedString(string: text, attributes: attributes))
-        }
-
-        appendBody(L10n.text("免费开源的本地视频转换工具") + "\n")
-        appendBody(L10n.text("开发者："))
-        appendLink("ixiehao\n", ProjectLinks.developer)
-        appendLink("ixiehao.github.io/MP4Flow\n", ProjectLinks.website(for: L10n.language))
-        appendLink("github.com/ixiehao/MP4Flow\n", ProjectLinks.repository)
-        appendLink(L10n.text("反馈问题或建议"), ProjectLinks.issues)
-        if let availableUpdate {
-            appendBody("\n\n" + L10n.format("发现新版本 v%@", availableUpdate.version) + "\n")
-            appendLink(L10n.text("下载更新"), availableUpdate.downloadURL)
-        }
-        appendBody("\n\n" + L10n.text("本地处理，不上传视频或使用数据。") + "\n" + L10n.text("MIT License"))
-        return credits
-    }
-}
-
 @MainActor
 final class MP4FlowAppDelegate: NSObject, NSApplicationDelegate {
     var openMainWindow: (() -> Void)?
     var requestManualUpdateCheck: (() -> Void)?
     private var helpWindow: NSWindow?
+    private var aboutWindow: AboutWindow?
     var prepareForTermination: (() async -> Void)?
     private var terminating = false
 
@@ -164,13 +130,19 @@ final class MP4FlowAppDelegate: NSObject, NSApplicationDelegate {
         application.activate(ignoringOtherApps: true)
     }
 
-    func showAboutPanel(availableUpdate: AvailableUpdate?) {
-        NSApplication.shared.orderFrontStandardAboutPanel(options: [.credits: AboutCredits.make(availableUpdate: availableUpdate)])
-        NSApplication.shared.activate(ignoringOtherApps: true)
+    func showAboutPanel() {
+        let language = L10n.language
+        let window = aboutWindow ?? AboutWindow(language: language)
+        aboutWindow = window
+        window.update(language: language)
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
     }
 
-    func refreshLocalizedWindowTitles() {
-        helpWindow?.title = L10n.text("MP4Flow 使用帮助")
+    func updateLanguage(_ language: AppLanguage) {
+        aboutWindow?.update(language: language)
+        helpWindow?.title = language.text("MP4Flow 使用帮助")
+        MenuBarLocalization.shared.update(language: language)
     }
 
     func showHelpPanel(updateChecker: UpdateChecker) {
@@ -459,10 +431,6 @@ struct ContentView: View {
         .onChange(of: dependencyCheckRequested) { if $0 { handleDependencyCheckRequest() } }
         .onChange(of: store.outputDirectory) { _ in refreshDependencyHealth() }
         .onChange(of: store.items.count) { _ in refreshDependencyHealth() }
-        .onChange(of: appLanguageIdentifier) { identifier in
-            appDelegate.refreshLocalizedWindowTitles()
-            MenuBarLocalization.shared.update(language: AppLanguage.resolve(identifier))
-        }
         .onChange(of: store.preset) { preset in
             if preset == .smartEnhanceUpscale {
                 store.reconcileSmartEnhanceTarget()

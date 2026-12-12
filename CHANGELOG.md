@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.5.5 — 2026-12-12
+
+**English** — Redesigned About with version copying, support links, and offline licenses. Optimized screenshots on the website and in the READMEs.
+
+**简体中文** — 更新「关于」窗口，支持复制版本、打开反馈入口和离线查看许可。优化官网与 README 截图。
+
+**日本語** — 「MP4Flow について」を刷新し、バージョンのコピー、フィードバックへのリンク、ライセンスのオフライン表示に対応。公式サイトと README の画像を最適化。
+
+**한국어** — 정보 창을 새롭게 구성해 버전 복사, 피드백 링크, 오프라인 라이선스 확인을 지원합니다. 공식 사이트와 README의 스크린샷을 최적화했습니다.
+
+macOS 13+ · Apple Silicon / Intel · FFmpeg and ffprobe installed separately · Ad-hoc signed, not notarized
+
 ## 1.5.4 — 2026-11-27
 
 **English** — Fixed frozen starts and shortened clips when trimming or enhancing variable-frame-rate video. Improved FFmpeg 9.1 compatibility, subtitle timing, and merge reliability.

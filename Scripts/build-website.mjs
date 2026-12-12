@@ -85,9 +85,10 @@ export function renderPage(template, language, copy, screenshots, assetVersions,
   const languageLinks = languages.map(l => `<a href="${prefix}${localePath(l.id)}" lang="${l.locale}" hreflang="${l.locale}" data-language="${l.id}"${l.id === language.id ? ' aria-current="page"' : ''}>${l.name}</a>`).join('\n          ');
   const guideLabel = tutorialContent.locales[language.id]?.nav;
   const guideNav = guideLabel ? `<a href="#guides">${escape(guideLabel)}</a>` : '';
+  const releaseDownload = `https://github.com/ixiehao/MP4Flow/releases/download/v${appVersion}`;
   const values = { ...copy, head, languageLinks, guideNav, guideCards: renderGuideCards(language.id, prefix),
-    armDownloadURL: `https://github.com/ixiehao/MP4Flow/releases/latest/download/MP4Flow-${appVersion}-arm64.dmg`,
-    intelDownloadURL: `https://github.com/ixiehao/MP4Flow/releases/latest/download/MP4Flow-${appVersion}-x86_64.dmg`, scriptVersion: assetVersions.script, locale: language.locale, language: language.id, languageName: language.name,
+    armDownloadURL: `${releaseDownload}/MP4Flow-${appVersion}-Mac-AppleSilicon.dmg`,
+    intelDownloadURL: `${releaseDownload}/MP4Flow-${appVersion}-Mac-Intel.dmg`, scriptVersion: assetVersions.script, locale: language.locale, language: language.id, languageName: language.name,
     privacyURL: `https://github.com/ixiehao/MP4Flow/blob/main/PRIVACY${language.id === 'ja' ? '.ja' : ''}.md` };
   for (const [kind, localized] of Object.entries(screenshots)) {
     const { standard, large } = localized[language.id];

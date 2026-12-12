@@ -6,7 +6,7 @@ Security fixes are applied to the latest release on the `main` branch. Developme
 
 ## Reporting a vulnerability
 
-Do not disclose an exploitable vulnerability in a public issue. Before the first public release, the maintainer must enable GitHub Private Vulnerability Reporting for the repository and publish its Security-tab reporting link here. Until that is available, use a private channel agreed with the maintainer and include the affected version, impact, reproduction steps, and a safe proof of concept. Do not send private media unless it is necessary and you are authorised to share it.
+Use [GitHub private vulnerability reporting](https://github.com/ixiehao/MP4Flow/security/advisories/new) to share the affected version, impact, and information needed to reproduce the issue safely. Share media only when necessary and authorized.
 
 ## Security boundaries
 

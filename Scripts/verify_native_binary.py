@@ -63,8 +63,9 @@ def verify_bundle(app, architecture, symbols=None):
         raise ValueError("Every language must contain its real catalog")
     if not any(list(bundle.rglob("TablerOutline/*.svg")) for bundle in resources.glob("*.bundle")):
         raise ValueError("Missing Tabler Outline resources")
-    if not (resources / "ASSET_NOTICES.md").is_file():
-        raise ValueError("Missing third-party asset notices")
+    for notice in ("ASSET_NOTICES.md", "MP4Flow-LICENSE.txt", "Tabler-Icons-LICENSE.txt"):
+        if not (resources / notice).is_file():
+            raise ValueError(f"Missing bundled license or notice: {notice}")
     forbidden = {".ttf", ".otf", ".ttc", ".woff", ".woff2"}
     if any(path.suffix.lower() in forbidden or path.name in {"ffmpeg", "ffprobe"}
            for path in app.rglob("*") if path.is_file()):

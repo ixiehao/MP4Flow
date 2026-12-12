@@ -46,7 +46,7 @@ Each guide uses a synthetic downloadable example, three steps and a check of the
 
 ## Native installer messaging
 
-The hero highlights a lightweight native macOS app. “About 3 MB” describes each compressed, architecture-specific DMG; it excludes separately installed FFmpeg/ffprobe. Keep that distinction visible in the download section. Apple Silicon (`arm64`) and Intel (`x86_64`) downloads are explicit choices, with an About This Mac hint; do not infer CPU architecture from a browser user agent. The static generator reads the release version from `AppResources/Info.plist` for download asset names and `SoftwareApplication.softwareVersion`. Confirm both assets exist before deploying a new version of these links. Screenshot provenance retains its actual capture version.
+The hero highlights a lightweight native macOS app. “About 3 MB” describes each compressed, architecture-specific DMG; it excludes separately installed FFmpeg/ffprobe. Keep that distinction visible in the download section. Apple Silicon (`arm64`) and Intel (`x86_64`) downloads are explicit choices, with an About This Mac hint; do not infer CPU architecture from a browser user agent. The static generator reads the release version from `AppResources/Info.plist` for the tagged download URLs and `SoftwareApplication.softwareVersion`. Publish `MP4Flow-<version>-Mac-AppleSilicon.dmg` and `MP4Flow-<version>-Mac-Intel.dmg` before the new URLs go live. Screenshot provenance retains its actual capture version.
 
 ## Images, icons and fonts
 
