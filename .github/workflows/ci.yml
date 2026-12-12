@@ -54,8 +54,8 @@ jobs:
         run: |
           # FFmpeg's download page lists Evermeet's static macOS builds.
           # The archive hashes were recorded after verifying both publisher signatures.
-          mp4flow_media_bin="$(mktemp -d "$RUNNER_TEMP/mp4flow-media.XXXXXX")"
-          cd "$mp4flow_media_bin"
+          mp4flow_media_download="$(mktemp -d "$RUNNER_TEMP/mp4flow-media.XXXXXX")"
+          cd "$mp4flow_media_download"
           for tool in ffmpeg ffprobe; do
             archive="$tool-9.1.zip"
             curl --proto '=https' --fail --silent --show-error --location --retry 3 \
@@ -65,9 +65,12 @@ jobs:
           9962f7b3c01af9ac89673c91df9ef998343a280ac0857c295e2d2a301820598a  ffmpeg-9.1.zip
           fe81b028c213d6387a5c6b315692b3ceddcd31eb6dae55bbcae257a862573918  ffprobe-9.1.zip
           HASHES
+          # Exercise the App's normal dependency lookup as well as test overrides.
+          mp4flow_media_bin=/usr/local/bin
           for tool in ffmpeg ffprobe; do
             unzip -q "$tool-9.1.zip" "$tool"
-            "./$tool" -version
+            sudo install -m 0755 "$tool" "$mp4flow_media_bin/$tool"
+            "$mp4flow_media_bin/$tool" -version
           done
           echo "$mp4flow_media_bin" >> "$GITHUB_PATH"
           echo "MP4FLOW_TEST_FFMPEG=$mp4flow_media_bin/ffmpeg" >> "$GITHUB_ENV"
