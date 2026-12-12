@@ -8,7 +8,7 @@
 
 **動作環境：** macOS 13+ · Appleシリコンまたは Intel · FFmpeg と ffprobe（導入方法は下記）。
 
-![MP4Flow 日本語版。Tears of Steel のクリップを変換キューに追加した画面](docs/assets/readme/mp4flow-v150-queue-ja.webp)
+<img src="website/assets/screens/mp4flow-v150-queue-ja-1120.webp" alt="MP4Flow 日本語版。Tears of Steel のクリップを変換キューに追加した画面" width="790" />
 
 ## 主な機能
 
@@ -49,13 +49,13 @@
 
 | **トリミング** | **クロップ** |
 | :---: | :---: |
-| ![トリミング — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-trim-ja.webp) | ![クロップ — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-crop-ja.webp) |
+| <img src="website/assets/screens/mp4flow-v150-trim-ja-840.webp" alt="トリミング — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-crop-ja-840.webp" alt="クロップ — MP4Flow · Tears of Steel" width="405" /> |
 | **縦横比を補正** | **明るさとノイズ低減** |
-| ![縦横比を補正 — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-aspect-ja.webp) | ![明るさとノイズ低減 — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-adjust-ja.webp) |
+| <img src="website/assets/screens/mp4flow-v150-aspect-ja-840.webp" alt="縦横比を補正 — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-adjust-ja-840.webp" alt="明るさとノイズ低減 — MP4Flow · Tears of Steel" width="405" /> |
 
 **書き出し設定**
 
-![書き出し設定 — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-export-ja.webp)
+<img src="website/assets/screens/mp4flow-v150-export-ja-960.webp" alt="書き出し設定 — MP4Flow · Tears of Steel" width="620" />
 
 デモ映像：[Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。映画の一部を編集して使用。画面写真は端の切り取り・縮小あり。[素材のクレジット](docs/MEDIA-CREDITS.md)。
 

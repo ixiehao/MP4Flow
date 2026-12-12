@@ -78,6 +78,16 @@ export function measureLayout(options) {
     if (element.tagName === 'IMG') {
       if (!element.complete || !element.naturalWidth) violations.push({ element: label(element), reason: 'image failed to decode', source: element.getAttribute('src') });
       else if (css.objectFit === 'fill' && Math.abs(rect.width / rect.height / (element.naturalWidth / element.naturalHeight) - 1) > .04) violations.push({ element: label(element), reason: 'image aspect ratio distorted' });
+      const stage = element.closest('.feature-media');
+      if (stage && element.naturalWidth) {
+        const style = getComputedStyle(stage);
+        const width = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const height = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        const expected = Math.min(width, height * element.naturalWidth / element.naturalHeight);
+        if (Math.abs(rect.width - expected) > 3) {
+          violations.push({ element: label(element), reason: 'screenshot does not fill its image slot', width: rect.width, expected });
+        }
+      }
     }
   }
   const controls = [...root.querySelectorAll('a,button,summary')].filter(element => visible(element) && !scroller(element) && !(element.matches('.skip-link') && element !== document.activeElement));

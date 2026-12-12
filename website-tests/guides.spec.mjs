@@ -22,12 +22,15 @@ for (const language of languages.filter(id => id in tutorialContent.locales)) {
           expect((await page.request.head(sampleURL)).status()).toBe(200);
           const picture = page.getByRole('img', { name: guide[language].alt });
           await expect(picture).toBeVisible();
+          await expect(picture).toHaveAttribute('loading', 'lazy');
+          await picture.scrollIntoViewIfNeeded();
+          await expect.poll(() => picture.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
           const dimensions = await picture.evaluate(image => ({
             width: image.naturalWidth, height: image.naturalHeight, rendered: image.getBoundingClientRect().width,
             bounds: image.closest('article').getBoundingClientRect().width
           }));
-          expect(dimensions.width).toBe(guide[language].media.width);
-          expect(dimensions.height).toBe(guide[language].media.height);
+          expect(dimensions.width / dimensions.height).toBeCloseTo(guide[language].media.width / guide[language].media.height, 1);
+          await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', new RegExp(`/assets/share-${language}\\.png$`));
           expect(dimensions.rendered).toBeLessThanOrEqual(dimensions.bounds);
           const original = await page.locator('.guide-figure a').getAttribute('href');
           expect(original).toEqual(await picture.getAttribute('src'));

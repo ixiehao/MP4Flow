@@ -8,7 +8,7 @@
 
 **Prérequis :** macOS 13+ · Mac Apple Silicon ou Intel · FFmpeg et ffprobe (installation ci-dessous).
 
-![MP4Flow en français avec des extraits de Tears of Steel dans la file de conversion](docs/assets/readme/mp4flow-v150-queue-fr.webp)
+<img src="website/assets/screens/mp4flow-v150-queue-fr-1120.webp" alt="MP4Flow en français avec des extraits de Tears of Steel dans la file de conversion" width="790" />
 
 ## Les fonctions essentielles
 
@@ -49,13 +49,13 @@ Par défaut, le résultat est enregistré dans le dossier d’origine, sans écr
 
 | **Découper** | **Recadrer** |
 | :---: | :---: |
-| ![Découper — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-trim-fr.webp) | ![Recadrer — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-crop-fr.webp) |
+| <img src="website/assets/screens/mp4flow-v150-trim-fr-840.webp" alt="Découper — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-crop-fr-840.webp" alt="Recadrer — MP4Flow · Tears of Steel" width="405" /> |
 | **Correction du ratio** | **Luminosité et débruitage** |
-| ![Correction du ratio — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-aspect-fr.webp) | ![Luminosité et débruitage — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-adjust-fr.webp) |
+| <img src="website/assets/screens/mp4flow-v150-aspect-fr-840.webp" alt="Correction du ratio — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-adjust-fr-840.webp" alt="Luminosité et débruitage — MP4Flow · Tears of Steel" width="405" /> |
 
 **Réglages d’export**
 
-![Réglages d’export — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-export-fr.webp)
+<img src="website/assets/screens/mp4flow-v150-export-fr-960.webp" alt="Réglages d’export — MP4Flow · Tears of Steel" width="620" />
 
 Film de démonstration : [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Extraits montés ; captures recadrées et redimensionnées. [Crédits](docs/MEDIA-CREDITS.md).
 

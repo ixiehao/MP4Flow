@@ -8,7 +8,7 @@
 
 **Requires:** macOS 13+ · Apple silicon or Intel · FFmpeg and ffprobe (installation below).
 
-![MP4Flow in English with Tears of Steel excerpts in the conversion queue](docs/assets/readme/mp4flow-v150-queue-en.webp)
+<img src="website/assets/screens/mp4flow-v150-queue-en-1120.webp" alt="MP4Flow in English with Tears of Steel excerpts in the conversion queue" width="790" />
 
 ## What you can do
 
@@ -49,13 +49,13 @@ By default, results go beside the original file, without overwriting existing fi
 
 | **Trim** | **Crop** |
 | :---: | :---: |
-| ![Trim — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-trim-en.webp) | ![Crop — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-crop-en.webp) |
+| <img src="website/assets/screens/mp4flow-v150-trim-en-840.webp" alt="Trim — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-crop-en-840.webp" alt="Crop — MP4Flow · Tears of Steel" width="405" /> |
 | **Aspect Correction** | **Brightness & denoise** |
-| ![Aspect Correction — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-aspect-en.webp) | ![Brightness & denoise — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-adjust-en.webp) |
+| <img src="website/assets/screens/mp4flow-v150-aspect-en-840.webp" alt="Aspect Correction — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-adjust-en-840.webp" alt="Brightness &amp; denoise — MP4Flow · Tears of Steel" width="405" /> |
 
 **Export Settings**
 
-![Export Settings — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-export-en.webp)
+<img src="website/assets/screens/mp4flow-v150-export-en-960.webp" alt="Export Settings — MP4Flow · Tears of Steel" width="620" />
 
 Demo footage: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Edited excerpts; cropped and resized screenshots. [Media credits](docs/MEDIA-CREDITS.md).
 

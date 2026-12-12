@@ -34,7 +34,6 @@
   "footerLicense": "MIT 许可证",
   "pageTitle": "MP4Flow｜免费开源的 Mac 视频转 MP4 工具",
   "pageDescription": "轻量化的原生 Mac 视频转换工具，安装包约 3 MB。支持转换、合并与编辑，本地处理，免费开源；FFmpeg 需单独安装。",
-  "socialImageAlt": "MP4Flow 原生 Mac 视频转换工具，展示使用 Tears of Steel 的真实英文裁切窗口",
   "installEyebrow": "只需安装一次",
   "installTitle": "安装 FFmpeg",
   "installIntro": "打开 MP4Flow，在菜单栏选择「帮助 → 检查依赖…」。",

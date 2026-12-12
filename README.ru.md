@@ -8,7 +8,7 @@
 
 **Требования:** macOS 13+ · Mac с Apple Silicon или Intel · FFmpeg и ffprobe (установка ниже).
 
-![MP4Flow на русском: фрагменты Tears of Steel в очереди конвертации](docs/assets/readme/mp4flow-v150-queue-ru.webp)
+<img src="website/assets/screens/mp4flow-v150-queue-ru-1120.webp" alt="MP4Flow на русском: фрагменты Tears of Steel в очереди конвертации" width="790" />
 
 ## Основные возможности
 
@@ -49,13 +49,13 @@
 
 | **Обрезка** | **Кадрирование** |
 | :---: | :---: |
-| ![Обрезка — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-trim-ru.webp) | ![Кадрирование — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-crop-ru.webp) |
+| <img src="website/assets/screens/mp4flow-v150-trim-ru-840.webp" alt="Обрезка — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-crop-ru-840.webp" alt="Кадрирование — MP4Flow · Tears of Steel" width="405" /> |
 | **Коррекция пропорций** | **Яркость и шумоподавление** |
-| ![Коррекция пропорций — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-aspect-ru.webp) | ![Яркость и шумоподавление — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-adjust-ru.webp) |
+| <img src="website/assets/screens/mp4flow-v150-aspect-ru-840.webp" alt="Коррекция пропорций — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-adjust-ru-840.webp" alt="Яркость и шумоподавление — MP4Flow · Tears of Steel" width="405" /> |
 
 **Настройки экспорта**
 
-![Настройки экспорта — MP4Flow · Tears of Steel](docs/assets/readme/mp4flow-v150-export-ru.webp)
+<img src="website/assets/screens/mp4flow-v150-export-ru-960.webp" alt="Настройки экспорта — MP4Flow · Tears of Steel" width="620" />
 
 Демонстрационный материал: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Фрагменты изменены; скриншоты обрезаны и уменьшены. [Об источниках](docs/MEDIA-CREDITS.md).
 

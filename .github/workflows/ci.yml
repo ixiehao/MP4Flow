@@ -42,10 +42,31 @@ jobs:
           APP_OUTPUT_PATH: ${{ github.workspace }}/dist/ci-${{ matrix.arch }}/MP4Flow.app
         run: ./Scripts/build-app.sh
       - name: Install synthetic-media test dependency
+        if: matrix.arch == 'arm64'
         run: |
           brew list ffmpeg >/dev/null 2>&1 || brew install ffmpeg
           brew list ffmpeg-full >/dev/null 2>&1 || brew install ffmpeg-full
           mp4flow_media_bin="$(brew --prefix ffmpeg-full)/bin"
+          echo "$mp4flow_media_bin" >> "$GITHUB_PATH"
+          echo "MP4FLOW_TEST_FFMPEG=$mp4flow_media_bin/ffmpeg" >> "$GITHUB_ENV"
+      - name: Install Intel synthetic-media test dependency
+        if: matrix.arch == 'x86_64'
+        run: |
+          # Use signed Intel archives with VideoToolbox support. /opt/local/bin
+          # is already part of the App's normal dependency lookup.
+          cd "$RUNNER_TEMP"
+          package=MacPorts-2.12.7-26-Tahoe.pkg
+          curl --proto '=https' --fail --silent --show-error --location --retry 3 \
+            --max-time 120 --output "$package" \
+            "https://github.com/macports/macports-base/releases/download/v2.12.7/$package"
+          printf '%s  %s\n' 588f14ccd3c6199559a070a80e6cddd6871721a08cc434775bf54378fd667910 "$package" | shasum -a 256 -c
+          pkgutil --check-signature "$package"
+          sudo installer -pkg "$package" -target /
+          mp4flow_media_bin=/opt/local/bin
+          "$mp4flow_media_bin/port" info ffmpeg >/dev/null 2>&1 || sudo "$mp4flow_media_bin/port" -N sync
+          sudo "$mp4flow_media_bin/port" -N -b install ffmpeg
+          "$mp4flow_media_bin/ffmpeg" -hide_banner -filters | grep -E '[[:space:]]transpose_vt[[:space:]]'
+          "$mp4flow_media_bin/ffprobe" -version
           echo "$mp4flow_media_bin" >> "$GITHUB_PATH"
           echo "MP4FLOW_TEST_FFMPEG=$mp4flow_media_bin/ffmpeg" >> "$GITHUB_ENV"
       - name: Run native Swift tests

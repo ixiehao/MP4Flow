@@ -34,7 +34,6 @@
   "footerLicense": "MIT License",
   "pageTitle": "MP4Flow — Free MP4 Video Converter for Mac",
   "pageDescription": "A lightweight, native Mac video converter. About 3 MB to download. Convert, merge and edit videos locally. Free and open source; FFmpeg installed separately.",
-  "socialImageAlt": "MP4Flow, a native Mac video converter, showing its real English crop window with Tears of Steel",
   "installEyebrow": "ONE-TIME SETUP",
   "installTitle": "Install FFmpeg",
   "installIntro": "Open MP4Flow and choose “Help → Check Dependencies…” from the menu bar.",
