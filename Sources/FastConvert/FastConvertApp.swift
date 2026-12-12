@@ -26,7 +26,7 @@ struct MP4FlowApp: App {
         .commands {
             CommandGroup(replacing: .appInfo) {
                 Button(L10n.text("关于 MP4Flow")) {
-                    appDelegate.showAboutPanel(availableUpdate: updateChecker.availableUpdate)
+                    appDelegate.showAboutPanel()
                 }
             }
             CommandMenu(AppLanguage.resolve(appLanguageIdentifier).text("Language")) {
@@ -72,7 +72,7 @@ struct MP4FlowApp: App {
     }
 }
 
-private enum ProjectLinks {
+enum ProjectLinks {
     static let repository = URL(string: "https://github.com/ixiehao/MP4Flow")!
     static let issues = URL(string: "https://github.com/ixiehao/MP4Flow/issues/new/choose")!
     static let developer = URL(string: "https://github.com/ixiehao")!
@@ -85,50 +85,12 @@ private enum ProjectLinks {
     }
 }
 
-private enum AboutCredits {
-    static func make(availableUpdate: AvailableUpdate?) -> NSAttributedString {
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        paragraph.paragraphSpacing = 5
-        let body: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 12),
-            .foregroundColor: NSColor.secondaryLabelColor,
-            .paragraphStyle: paragraph
-        ]
-        let link: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 12, weight: .medium),
-            .foregroundColor: NSColor.linkColor,
-            .paragraphStyle: paragraph,
-            .underlineStyle: NSUnderlineStyle.single.rawValue
-        ]
-        let credits = NSMutableAttributedString()
-        func appendBody(_ text: String) { credits.append(NSAttributedString(string: text, attributes: body)) }
-        func appendLink(_ text: String, _ destination: URL) {
-            var attributes = link
-            attributes[.link] = destination
-            credits.append(NSAttributedString(string: text, attributes: attributes))
-        }
-
-        appendBody(L10n.text("免费开源的本地视频转换工具") + "\n")
-        appendBody(L10n.text("开发者："))
-        appendLink("ixiehao\n", ProjectLinks.developer)
-        appendLink("ixiehao.github.io/MP4Flow\n", ProjectLinks.website(for: L10n.language))
-        appendLink("github.com/ixiehao/MP4Flow\n", ProjectLinks.repository)
-        appendLink(L10n.text("反馈问题或建议"), ProjectLinks.issues)
-        if let availableUpdate {
-            appendBody("\n\n" + L10n.format("发现新版本 v%@", availableUpdate.version) + "\n")
-            appendLink(L10n.text("下载更新"), availableUpdate.downloadURL)
-        }
-        appendBody("\n\n" + L10n.text("本地处理，不上传视频或使用数据。") + "\n" + L10n.text("MIT License"))
-        return credits
-    }
-}
-
 @MainActor
 final class MP4FlowAppDelegate: NSObject, NSApplicationDelegate {
     var openMainWindow: (() -> Void)?
     var requestManualUpdateCheck: (() -> Void)?
     private var helpWindow: NSWindow?
+    private var aboutWindow: AboutWindow?
     var prepareForTermination: (() async -> Void)?
     private var terminating = false
 
@@ -164,12 +126,16 @@ final class MP4FlowAppDelegate: NSObject, NSApplicationDelegate {
         application.activate(ignoringOtherApps: true)
     }
 
-    func showAboutPanel(availableUpdate: AvailableUpdate?) {
-        NSApplication.shared.orderFrontStandardAboutPanel(options: [.credits: AboutCredits.make(availableUpdate: availableUpdate)])
-        NSApplication.shared.activate(ignoringOtherApps: true)
+    func showAboutPanel() {
+        let window = aboutWindow ?? AboutWindow()
+        aboutWindow = window
+        window.refreshTitle()
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
     }
 
     func refreshLocalizedWindowTitles() {
+        aboutWindow?.refreshTitle()
         helpWindow?.title = L10n.text("MP4Flow 使用帮助")
     }
 

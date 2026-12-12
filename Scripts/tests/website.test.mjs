@@ -65,8 +65,8 @@ test('seven canonical pages are complete, crawlable and use matching real screen
       assert.equal(schema.description, catalogs[language.id].pageDescription);
       assert.equal(schema.applicationCategory, 'MultimediaApplication');
       assert.equal(schema.softwareVersion, appVersion);
-      for (const arch of ['arm64', 'x86_64']) {
-        assert.ok(html.includes(`data-download-arch="${arch}" href="https://github.com/ixiehao/MP4Flow/releases/latest/download/MP4Flow-${appVersion}-${arch}.dmg"`));
+      for (const [arch, model] of [['arm64', 'AppleSilicon'], ['x86_64', 'Intel']]) {
+        assert.ok(html.includes(`data-download-arch="${arch}" href="https://github.com/ixiehao/MP4Flow/releases/download/v${appVersion}/MP4Flow-${appVersion}-Mac-${model}.dmg"`));
       }
       assert.ok(html.includes(copy.lightweightLabel));
       assert.ok(html.includes(copy.nativeLabel));

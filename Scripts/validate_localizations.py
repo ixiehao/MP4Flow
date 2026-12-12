@@ -11,9 +11,12 @@ ENTRY = re.compile(r'/\*.*?\*/|//[^\n]*|("(?:\\.|[^"\\])*")\s*=\s*("(?:\\.|[^"\\
 FORMAT = re.compile(r'%(?:(\d+)\$)?[-+ #0]*(?:\d+)?(?:\.\d+)?(hh|ll|[hljztL])?([@diuoxXfFeEgGaAcCsSp])|%%')
 
 
-# Stable menu keys have explicit format contracts; legacy sentence keys encode
+# Named format keys declare their contracts here; legacy sentence keys encode
 # their contract directly in the key.
-NAMED_FORMATS = {key: {1: "@"} for key in ("menu.about", "menu.hide", "menu.quit")}
+NAMED_FORMATS = {
+    **{key: {1: "@"} for key in ("menu.about", "menu.hide", "menu.quit", "about.version")},
+    "about.versionBuild": {1: "@", 2: "@"},
+}
 
 def load_catalog(path):
     text = path.read_text(encoding='utf-8')
@@ -77,7 +80,7 @@ def validate(root):
                     errors.append(f'{language}: unescaped percent in formatted translation {key!r}')
             except ValueError as error:
                 errors.append(f'{language}: {key!r}: {error}')
-    source_pattern = re.compile(r'(?:L10n\.(?:text|format)\(\s*|(?:reasonKey|solutionKey):\s*)"((?:\\.|[^"\\])*)"')
+    source_pattern = re.compile(r'(?:(?:L10n|language)\.(?:text|format)\(\s*|(?:reasonKey|solutionKey):\s*)"((?:\\.|[^"\\])*)"')
     for path in (root / 'Sources/FastConvert').glob('*.swift'):
         for match in source_pattern.finditer(path.read_text()):
             raw = match[1]
