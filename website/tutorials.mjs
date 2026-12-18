@@ -19,6 +19,11 @@ export function renderGuideCards(language, prefix) {
   </section>`;
 }
 
+export function renderGuideLink(slug, language, prefix) {
+  const story = tutorialContent.guides[slug][language];
+  return story ? `<p class="faq-action"><a href="${prefix}${guidePath(slug, language)}">${escape(story.title)}</a></p>` : '';
+}
+
 export function renderGuide({ slug, language, languages, siteURL, styles, siteCopy, media }) {
   const ui = tutorialContent.locales[language.id];
   const guide = tutorialContent.guides[slug];
@@ -31,7 +36,19 @@ export function renderGuide({ slug, language, languages, siteURL, styles, siteCo
   const editionsMeta = editions.map(edition => `<link rel="alternate" hreflang="${edition.locale}" href="${siteURL}${guidePath(slug, edition.id)}" />`).join('\n    ');
   const editionLinks = editions.map(edition => `<a href="${prefix}${guidePath(slug, edition.id)}" lang="${edition.locale}" hreflang="${edition.locale}"${edition.id === language.id ? ' aria-current="page"' : ''}>${edition.name}</a>`).join('');
   const title = `${story.title} | MP4Flow`;
-  const schema = { '@context': 'https://schema.org', '@type': 'Article', headline: story.title, description: story.description, url: canonical, inLanguage: language.locale, image: siteURL + media.src };
+  const schema = {
+    '@context': 'https://schema.org', '@type': 'Article', headline: story.title,
+    description: story.description, url: canonical, mainEntityOfPage: canonical, inLanguage: language.locale,
+    image: { '@type': 'ImageObject', contentUrl: siteURL + media.src, width: media.width, height: media.height, caption: story.caption },
+    author: { '@type': 'Person', name: 'ixiehao', url: 'https://github.com/ixiehao' }
+  };
+  const breadcrumbs = {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: ui.heading, item: new URL(home, canonical).href },
+      { '@type': 'ListItem', position: 2, name: story.title, item: canonical }
+    ]
+  };
   const responsive = media.compact
     ? ` srcset="${prefix}${media.compact.src} ${media.compact.width}w, ${prefix}${media.src} ${media.width}w" sizes="auto, (max-width: 760px) calc(100vw - 68px), 822px"`
     : '';
@@ -68,6 +85,7 @@ export function renderGuide({ slug, language, languages, siteURL, styles, siteCo
     <link rel="icon" sizes="128x128" type="image/png" href="${prefix}assets/mp4flow-icon-128.png" />
     <link rel="stylesheet" href="${prefix}styles.css?v=${styles}" />
     <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>
+    <script id="guide-breadcrumbs" type="application/ld+json">${JSON.stringify(breadcrumbs).replace(/</g, '\\u003c')}</script>
   </head>
   <body>
     <a class="skip-link" href="#main">${escape(siteCopy.skipToContent)}</a>
