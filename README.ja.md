@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**動画を MP4 に。もっと簡単に。** 軽量・無料・オープンソースの macOS ネイティブアプリ。動画はローカルで処理。各インストーラは約 3 MB、FFmpeg と ffprobe は別途インストール。
+**軽くて使いやすい macOS 用の動画編集・変換アプリ。** 複数区間のトリミング、動画の結合、画質調整を Mac 内で行えます。 無料・オープンソースのネイティブアプリです。各インストーラは約 3 MB。FFmpeg と ffprobe は別途インストールが必要です。
 
 [**Mac 版をダウンロード**](https://github.com/ixiehao/MP4Flow/releases/latest) · [公式サイト](https://ixiehao.github.io/MP4Flow/ja/) · [不具合を報告](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
