@@ -79,3 +79,15 @@ also provide clickable film and licence credits.
 
 Older manually edited captures are retained for existing links; current
 README, hero, feature and share metadata all reference the new assets.
+
+## Multi-segment editing guide
+
+The English, Simplified Chinese and Japanese guides use the existing synthetic
+`Patterns.mov` sample. The images show MP4Flow 1.6.0 (build 31) after adding cuts
+at 3 and 8 seconds and removing the middle segment. Each edition exported a
+7-second, 640 × 360 MP4 from the same 12-second input.
+
+The editor sheets were captured on 18 December 2026 with a separate test app
+identity. Only the cropped sheets are published as lossless WebP. The
+[tutorial catalog](../website/tutorials.json) records the screenshots’ dimensions,
+version and SHA-256 hashes.

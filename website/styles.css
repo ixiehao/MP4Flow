@@ -111,8 +111,8 @@ h2 { margin-bottom: 0; font-size: clamp(2rem, 3.4vw, 3.1rem); font-weight: 740; 
 .faq-list details[open] summary svg { transform: rotate(180deg); }
 .faq-list details > p { margin: 0; padding: 0 20px 22px; color: var(--muted); font-size: .88rem; line-height: 1.8; }
 .faq-list details > .faq-action { padding-top: 0; }
-.faq-action .install-guide-trigger { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 12px; border: 1px solid #ceddf6; border-radius: 9px; color: var(--blue); background: #f0f5ff; font-size: .8rem; font-weight: 650; line-height: 1.5; text-decoration: none; text-align: left; }
-.faq-action .install-guide-trigger:hover { border-color: #a7c3f4; background: #e8f0ff; }
+.faq-action :is(.install-guide-trigger, a) { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 12px; border: 1px solid #ceddf6; border-radius: 9px; color: var(--blue); background: #f0f5ff; font-size: .8rem; font-weight: 650; line-height: 1.5; text-decoration: none; text-align: left; }
+.faq-action :is(.install-guide-trigger, a):hover { border-color: #a7c3f4; background: #e8f0ff; }
 .download-panel { margin-bottom: 66px; padding: 66px 28px; border: 1px solid #d8e4f8; border-radius: 24px; background: #eff5ff; text-align: center; }
 .download-panel h2 { margin-bottom: 20px; }
 .download-panel > p:not(.download-note):not(.chip-guide) { max-width: 590px; margin: 0 auto; color: var(--muted); font-size: .98rem; line-height: 1.85; }
@@ -235,7 +235,7 @@ footer .media-credit { flex: 0 0 100%; margin-top: 5px; color: #7b889c; font-siz
 /* Guides */
 .guide-section { margin-bottom: 76px; }
 .guide-section h2 { margin-bottom: 24px; }
-.guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .guide-card { padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .guide-card h3 { margin-bottom: 8px; font-size: 1.12rem; line-height: 1.45; }
 .guide-card h3 a { display: inline-grid; align-items: center; min-height: 44px; padding-block: 8px; color: #174da7; text-decoration: underline; text-underline-offset: 4px; }
