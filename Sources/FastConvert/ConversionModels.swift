@@ -330,6 +330,7 @@ struct ConversionItem: Identifiable, Equatable {
     var state: ConversionState = .waiting
     var presentation: VideoPresentation?
     var trimRange: ClipRange?
+    var segmentedClip: SegmentedClip?
     var rotation: VideoRotation?
     var crop: CropRect?
     var aspectRatio: DisplayAspectRatio?
@@ -345,6 +346,29 @@ struct ConversionItem: Identifiable, Equatable {
         self.source = source
     }
 
+    var singleExportRange: ClipRange? {
+        guard let segmentedClip else { return trimRange }
+        guard segmentedClip.hasCuts else { return nil }
+        let ranges = segmentedClip.keptRanges
+        return ranges.count == 1 ? ranges[0] : nil
+    }
+
+    var joinedRanges: [ClipRange] {
+        guard let segmentedClip, segmentedClip.hasCuts else { return [] }
+        let ranges = segmentedClip.keptRanges
+        return ranges.count > 1 ? ranges : []
+    }
+
+    var hasTrim: Bool { trimRange != nil || segmentedClip?.hasCuts == true }
+    var hasVideoEdits: Bool {
+        hasTrim || rotation != nil || crop != nil || aspectRatio != nil || !imageAdjustment.isIdentity
+    }
+
+    var canMergeWithoutEdits: Bool {
+        if case .waiting = state { return !hasVideoEdits && exportOptions.isDefault }
+        return false
+    }
+
     /// Every changed export starts from the original file. The old output is
     /// left on disk, while all result-only fields are cleared together.
     mutating func prepareForExport() {
@@ -356,13 +380,14 @@ struct ConversionItem: Identifiable, Equatable {
     }
 
     static func == (lhs: ConversionItem, rhs: ConversionItem) -> Bool {
-        lhs.id == rhs.id && lhs.source == rhs.source && lhs.state == rhs.state && lhs.presentation == rhs.presentation && lhs.trimRange == rhs.trimRange && lhs.rotation == rhs.rotation && lhs.crop == rhs.crop && lhs.aspectRatio == rhs.aspectRatio && lhs.imageAdjustment == rhs.imageAdjustment && lhs.exportOptions == rhs.exportOptions && lhs.outputFileSize == rhs.outputFileSize && lhs.phase == rhs.phase && lhs.failure == rhs.failure && lhs.mediaHandling == rhs.mediaHandling
+        lhs.id == rhs.id && lhs.source == rhs.source && lhs.state == rhs.state && lhs.presentation == rhs.presentation && lhs.trimRange == rhs.trimRange && lhs.segmentedClip == rhs.segmentedClip && lhs.rotation == rhs.rotation && lhs.crop == rhs.crop && lhs.aspectRatio == rhs.aspectRatio && lhs.imageAdjustment == rhs.imageAdjustment && lhs.exportOptions == rhs.exportOptions && lhs.outputFileSize == rhs.outputFileSize && lhs.phase == rhs.phase && lhs.failure == rhs.failure && lhs.mediaHandling == rhs.mediaHandling
     }
 }
 
 struct ClipRange: Equatable, Sendable {
     let start: Double
     let end: Double
+    var duration: Double { end - start }
     var isValid: Bool { start.isFinite && end.isFinite && start >= 0 && end > start && end < Double(Int.max / 2) }
 }
 
@@ -475,6 +500,7 @@ struct VideoInfo: Sendable {
     var videoExtradataHash: String? = nil
     var videoStartTime: Double? = nil
     var videoDuration: Double? = nil
+    var videoFrameCount: Int? = nil
     var formatStartTime: Double? = nil
     var streamLayout: [MediaStreamLayout] = []
     var audioTracks: [MediaTrack] = []
@@ -525,6 +551,15 @@ struct VideoInfo: Sendable {
     var trimmedFirstFrameFilter: String? {
         guard let (numerator, denominator) = Self.positiveRational(averageFrameRate) ?? Self.positiveRational(frameRate) else { return nil }
         return "setpts=if(eq(N\\,0)*between(PTS*TB\\,0\\,\(denominator)/\(numerator)+TB)\\,0\\,PTS)"
+    }
+
+    var segmentExportFrameRate: Double {
+        for clock in [frameRate, averageFrameRate] {
+            guard let (numerator, denominator) = Self.positiveRational(clock) else { continue }
+            let rate = Double(numerator) / Double(denominator)
+            if (1...240).contains(rate) { return rate }
+        }
+        return 30
     }
 
     /// Used only to recover a clip that began inside a long-held frame.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 — 2026-12-18
+
+**English** — Split a video at multiple cut points. Preview, remove or restore each segment, then export the kept segments as one MP4. The triangular playhead marks the current position.
+
+**简体中文** — 新增多段剪辑。可添加多个切点，逐段预览、删除或恢复，并将保留的片段导出为一个 MP4。三角播放头指向当前画面位置。
+
+**日本語** — 複数区間のトリミングに対応。区間ごとにプレビュー・削除・復元し、残した区間を 1 つの MP4 に書き出せます。三角マーカーで再生位置を確認できます。
+
+**한국어** — 여러 구간 자르기를 추가했습니다. 구간별로 미리 보기, 삭제, 복원할 수 있으며 남긴 구간을 하나의 MP4로 내보냅니다. 삼각형 마커가 현재 재생 위치를 표시합니다.
+
+macOS 13+ · Apple Silicon / Intel · FFmpeg and ffprobe installed separately · Ad-hoc signed, not notarized（未公证）
+
 ## 1.5.5 — 2026-12-12
 
 **English** — Redesigned About with version copying, support links, and offline licenses. Optimized screenshots on the website and in the READMEs.

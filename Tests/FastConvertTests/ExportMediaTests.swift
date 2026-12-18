@@ -184,6 +184,95 @@ import XCTest
         }
     }
 
+    func testDisjointSegmentsExportInSourceOrderWithAZeroStartAndAlignedTracks() async throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = directory.appendingPathComponent("five scenes.mp4")
+        let subtitle = directory.appendingPathComponent("segments.srt")
+        try """
+        1
+        00:00:00,100 --> 00:00:00,700
+        red
+
+        2
+        00:00:01,100 --> 00:00:01,800
+        discarded
+
+        3
+        00:00:02,200 --> 00:00:02,700
+        green
+
+        4
+        00:00:04,200 --> 00:00:04,800
+        blue
+
+        """.write(to: subtitle, atomically: true, encoding: .utf8)
+        let colors = ["red", "white", "lime", "yellow", "blue"]
+        let labeledVideo = colors.enumerated().map { "color=c=\($0.element):s=160x96:r=25:d=1[out\($0.offset)]" }
+            .joined(separator: ";") + ";[out0][out1][out2][out3][out4]concat=n=5:v=1:a=0"
+        let tone = "aevalsrc=0.12*sin(2*PI*if(lt(t\\,2)\\,330\\,if(lt(t\\,4)\\,550\\,770))*t):d=5:s=48000"
+        _ = try await run(ffmpeg, ["-v", "error", "-f", "lavfi", "-i", labeledVideo,
+            "-f", "lavfi", "-i", tone, "-f", "lavfi", "-i", "sine=frequency=440:duration=5",
+            "-i", subtitle.path, "-map", "0:v", "-map", "1:a", "-map", "2:a", "-map", "3:s",
+            "-c:v", "libx264", "-g", "125", "-sc_threshold", "0", "-bf", "3",
+            "-c:a", "aac", "-c:s", "mov_text", "-metadata:s:a:0", "language=eng",
+            "-metadata:s:a:1", "language=spa", source.path])
+
+        let store = ConverterStore(ffmpegOverride: ffmpeg)
+        store.preset = .h264Software
+        store.outputDirectory = directory
+        let info = try await store.exportInfo(for: source)
+        let item = ConversionItem(source: source)
+        store.items = [item]
+        var selection = SegmentedClip(duration: 5)
+        for time in [0.12, 0.92, 2.04, 2.84, 4.04, 4.84] {
+            XCTAssertTrue(selection.split(at: time, minimumLength: 0.04))
+        }
+        for index in [0, 2, 4, 6] { selection.setKept(false, at: index) }
+        store.scheduleSegments(item, selection: selection)
+        store.setExportOptions(ExportOptions(subtitles: .keep, subtitleStreamIndex: info.subtitleTracks[0].index), for: item)
+        let snapshot = try JSONDecoder().decode(QueueSnapshot.self, from: JSONEncoder().encode(QueueSnapshot(store: store)))
+        XCTAssertEqual(snapshot.version, 2)
+        let restored = try XCTUnwrap(try snapshot.restoredJobs().first)
+        XCTAssertEqual(restored.segmentedClip, selection)
+        XCTAssertFalse(restored.canMergeWithoutEdits)
+        store.items = [restored]
+        store.start()
+        let deadline = TestDeadline(seconds: 45)
+        while store.isRunning && deadline.hasTimeRemaining { try await Task.sleep(nanoseconds: 25_000_000) }
+        if store.isRunning { store.cancel(); XCTFail("Segment export timed out") }
+
+        let output = try completedOutput(store)
+        let exported = try await store.exportInfo(for: output)
+        XCTAssertEqual(exported.videoStartTime ?? -1, 0, accuracy: 0.002)
+        XCTAssertEqual(exported.videoDuration ?? 0, 2.4, accuracy: 0.04)
+        XCTAssertEqual(exported.videoFrameCount, 60)
+        XCTAssertEqual(exported.audioTracks.map(\.language), ["eng", "spa"])
+        for (time, channel) in [("0", 0), ("0.80", 1), ("1.60", 2)] {
+            let rgb = try await run(ffmpeg, ["-v", "error", "-ss", time, "-i", output.path, "-map", "0:v",
+                                              "-frames:v", "1", "-vf", "scale=1:1,format=rgb24", "-f", "rawvideo", "-"])
+            XCTAssertEqual(rgb.count, 3)
+            let component = try XCTUnwrap(rgb.dropFirst(channel).first)
+            XCTAssertGreaterThan(component, 200)
+            XCTAssertTrue(rgb.enumerated().allSatisfy { $0.offset == channel || $0.element < 30 })
+        }
+        for (time, hertz) in [("0.15", 330.0), ("0.95", 550.0), ("1.75", 770.0)] {
+            let pcm = try await run(ffmpeg, ["-v", "error", "-ss", time, "-i", output.path, "-map", "0:a:0",
+                                              "-t", "0.2", "-ac", "1", "-ar", "48000", "-f", "s16le", "-"])
+            let samples: [Int16] = pcm.withUnsafeBytes { Array($0.bindMemory(to: Int16.self)) }
+            XCTAssertGreaterThan(samples.count, 9000)
+            let crossings = zip(samples, samples.dropFirst()).filter { $0 < 0 && $1 >= 0 }.count
+            XCTAssertEqual(Double(crossings) * 48_000 / Double(samples.count), hertz, accuracy: 10)
+        }
+        let subtitleOutput = try await run(ffmpeg, ["-v", "error", "-i", output.path, "-map", "0:s:0", "-f", "srt", "-"])
+        let cues = String(decoding: subtitleOutput, as: UTF8.self)
+        XCTAssertTrue(cues.contains("00:00:00,000 --> 00:00:00,580\nred"))
+        XCTAssertTrue(cues.contains("00:00:00,960 --> 00:00:01,460\ngreen"))
+        XCTAssertTrue(cues.contains("00:00:01,760 --> 00:00:02,360\nblue"))
+        XCTAssertFalse(cues.contains("discarded"))
+        XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: directory.path).contains { $0.hasSuffix(".partial.mp4") })
+    }
+
     private func fixture(_ directory: URL, black: Bool = false, audioCodec: String = "aac") async throws -> URL {
         let subtitle = directory.appendingPathComponent("captions.srt")
         try "1\n00:00:00,500 --> 00:00:03,500\nSubtitle visible\n\n".write(to: subtitle, atomically: true, encoding: .utf8)

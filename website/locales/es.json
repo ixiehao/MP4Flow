@@ -14,7 +14,7 @@
   "toolOneTitle": "Conversión inteligente",
   "toolOneBody": "Convierte un video o varios a la vez. Copia sin recodificar cuando sea posible y usa aceleración por hardware si está disponible.",
   "toolTwoTitle": "Cortar",
-  "toolTwoBody": "Arrastra el intervalo o introduce el inicio y el final exactos. Previsualiza el fragmento que quieres conservar.",
+  "toolTwoBody": "Divide un video en varios tramos. Previsualiza, elimina o restaura cada tramo y exporta los que conserves en un solo MP4.",
   "toolThreeTitle": "Recortar",
   "toolFourTitle": "Girar",
   "workflowTitle": "Todo listo en tres pasos.",

@@ -189,7 +189,7 @@
 "后退 5 帧" = "Reculer de 5 images";
 "前进 5 帧" = "Avancer de 5 images";
 "保留 %@" = "Conserver %@";
-"保留" = "Conserver";
+"恢复" = "Restaurer";
 "正在加载视频预览" = "Chargement de l’aperçu vidéo";
 "确认剪辑" = "Confirmer la découpe";
 "无法读取视频信息，请确认文件可播放。" = "Impossible de lire cette vidéo. Vérifiez qu’elle est lisible sur ce Mac.";
@@ -520,3 +520,33 @@
 "about.ffmpegLicense" = "FFmpeg et ffprobe s’installent séparément. Consultez la licence fournie avec votre installation de FFmpeg.";
 "about.close" = "Fermer";
 "about.licenseUnavailable" = "Texte de la licence indisponible.";
+
+/* Segment trimming */
+"剪辑方式" = "Mode de découpe";
+"单段剪辑" = "Un passage";
+"多段剪辑" = "Plusieurs passages";
+"撤销" = "Annuler l’action";
+"保留 %d 段 · %@" = "Passages conservés : %d · %@";
+"至少保留一个片段。" = "Gardez au moins un passage.";
+"已达到片段数量上限。" = "Nombre maximal de passages atteint.";
+"片段 %d" = "Passage %d";
+"跳到片段起点" = "Aller au début du passage";
+"片段列表 · %d" = "Passages · %d";
+"切点时间" = "Point de coupe";
+"添加切点" = "Ajouter une coupe";
+"预览保留片段" = "Voir les passages gardés";
+"返回编辑" = "Revenir au montage";
+"应用剪辑" = "Appliquer";
+"正在预览保留片段。" = "Aperçu des passages gardés.";
+"请输入视频范围内的秒数或时间码。" = "Saisissez une position comprise dans la vidéo.";
+"切点需与片段边缘至少相隔一帧。" = "Placez la coupe à au moins une image des deux extrémités du passage.";
+"保留 %d/%d 段 · 成片 %@" = "%d passages sur %d · Résultat %@";
+"当前视频无法逐帧定位。" = "Le déplacement image par image est indisponible pour cette vidéo.";
+"删除" = "Supprimer";
+"删除片段 %d" = "Supprimer le passage %d";
+"恢复片段 %d" = "Restaurer le passage %d";
+"拖动时间轴或输入时间定位。蓝色保留，灰色删除。" = "Déplacez le curseur ou saisissez un temps. Bleu : gardé. Gris : supprimé.";
+"预览片段 %d" = "Voir le passage %d";
+"暂停片段 %d" = "Mettre le passage %d en pause";
+"正在预览片段 %d。" = "Aperçu du passage %d.";
+"输入秒数或时间码，画面随之定位。" = "Saisissez des secondes ou un code temporel pour actualiser l’aperçu.";

@@ -190,7 +190,7 @@ final class ConverterStore: ObservableObject {
     var hasWaiting: Bool { items.contains { if case .waiting = $0.state { return true }; return false } }
     var hasCompleted: Bool { items.contains { if case .complete = $0.state { return true }; return false } }
     var hasIncomplete: Bool { items.contains { if case .failed = $0.state { return true }; if case .cancelled = $0.state { return true }; return false } }
-    var mergeCandidateCount: Int { items.reduce(into: 0) { if case .waiting = $1.state, $1.trimRange == nil, $1.rotation == nil, $1.crop == nil, $1.aspectRatio == nil, $1.imageAdjustment.isIdentity, $1.exportOptions.isDefault { $0 += 1 } } }
+    var mergeCandidateCount: Int { items.filter(\.canMergeWithoutEdits).count }
     var mergeDisplayCount: Int { isMerging ? mergeItemIDs.count : mergeCandidateCount }
     var canMerge: Bool { !isBusy && mergeCandidateCount >= 2 }
     var isBusy: Bool { isRunning || isMerging || isRestoringQueue }
@@ -324,8 +324,9 @@ final class ConverterStore: ObservableObject {
     /// mismatch is reported instead of silently producing a lower-quality file.
     func mergeWaitingItems() {
         guard canMerge, let binary = requireMediaTools() else { return }
-        let sources = items.compactMap { item -> URL? in if case .waiting = item.state, item.trimRange == nil, item.rotation == nil, item.crop == nil, item.aspectRatio == nil, item.imageAdjustment.isIdentity, item.exportOptions.isDefault { return item.source }; return nil }
-        mergeItemIDs = items.compactMap { item -> UUID? in if case .waiting = item.state, item.trimRange == nil, item.rotation == nil, item.crop == nil, item.aspectRatio == nil, item.imageAdjustment.isIdentity, item.exportOptions.isDefault { return item.id }; return nil }
+        let candidates = items.filter(\.canMergeWithoutEdits)
+        let sources = candidates.map(\.source)
+        mergeItemIDs = candidates.map(\.id)
         for index in items.indices where mergeItemIDs.contains(items[index].id) { items[index].state = .merging(nil) }
         cancellationRequested = false
         isVerifyingMerge = false
@@ -341,11 +342,7 @@ final class ConverterStore: ObservableObject {
     /// impossible. It normalizes every source to one H.264/AAC MP4 timeline.
     func startCompatibleMerge() {
         guard !isBusy, compatibleMergeIDs.count >= 2 else { return }
-        let candidates = items.filter { item in
-            guard compatibleMergeIDs.contains(item.id), item.trimRange == nil, item.rotation == nil, item.crop == nil, item.aspectRatio == nil, item.imageAdjustment.isIdentity, item.exportOptions.isDefault else { return false }
-            if case .waiting = item.state { return true }
-            return false
-        }
+        let candidates = items.filter { compatibleMergeIDs.contains($0.id) && $0.canMergeWithoutEdits }
         guard candidates.count >= 2, let binary = requireMediaTools() else { return }
         cancellationRequested = false
         isVerifyingMerge = false
@@ -416,7 +413,18 @@ final class ConverterStore: ObservableObject {
 
     func scheduleTrim(_ item: ConversionItem, start: Double, end: Double) {
         guard ClipRange(start: start, end: end).isValid else { return }
-        scheduleEdit(item) { $0.trimRange = ClipRange(start: start, end: end) }
+        scheduleEdit(item) {
+            $0.trimRange = ClipRange(start: start, end: end)
+            $0.segmentedClip = nil
+        }
+    }
+
+    func scheduleSegments(_ item: ConversionItem, selection: SegmentedClip) {
+        guard selection.isValid else { return }
+        scheduleEdit(item) {
+            $0.trimRange = nil
+            $0.segmentedClip = selection
+        }
     }
 
     func scheduleRotation(_ item: ConversionItem, rotation: VideoRotation?) {
@@ -443,8 +451,11 @@ final class ConverterStore: ObservableObject {
         let previous = items[index]
         var edited = previous
         update(&edited)
-        guard edited.trimRange != previous.trimRange || edited.rotation != previous.rotation || edited.crop != previous.crop || edited.aspectRatio != previous.aspectRatio || edited.imageAdjustment != previous.imageAdjustment else { return }
-        edited.prepareForExport()
+        let changesExport = edited.singleExportRange != previous.singleExportRange || edited.joinedRanges != previous.joinedRanges
+            || edited.rotation != previous.rotation || edited.crop != previous.crop
+            || edited.aspectRatio != previous.aspectRatio || edited.imageAdjustment != previous.imageAdjustment
+        guard changesExport || edited.trimRange != previous.trimRange || edited.segmentedClip != previous.segmentedClip else { return }
+        if changesExport { edited.prepareForExport() }
         items[index] = edited
         queueRecovery?.schedule()
     }
@@ -804,7 +815,7 @@ final class ConverterStore: ObservableObject {
     private func convert(id: UUID, ffmpegURL: URL, preset: ConversionPreset, quality: ConversionQuality, resolution: OutputResolution, smartEnhanceTarget: SmartEnhanceTarget, count: Int) async {
         guard let item = items.first(where: { $0.id == id }) else { return }
         let source = item.source
-        let trim = item.trimRange
+        let trim = item.singleExportRange
         let rotation = item.rotation
         let crop = item.crop
         let aspectRatio = item.aspectRatio
@@ -851,7 +862,7 @@ final class ConverterStore: ObservableObject {
         let exportPlan: ExportPlan
         do {
             let canBurn = exportOptions.subtitles == .burn ? await subtitleBurningAvailable(for: id) : false
-            exportPlan = try ExportPlan(options: exportOptions, info: info, trim: trim, preset: preset, canBurnSubtitles: canBurn)
+            exportPlan = try ExportPlan(options: exportOptions, info: info, trim: trim, preset: preset, canBurnSubtitles: canBurn, joinedRanges: item.joinedRanges)
         } catch {
             if cancellationRequested {
                 if let index = items.firstIndex(where: { $0.id == id }) {
@@ -875,8 +886,7 @@ final class ConverterStore: ObservableObject {
         let unchangedHeight = editedGeometry?.canSkipUnchangedSize == true ? editedGeometry?.height : nil
         let resizeRequiresEncoding = resolution.requiresReencode(sourceHeight: unchangedHeight)
         // Encode cuts so the first visible frame is a keyframe.
-        let videoRequiresEncoding = trim != nil || rotation != nil || crop != nil || aspectRatio != nil
-            || !imageAdjustment.isIdentity || resizeRequiresEncoding || exportOptions.targetSizeMB != nil || exportOptions.subtitles == .burn
+        let videoRequiresEncoding = item.hasVideoEdits || resizeRequiresEncoding || exportOptions.targetSizeMB != nil || exportOptions.subtitles == .burn
         // Smart conversion can copy compatible video while encoding audio.
         let compatibleAudio = exportPlan.audio.canCopyAll
         let directlyCompatible = info.canCopyVideoToMP4 && compatibleAudio
@@ -884,7 +894,7 @@ final class ConverterStore: ObservableObject {
             && !videoRequiresEncoding && info.canCopyVideoToMP4 && !compatibleAudio
         let resolvedPreset: ConversionPreset
         if videoRequiresEncoding && (preset == .remux || preset == .smartMP4) {
-            resolvedPreset = trim != nil && info.isHDR ? .hevcHardware : .h264Hardware
+            resolvedPreset = item.hasTrim && info.isHDR ? .hevcHardware : .h264Hardware
         } else if preset == .smartMP4 {
             resolvedPreset = directlyCompatible || copyVideoAndEncodeAudio ? .remux : .h264Hardware
         } else {
@@ -903,14 +913,18 @@ final class ConverterStore: ObservableObject {
         }
         var subtitleTrim: SubtitleTrim?
         defer { subtitleTrim?.cleanup() }
-        if let trim, exportPlan.options.subtitles == .keep, let track = exportPlan.subtitle {
+        if let end = exportPlan.segments?.end ?? trim?.end, exportPlan.options.subtitles == .keep, let track = exportPlan.subtitle {
             do {
                 let staged = try SubtitleTrim()
                 subtitleTrim = staged
-                let extraction = await runSubtitleExtraction(ffmpegURL: ffmpegURL, arguments: staged.extractionArguments(source: source, track: track, trim: trim), id: id)
+                let extraction = await runSubtitleExtraction(ffmpegURL: ffmpegURL, arguments: staged.extractionArguments(source: source, track: track, end: end), id: id)
                 switch extraction {
                 case .success:
-                    try staged.writeClippedSubtitles(in: trim)
+                    if let segments = exportPlan.segments {
+                        try staged.writeClippedSubtitles(in: segments)
+                    } else if let trim {
+                        try staged.writeClippedSubtitles(in: trim)
+                    }
                 case .cancelled:
                     if let current = items.firstIndex(where: { $0.id == id }) {
                         items[current].state = .cancelled
@@ -928,7 +942,7 @@ final class ConverterStore: ObservableObject {
         }
         setPhase(copyVideoAndEncodeAudio ? .audioTranscoding : phase(for: effectivePreset, preferHardwareEncoder: true), for: id, progress: info.duration == nil ? nil : 0, count: count, detail: exportPlan.targetSize.map { L10n.format("目标约 %@", L10n.byteCount($0.targetBytes)) } ?? (copyVideoAndEncodeAudio ? nil : outputSummary(info, preset: effectivePreset, quality: quality, resolution: resolution, sourceHeight: editedGeometry?.height)))
         let trimmedSubtitle = subtitleTrim?.clippedURL
-        let final = uniqueOutput(for: source, trim: trim, rotation: rotation, crop: crop, aspectRatio: aspectRatio, imageAdjustment: imageAdjustment)
+        let final = uniqueOutput(for: source, trim: trim, joinsSegments: exportPlan.segments != nil, rotation: rotation, crop: crop, aspectRatio: aspectRatio, imageAdjustment: imageAdjustment)
         let temporary = final.deletingLastPathComponent().appendingPathComponent(".MP4Flow-\(UUID().uuidString).partial.mp4")
         defer { try? FileManager.default.removeItem(at: temporary) }
         func encodeWithFFmpeg(recoverTimeline: Bool = false) async -> ProcessResult {
@@ -950,10 +964,10 @@ final class ConverterStore: ObservableObject {
         }
 
         let ffmpegTrim = effectivePreset == .smartEnhanceUpscale ? nil : trim
-        let requiresOpeningFrame = ffmpegTrim.map { info.videoAlreadyStarted(at: $0.start) } ?? false
+        let requiresOpeningFrame = exportPlan.segments != nil || (ffmpegTrim.map { info.videoAlreadyStarted(at: $0.start) } ?? false)
         func verifyConversion() async -> ConversionFailure? {
             setPhase(.verifying, for: id, progress: 0.999, count: count)
-            return await verifyOutput(temporary, ffmpegURL: ffmpegURL, expectedAspectRatio: aspectRatio?.value ?? info.displayAspectRatio(crop: crop, rotation: rotation), requiresSquarePixels: aspectRatio != nil, expectedAudioCount: exportOptions.audioCount(in: info), expectedSubtitleCount: exportOptions.subtitles == .keep ? 1 : 0, clipDuration: ffmpegTrim.map { $0.end - $0.start }, requiresOpeningFrame: requiresOpeningFrame)
+            return await verifyOutput(temporary, ffmpegURL: ffmpegURL, expectedAspectRatio: aspectRatio?.value ?? info.displayAspectRatio(crop: crop, rotation: rotation), requiresSquarePixels: aspectRatio != nil, expectedAudioCount: exportOptions.audioCount(in: info), expectedSubtitleCount: exportOptions.subtitles == .keep ? 1 : 0, clipDuration: exportPlan.segments?.duration ?? ffmpegTrim?.duration, requiresOpeningFrame: requiresOpeningFrame, expectedFrames: exportPlan.segments?.frameCount)
         }
 
         var result: ProcessResult
@@ -1206,7 +1220,7 @@ final class ConverterStore: ObservableObject {
     /// Validate the temporary result before atomically publishing it. This is
     /// deliberately metadata-only: it catches a zero-byte/truncated output
     /// without decoding a long video for a second time.
-    private func verifyOutput(_ output: URL, ffmpegURL: URL, expectedAspectRatio: Double? = nil, requiresSquarePixels: Bool = false, expectedAudioCount: Int? = nil, expectedSubtitleCount: Int? = nil, clipDuration: Double? = nil, requiresOpeningFrame: Bool = false) async -> ConversionFailure? {
+    private func verifyOutput(_ output: URL, ffmpegURL: URL, expectedAspectRatio: Double? = nil, requiresSquarePixels: Bool = false, expectedAudioCount: Int? = nil, expectedSubtitleCount: Int? = nil, clipDuration: Double? = nil, requiresOpeningFrame: Bool = false, expectedFrames: Int? = nil) async -> ConversionFailure? {
         guard let values = try? output.resourceValues(forKeys: [.fileSizeKey]),
               let size = values.fileSize,
               size > 0 else {
@@ -1242,8 +1256,16 @@ final class ConverterStore: ObservableObject {
                 diagnostic: "verify:no-video-stream"
             )
         }
-        if let clipDuration, let start = info.videoStartTime,
-           (requiresOpeningFrame && start > 0.002) || (info.videoDuration.map { start + $0 > clipDuration + 0.1 } ?? false) {
+        let wrongFrameCount = expectedFrames.map { info.videoFrameCount != $0 } ?? false
+        let wrongClipTimeline = clipDuration.flatMap { length in
+            info.videoStartTime.map { start in
+                if requiresOpeningFrame && start > 0.002 { return true }
+                guard let duration = info.videoDuration else { return expectedFrames != nil }
+                let end = start + duration
+                return end > length + 0.1 || (expectedFrames != nil && end < length - 0.1)
+            }
+        } ?? false
+        if wrongFrameCount || wrongClipTimeline {
             return ConversionFailure(
                 reasonKey: "输出文件未通过媒体检查",
                 solutionKey: "请重试；仍失败请使用「最稳妥转换」。",
@@ -1339,7 +1361,7 @@ final class ConverterStore: ObservableObject {
         let exportOptions = exportPlan.options
         guard !cancellationRequested else { return .cancelled }
         let generation = UUID()
-        let usedHardwarePipeline = preferHardwarePipeline && exportOptions.subtitles != .burn && FFmpegCommandBuilder.canUseVideoToolboxPipeline(info: info, preset: preset, crop: crop, imageAdjustment: imageAdjustment)
+        let usedHardwarePipeline = preferHardwarePipeline && exportPlan.segments == nil && !recoverClipTimeline && exportOptions.subtitles != .burn && FFmpegCommandBuilder.canUseVideoToolboxPipeline(info: info, preset: preset, crop: crop, imageAdjustment: imageAdjustment)
         let usedHardwareEncoder = preferHardwareEncoder && FFmpegCommandBuilder.usesVideoToolboxEncoder(preset)
         progressGeneration[id] = generation
         progressBuffers[id] = nil
@@ -1362,7 +1384,7 @@ final class ConverterStore: ObservableObject {
         }
         let result = await runner.run { [weak self] data in
             Task { @MainActor [weak self] in
-                self?.consumeProgress(String(decoding: data, as: UTF8.self), duration: trim.map { $0.end - $0.start } ?? info.duration, id: id, count: count, generation: generation)
+                self?.consumeProgress(String(decoding: data, as: UTF8.self), duration: exportPlan.segments?.duration ?? trim?.duration ?? info.duration, id: id, count: count, generation: generation)
             }
         }
         if let outcome = completedFFmpegResult(result) { return outcome }
@@ -1490,9 +1512,9 @@ final class ConverterStore: ObservableObject {
     private func canonicalURL(_ url: URL) -> URL {
         url.standardizedFileURL.resolvingSymlinksInPath()
     }
-    private func uniqueOutput(for source: URL, trim: ClipRange?, rotation: VideoRotation?, crop: CropRect?, aspectRatio: DisplayAspectRatio?, imageAdjustment: ImageAdjustment) -> URL {
+    private func uniqueOutput(for source: URL, trim: ClipRange?, joinsSegments: Bool, rotation: VideoRotation?, crop: CropRect?, aspectRatio: DisplayAspectRatio?, imageAdjustment: ImageAdjustment) -> URL {
         let directory = outputDirectory ?? source.deletingLastPathComponent(), stem = source.deletingPathExtension().lastPathComponent
-        var suffix = trim.map { "-trim-\(fileNameTime($0.start))-\(fileNameTime($0.end))" } ?? "-MP4FlowConverted"
+        var suffix = trim.map { "-trim-\(fileNameTime($0.start))-\(fileNameTime($0.end))" } ?? (joinsSegments ? "-segments" : "-MP4FlowConverted")
         if crop != nil { suffix += "-cropped" }
         if let aspectRatio { suffix += "-aspect-\(aspectRatio.width)x\(aspectRatio.height)" }
         if let rotation { suffix += "-\(rotation.fileSuffix)" }

@@ -17,7 +17,7 @@ enum MediaInspector {
     }
 
     static func arguments(for source: URL) -> [String] {
-        ["-v", "error", "-show_data_hash", "SHA256", "-show_entries", "stream=index,id,codec_type,codec_name,extradata_hash,bit_rate,width,height,r_frame_rate,avg_frame_rate,time_base,pix_fmt,sample_rate,channels,channel_layout,color_transfer,color_space,color_primaries,color_range,sample_aspect_ratio,start_time,duration:stream_disposition=attached_pic,timed_thumbnails,default:stream_side_data=rotation:stream_tags=rotate,language,title:chapter=id:format=duration,start_time,bit_rate,format_name,size", "-of", "json", source.path]
+        ["-v", "error", "-show_data_hash", "SHA256", "-show_entries", "stream=index,id,codec_type,codec_name,extradata_hash,bit_rate,width,height,r_frame_rate,avg_frame_rate,time_base,pix_fmt,sample_rate,channels,channel_layout,color_transfer,color_space,color_primaries,color_range,sample_aspect_ratio,start_time,duration,nb_frames:stream_disposition=attached_pic,timed_thumbnails,default:stream_side_data=rotation:stream_tags=rotate,language,title:chapter=id:format=duration,start_time,bit_rate,format_name,size", "-of", "json", source.path]
     }
 
     static func unavailable() -> VideoInfo {
@@ -58,6 +58,7 @@ enum MediaInspector {
         info.videoExtradataHash = video?.extradataHash
         info.videoStartTime = video?.startTime.flatMap(Double.init)
         info.videoDuration = video?.duration.flatMap(Double.init)
+        info.videoFrameCount = video?.nbFrames.flatMap(Int.init)
         info.formatStartTime = response.format?.startTime.flatMap(Double.init)
         info.streamLayout = response.streams.map {
             MediaStreamLayout(index: $0.index, type: $0.codecType, codec: $0.codecName, isAuxiliaryImage: $0.disposition?.isAuxiliaryImage == true)
@@ -84,7 +85,7 @@ private struct ProbeStream: Decodable, Sendable {
     let rFrameRate: String?, avgFrameRate: String?, pixelFormat: String?, sampleRate: String?, channels: Int?, channelLayout: String?, colorTransfer: String?
     let colorSpace: String?, colorPrimaries: String?, colorRange: String?
     let sampleAspectRatio: String?, timeBase: String?, sideDataList: [ProbeSideData]?, tags: [String: String]?
-    let startTime: String?, duration: String?
+    let startTime: String?, duration: String?, nbFrames: String?
     enum CodingKeys: String, CodingKey {
         case index, id, disposition
         case codecType = "codec_type", codecName = "codec_name", extradataHash = "extradata_hash", bitRate = "bit_rate"
@@ -92,7 +93,7 @@ private struct ProbeStream: Decodable, Sendable {
         case avgFrameRate = "avg_frame_rate", channelLayout = "channel_layout"
         case colorTransfer = "color_transfer", colorSpace = "color_space", colorPrimaries = "color_primaries", colorRange = "color_range"
         case sampleAspectRatio = "sample_aspect_ratio", timeBase = "time_base", sideDataList = "side_data_list", tags
-        case startTime = "start_time", duration
+        case startTime = "start_time", duration, nbFrames = "nb_frames"
     }
 
     var isMovieVideo: Bool { codecType == "video" && disposition?.isAuxiliaryImage != true }

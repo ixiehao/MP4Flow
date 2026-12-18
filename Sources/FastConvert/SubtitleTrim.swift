@@ -15,14 +15,31 @@ struct SubtitleTrim: Sendable {
         try? FileManager.default.removeItem(at: directory)
     }
 
-    func extractionArguments(source: URL, track: MediaTrack, trim: ClipRange) -> [String] {
+    func extractionArguments(source: URL, track: MediaTrack, end: Double) -> [String] {
         // The default timestamp origin matches input seeking in the main conversion.
         ["-hide_banner", "-nostdin", "-loglevel", "warning", "-n", "-i", source.path,
-         "-map", "0:\(track.index)", "-t", FFmpegNumber.time(trim.end), "-c:s", "srt", "-f", "srt",
+         "-map", "0:\(track.index)", "-t", FFmpegNumber.time(end), "-c:s", "srt", "-f", "srt",
          "-progress", "pipe:1", "-nostats", extractedURL.path]
     }
 
     func writeClippedSubtitles(in trim: ClipRange) throws {
+        try writeClippedSubtitles(spans: [Span(source: trim, offset: 0)])
+    }
+
+    func writeClippedSubtitles(in plan: SegmentExportPlan) throws {
+        let spans = plan.parts.map { part in
+            let end = min(part.source.end, part.source.start + Double(part.frameCount) / plan.frameRate)
+            return Span(source: ClipRange(start: part.source.start, end: end), offset: Double(part.firstFrame) / plan.frameRate)
+        }
+        try writeClippedSubtitles(spans: spans)
+    }
+
+    private struct Span {
+        let source: ClipRange
+        let offset: Double
+    }
+
+    private func writeClippedSubtitles(spans: [Span]) throws {
         let input = try FileHandle(forReadingFrom: extractedURL)
         defer {
             try? input.close()
@@ -30,7 +47,7 @@ struct SubtitleTrim: Sendable {
         }
         let source = try input.read(upToCount: Self.maximumSubtitleBytes + 1) ?? Data()
         guard source.count <= Self.maximumSubtitleBytes else { throw ClipError.invalidSubtitles }
-        let clipped = try Self.clip(source, to: trim)
+        let clipped = try Self.clip(source, to: spans)
         try clipped.write(to: clippedURL, options: .atomic)
     }
 
@@ -41,32 +58,36 @@ struct SubtitleTrim: Sendable {
     )
     private static let maximumSubtitleBytes = 32 * 1024 * 1024
 
-    static func clip(_ source: Data, to trim: ClipRange) throws -> Data {
-        guard trim.isValid,
-              let start = Int64(exactly: (trim.start * 1000).rounded(.up)),
-              let end = Int64(exactly: (trim.end * 1000).rounded(.down)),
-              let text = String(data: source, encoding: .utf8) else { throw ClipError.invalidSubtitles }
-        guard !text.isEmpty, start < end else { return Data() }
+    private static func clip(_ source: Data, to spans: [Span]) throws -> Data {
+        guard let text = String(data: source, encoding: .utf8) else { throw ClipError.invalidSubtitles }
+        guard !text.isEmpty else { return Data() }
 
         let normalized = text.replacingOccurrences(of: "\r\n", with: "\n") as NSString
         let headers = cueHeader.matches(in: normalized as String, range: NSRange(location: 0, length: normalized.length))
         guard headers.first?.range.location == 0 else { throw ClipError.invalidSubtitles }
-        var result = ""
-        var outputIndex = 1
-        for (index, header) in headers.enumerated() {
-            guard let cueStart = milliseconds(normalized.substring(with: header.range(at: 1))),
-                  let cueEnd = milliseconds(normalized.substring(with: header.range(at: 2))) else { throw ClipError.invalidSubtitles }
-            let clippedStart = max(start, cueStart)
-            let clippedEnd = min(end, cueEnd)
-            guard clippedStart < clippedEnd else { continue }
-
+        let cues = try headers.enumerated().map { index, header in
+            guard let start = milliseconds(normalized.substring(with: header.range(at: 1))),
+                  let end = milliseconds(normalized.substring(with: header.range(at: 2))) else { throw ClipError.invalidSubtitles }
             let bodyStart = NSMaxRange(header.range)
             let bodyEnd = index + 1 < headers.count ? headers[index + 1].range.location : normalized.length
-            var body = normalized.substring(with: NSRange(location: bodyStart, length: bodyEnd - bodyStart))
-            while body.last == "\n" { body.removeLast() }
-            guard !body.isEmpty else { continue }
-            result += "\(outputIndex)\n\(timestamp(clippedStart - start)) --> \(timestamp(clippedEnd - start))\n\(body)\n\n"
-            outputIndex += 1
+            let body = normalized.substring(with: NSRange(location: bodyStart, length: bodyEnd - bodyStart))
+                .trimmingCharacters(in: .newlines)
+            return (start, end, body)
+        }
+        var result = ""
+        var outputIndex = 1
+        for span in spans {
+            guard span.source.isValid,
+                  let start = Int64(exactly: (span.source.start * 1000).rounded(.up)),
+                  let end = Int64(exactly: (span.source.end * 1000).rounded(.down)),
+                  let offset = Int64(exactly: (span.offset * 1000).rounded()) else { throw ClipError.invalidSubtitles }
+            for (cueStart, cueEnd, body) in cues {
+                let clippedStart = max(start, cueStart)
+                let clippedEnd = min(end, cueEnd)
+                guard clippedStart < clippedEnd, !body.isEmpty else { continue }
+                result += "\(outputIndex)\n\(timestamp(offset + clippedStart - start)) --> \(timestamp(offset + clippedEnd - start))\n\(body)\n\n"
+                outputIndex += 1
+            }
         }
         return Data(result.utf8)
     }

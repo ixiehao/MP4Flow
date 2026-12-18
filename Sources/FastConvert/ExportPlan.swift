@@ -45,16 +45,18 @@ struct AudioExportPlan: Sendable {
 struct ExportPlan: Sendable {
     let options: ExportOptions
     let targetSize: TargetSizePlan?
+    let segments: SegmentExportPlan?
     let audio: AudioExportPlan
     let subtitle: MediaTrack?
 
-    init(options: ExportOptions, info: VideoInfo, trim: ClipRange?, preset: ConversionPreset, canBurnSubtitles: Bool) throws {
+    init(options: ExportOptions, info: VideoInfo, trim: ClipRange?, preset: ConversionPreset, canBurnSubtitles: Bool, joinedRanges: [ClipRange] = []) throws {
         self.options = options.normalized
-        targetSize = try options.validate(info: info, trim: trim)
-        if preset == .smartEnhanceUpscale && !options.supportsNativeEnhancement(info: info) { throw ExportOptionError.incompatibleEnhancement }
+        segments = joinedRanges.isEmpty ? nil : try SegmentExportPlan(ranges: joinedRanges, info: info)
+        targetSize = try options.validate(info: info, trim: trim, joinedDuration: segments?.duration)
+        if preset == .smartEnhanceUpscale && (segments != nil || !options.supportsNativeEnhancement(info: info)) { throw ExportOptionError.incompatibleEnhancement }
         if info.isHDR && (options.targetSizeMB != nil || options.subtitles == .burn) { throw ExportOptionError.hdrEdits }
         if options.subtitles == .burn && !canBurnSubtitles { throw ExportOptionError.missingRenderer }
-        audio = AudioExportPlan(options: options, info: info, target: targetSize, forceAAC: preset == .h264Cap8, trim: trim)
+        audio = AudioExportPlan(options: options, info: info, target: targetSize, forceAAC: preset == .h264Cap8 || segments != nil, trim: trim)
         subtitle = options.chosenSubtitle(in: info)
     }
 

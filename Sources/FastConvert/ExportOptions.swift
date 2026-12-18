@@ -94,7 +94,7 @@ struct ExportOptions: Equatable, Codable, Sendable {
     func supportsNativeEnhancement(info: VideoInfo) -> Bool {
         targetSizeMB == nil && subtitles == .none && (audio == .first || (audio == .all && info.audioTrackCount <= 1))
     }
-    func validate(info: VideoInfo, trim: ClipRange?) throws -> TargetSizePlan? {
+    func validate(info: VideoInfo, trim: ClipRange?, joinedDuration: Double? = nil) throws -> TargetSizePlan? {
         if let trim {
             guard trim.isValid, info.duration.map({ !$0.isFinite || trim.end <= $0 + 0.15 }) != false else { throw ExportOptionError.invalidTrim }
         }
@@ -104,7 +104,7 @@ struct ExportOptions: Equatable, Codable, Sendable {
             guard track.supportsTextSubtitle else { throw ExportOptionError.unsupportedSubtitle }
         }
         guard let targetSizeMB else { return nil }
-        return try TargetSizePlan(megabytes: targetSizeMB, duration: trim.map { $0.end - $0.start } ?? info.duration, audioTracks: audioCount(in: info), sourceVideoRate: info.videoRate)
+        return try TargetSizePlan(megabytes: targetSizeMB, duration: joinedDuration ?? trim?.duration ?? info.duration, audioTracks: audioCount(in: info), sourceVideoRate: info.videoRate)
     }
 
     var audioMaps: [String] {

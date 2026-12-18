@@ -1,3 +1,5 @@
+import AppKit
+import AVFoundation
 import Darwin
 import Foundation
 import XCTest
@@ -161,6 +163,134 @@ final class EditorPreviewTests: XCTestCase {
         let processError = errno
         XCTAssertEqual(processStatus, -1, "A cancelled editor must not leave its probe alive")
         XCTAssertEqual(processError, ESRCH, "The owned child should have exited and been reaped before inspection returns")
+    }
+
+    func testSegmentTimeEntryAcceptsSecondsAndTimecodesWithinTheSource() {
+        let usable: [(String, Double)] = [("1.25", 1.25), ("01:02,5", 62.5), ("01:02:03.004", 3723.004), ("0", 0)]
+        for (input, expected) in usable {
+            XCTAssertEqual(parseSegmentTime(input, duration: 4000) ?? -1, expected, accuracy: 0.0001)
+        }
+        for input in ["", "1::2", "2:60", "1.5:03", "-1", "inf", "9e1", "4001"] {
+            XCTAssertNil(parseSegmentTime(input, duration: 4000), input)
+        }
+    }
+
+    @MainActor func testNativeSegmentPreviewJoinsKeptFramesWithoutAFileExport() async throws {
+        let override = ProcessInfo.processInfo.environment["MP4FLOW_TEST_FFMPEG"].map { URL(fileURLWithPath: $0) }
+        guard let ffmpeg = override ?? DependencyToolResolver.resolve().ffmpeg else {
+            throw XCTSkip("FFmpeg is required for the synthetic segment preview")
+        }
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = directory.appendingPathComponent("preview strips.mp4")
+        let video = "color=red:s=160x96:r=25:d=1[r];color=white:s=160x96:r=25:d=1[w];color=blue:s=160x96:r=25:d=1[b];[r][w][b]concat=n=3:v=1:a=0"
+        let runner = FFmpegProcessRunner(executable: ffmpeg, arguments: ["-v", "error", "-f", "lavfi", "-i", video,
+                                                                        "-c:v", "libx264", "-pix_fmt", "yuv420p", source.path])
+        let generated = await runner.run()
+        XCTAssertTrue(generated.succeeded, generated.standardError)
+        let item = try await SegmentPreview.makeItem(source: source, ranges: [
+            ClipRange(start: 0.24, end: 0.84), ClipRange(start: 2.16, end: 2.84)
+        ])
+        let duration = try await item.asset.load(.duration)
+        XCTAssertEqual(duration.seconds, 1.28, accuracy: 0.001)
+        let generator = AVAssetImageGenerator(asset: item.asset)
+        generator.requestedTimeToleranceBefore = .zero
+        generator.requestedTimeToleranceAfter = .zero
+        for (seconds, isRed) in [(0.0, true), (0.6, false)] {
+            let frame = try await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 60_000))
+            let bitmap = NSBitmapImageRep(cgImage: frame.image)
+            let color = try XCTUnwrap(bitmap.colorAt(x: 10, y: 10)?.usingColorSpace(.deviceRGB))
+            XCTAssertGreaterThan(isRed ? color.redComponent : color.blueComponent, 0.75)
+            XCTAssertLessThan(isRed ? color.blueComponent : color.redComponent, 0.2)
+        }
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), [source.lastPathComponent])
+    }
+
+    @MainActor func testTrimPlaybackMakesNearbyVideoPreviewForUnsupportedSource() async throws {
+        let override = ProcessInfo.processInfo.environment["MP4FLOW_TEST_FFMPEG"].map { URL(fileURLWithPath: $0) }
+        guard let ffmpeg = override ?? DependencyToolResolver.resolve().ffmpeg else {
+            throw XCTSkip("FFmpeg is required for the compatibility preview fixture")
+        }
+        let ffprobe = ffmpeg.deletingLastPathComponent().appendingPathComponent("ffprobe")
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = directory.appendingPathComponent("preview compatibility.mov")
+        let video = "color=red:s=160x96:r=12:d=18[r];color=blue:s=160x96:r=12:d=6[b];[r][b]concat=n=2:v=1:a=0"
+        let runner = FFmpegProcessRunner(executable: ffmpeg, arguments: ["-v", "error", "-f", "lavfi", "-i", video,
+            "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=24", "-c:v", "ffv1", "-c:a", "aac", source.path])
+        let result = await runner.run()
+        XCTAssertTrue(result.succeeded, result.standardError)
+        let asset = AVURLAsset(url: source)
+        let decodesVideo = await TrimPreviewMedia.canDecode(asset, at: 20)
+        if decodesVideo { throw XCTSkip("This system natively decodes the compatibility fixture") }
+
+        let inspected = await EditorMediaProbe.inspect(source: source, using: ffprobe)
+        let media = try XCTUnwrap(inspected)
+        let playback = TrimPlayback()
+        defer { playback.close() }
+        playback.open(source: source, media: media, at: 20, ffmpeg: ffmpeg)
+        try await waitForPreview(playback)
+        XCTAssertTrue(playback.usesProxy)
+        XCTAssertEqual(playback.sourcePosition, 20, accuracy: 0.01)
+        let item = try XCTUnwrap(playback.player.currentItem)
+        let proxyDuration = try await item.asset.load(.duration).seconds
+        XCTAssertLessThan(proxyDuration, 7, "Seeking late should render a nearby window")
+        let audio = try await item.asset.loadTracks(withMediaType: .audio)
+        XCTAssertEqual(audio.count, 1)
+        try await assertPreviewFrame(item, isRed: false)
+
+        playback.seek(to: 4)
+        try await waitForPreview(playback)
+        XCTAssertEqual(playback.sourcePosition, 4, accuracy: 0.01)
+        try await assertPreviewFrame(try XCTUnwrap(playback.player.currentItem), isRed: true)
+
+        playback.preview(.segment(2), ranges: [ClipRange(start: 19, end: 20)])
+        try await waitForPreview(playback)
+        XCTAssertEqual(playback.preview, .segment(2))
+        XCTAssertEqual(playback.duration, 1)
+        try await assertPreviewFrame(try XCTUnwrap(playback.player.currentItem), isRed: false)
+        let deadline = TestDeadline(seconds: 4)
+        while playback.isPlaying, deadline.hasTimeRemaining { try await Task.sleep(nanoseconds: 50_000_000) }
+        XCTAssertFalse(playback.isPlaying, "Individual preview must stop at the end of its segment")
+        XCTAssertEqual(playback.position, 1, accuracy: 0.04)
+
+        playback.returnToEditing(at: 18.5)
+        playback.seek(to: 4)
+        try await waitForPreview(playback)
+        XCTAssertNil(playback.preview)
+        XCTAssertEqual(playback.sourcePosition, 4, accuracy: 0.01)
+        try await assertPreviewFrame(try XCTUnwrap(playback.player.currentItem), isRed: true)
+        let temporary = try XCTUnwrap((playback.player.currentItem?.asset as? AVURLAsset)?.url)
+        playback.close()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: temporary.path))
+    }
+
+    func testCompatibilityWindowsStayInsideEachRetainedInterval() throws {
+        let ranges = [ClipRange(start: 20, end: 67), ClipRange(start: 130, end: 160)]
+        let second = try XCTUnwrap(TrimPreviewWindow.around(47, in: ranges))
+        XCTAssertEqual(second.source, ClipRange(start: 130, end: 148))
+        XCTAssertEqual(second.offset, 47)
+        let tail = try XCTUnwrap(TrimPreviewWindow.around(77, in: ranges))
+        XCTAssertEqual(tail.source.end, 160)
+        XCTAssertEqual(tail.end, 77, accuracy: 0.00001)
+    }
+
+    @MainActor private func waitForPreview(_ playback: TrimPlayback) async throws {
+        let deadline = TestDeadline(seconds: 12)
+        while playback.isLoading && deadline.hasTimeRemaining { try await Task.sleep(nanoseconds: 25_000_000) }
+        XCTAssertFalse(playback.isLoading)
+        XCTAssertFalse(playback.unavailable)
+    }
+
+    @MainActor private func assertPreviewFrame(_ item: AVPlayerItem, isRed: Bool) async throws {
+        let generator = AVAssetImageGenerator(asset: item.asset)
+        generator.requestedTimeToleranceBefore = CMTime(seconds: 0.16, preferredTimescale: 600)
+        generator.requestedTimeToleranceAfter = CMTime(seconds: 0.16, preferredTimescale: 600)
+        let frame = try await generator.image(at: item.currentTime())
+        let bitmap = NSBitmapImageRep(cgImage: frame.image)
+        let pixel = try XCTUnwrap(bitmap.colorAt(x: 10, y: 10)?.usingColorSpace(.deviceRGB))
+        XCTAssertGreaterThan(isRed ? pixel.redComponent : pixel.blueComponent, 0.75)
+        XCTAssertLessThan(isRed ? pixel.blueComponent : pixel.redComponent, 0.2)
     }
 
     private func temporaryDirectory() throws -> URL {

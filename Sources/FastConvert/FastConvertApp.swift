@@ -477,8 +477,10 @@ struct ContentView: View {
             ExportSettingsView(store: store, item: item)
         }
         .sheet(item: $clipItem) { item in
-            TrimEditor(source: item.source, initialRange: item.trimRange) { start, end in
-                store.scheduleTrim(item, start: start, end: end)
+            TrimEditor(source: item.source, initialRange: item.singleExportRange, initialSegments: item.segmentedClip) { trim, segments in
+                if let segments { store.scheduleSegments(item, selection: segments) }
+                else if let trim { store.scheduleTrim(item, start: trim.start, end: trim.end) }
+                store.saveQueueNow()
             }
         }
         .sheet(item: $cropItem) { item in
@@ -1226,7 +1228,7 @@ private struct QueueRow: View {
                 }
             }
         case .waiting:
-            if item.trimRange != nil || item.rotation != nil || item.crop != nil || item.aspectRatio != nil || !item.imageAdjustment.isIdentity {
+            if item.hasVideoEdits {
                 HStack(spacing: 9) {
                     StatusMark(state: item.state)
                     VStack(alignment: .leading, spacing: 2) {
@@ -1304,7 +1306,7 @@ private struct QueueRow: View {
 
     private var pendingTitle: String {
         let operations = [
-            (item.trimRange != nil, L10n.text("剪辑")),
+            (item.hasTrim, L10n.text("剪辑")),
             (item.crop != nil, L10n.text("裁切")),
             (item.rotation != nil, L10n.text("旋转")),
             (item.aspectRatio != nil, L10n.text("比例矫正")),
@@ -1316,7 +1318,12 @@ private struct QueueRow: View {
 
     private var pendingDetail: String {
         var parts: [String] = []
-        if let trim = item.trimRange { parts.append("\(timeText(trim.start)) – \(timeText(trim.end))") }
+        if let segments = item.segmentedClip, segments.hasCuts {
+            let duration = segments.keptRanges.reduce(0) { $0 + $1.duration }
+            parts.append(L10n.format("保留 %d 段 · %@", segments.keptCount, trimTimeText(duration)))
+        } else if let trim = item.trimRange {
+            parts.append("\(timeText(trim.start)) – \(timeText(trim.end))")
+        }
         if let crop = item.crop { parts.append(L10n.format("裁切为 %@", crop.summary)) }
         if let rotation = item.rotation { parts.append(rotation.title) }
         if let ratio = item.aspectRatio { parts.append(L10n.format("比例 %@", ratio.summary)) }
@@ -1476,16 +1483,19 @@ private struct RotationMenuRowStyle: ButtonStyle {
 
 /// Compact editor actions keep Cancel secondary and Confirm prominent without
 /// inheriting the oversized spacing of the platform's default bordered styles.
-private struct EditorActionButtonStyle: ButtonStyle {
+struct EditorActionButtonStyle: ButtonStyle {
     let primary: Bool
+    var height: CGFloat = 30
+    var horizontalPadding: CGFloat? = nil
+    var font: Font = AppFont.medium
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(AppFont.medium)
+            .font(font)
             .foregroundStyle(primary ? Color.white : BrandColor.textPrimary)
-            .padding(.horizontal, primary ? 13 : 11)
-            .frame(minHeight: 30)
+            .padding(.horizontal, horizontalPadding ?? (primary ? 13 : 11))
+            .frame(minHeight: height)
             .background(background(isPressed: configuration.isPressed), in: RoundedRectangle(cornerRadius: 5, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 5, style: .continuous)
@@ -1521,7 +1531,8 @@ private struct EditorLoadFailure: View {
 private struct TrimEditor: View {
     let source: URL
     let initialRange: ClipRange?
-    let confirm: (Double, Double) -> Void
+    let initialSegments: SegmentedClip?
+    let confirm: (ClipRange?, SegmentedClip?) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var duration = 0.0
     @State private var frameDuration = 1.0 / 30.0
@@ -1529,42 +1540,45 @@ private struct TrimEditor: View {
     @State private var end = 0.0
     @State private var startText = "00:00:00.000"
     @State private var endText = "00:00:00.000"
-    @State private var player: AVPlayer?
+    @StateObject private var playback = TrimPlayback()
     @State private var loadError: String?
     @State private var isApplyingFrameStep = false
     @State private var inspectionTask: Task<Void, Never>?
 
+    @State private var showsSegments = false
+    @State private var segmentDraft: SegmentedClip?
+    @State private var undoSegments: [SegmentedClip] = []
+    private var playhead: Double { playback.sourcePosition }
+    @State private var frameStepTask: Task<Void, Never>?
+    @State private var frameStepUnavailable = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(source.lastPathComponent).font(AppFont.section).foregroundStyle(BrandColor.textPrimary).lineLimit(1)
+            HStack(spacing: 12) {
+                Text(source.lastPathComponent).font(AppFont.section)
+                    .foregroundStyle(BrandColor.textPrimary).lineLimit(1).truncationMode(.middle)
+                Spacer(minLength: 6)
+                Picker(L10n.text("剪辑方式"), selection: $showsSegments) {
+                    Text(L10n.text("单段剪辑")).tag(false)
+                    Text(L10n.text("多段剪辑")).tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+                .disabled(duration <= 0)
+            }
 
             if duration > 0 {
-                // Scheme A keeps the image canvas free of controls. Playback, range,
-                // and trim fields sit in their own predictable layers below it.
-                NativeVideoPreview(player: player)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 220)
-                    .previewCanvas()
+                if showsSegments, let draft = segmentDraft {
+                    multipleSegmentControls(draft)
+                } else {
+                    trimCanvas
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 220)
 
-                CropPlaybackControls(player: player, duration: duration)
-
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text(L10n.text("保留范围")).font(AppFont.section)
-                        Spacer()
-                        Text(L10n.format("原始时长 %@", timeText(duration))).font(AppFont.captionMedium).foregroundStyle(BrandColor.textSecondary)
-                    }
-                    TrimRangeSlider(duration: duration, minimumLength: minimumClipDuration, start: $start, end: $end) { seek(to: $0) }
-                        .frame(height: 50)
-                    HStack(spacing: 10) {
-                        trimTimeField(title: "起始", text: $startText, canStepBack: canStepStartBack, canStepForward: canStepStartForward, stepBack: stepStartBack, stepForward: stepStartForward) { live in applyStart(live: live) }
-                        trimTimeField(title: "结束", text: $endText, canStepBack: canStepEndBack, canStepForward: canStepEndForward, stepBack: stepEndBack, stepForward: stepEndForward) { live in applyEnd(live: live) }
-                        keptDurationField.frame(width: 160)
-                    }
+                    trimTransport()
+                    singleRangeControls
                 }
-                .padding(12)
-                .background(BrandColor.selectHover, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(BrandColor.selectHoverStroke.opacity(0.42), lineWidth: 1) }
             } else if let loadError {
                 EditorLoadFailure(message: loadError)
                     .frame(maxWidth: .infinity, minHeight: 260)
@@ -1573,32 +1587,179 @@ private struct TrimEditor: View {
                     .frame(maxWidth: .infinity, minHeight: 260)
             }
 
+            Spacer(minLength: 0)
             HStack(spacing: 10) {
+                if showsSegments, let draft = segmentDraft {
+                    Text(L10n.format("保留 %d/%d 段 · 成片 %@", draft.keptCount, draft.segments.count, trimTimeText(draft.keptDuration)))
+                        .font(AppFont.medium.monospacedDigit())
+                        .foregroundStyle(draft.isValid ? BrandColor.blue : .secondary)
+                }
                 Spacer()
                 Button(L10n.text("取消")) { dismiss() }
                     .buttonStyle(EditorActionButtonStyle(primary: false))
-                Button(L10n.text("确认剪辑")) {
-                    confirm(start, end)
+                Button(L10n.text(showsSegments ? "应用剪辑" : "确认剪辑")) {
+                    if showsSegments { confirm(nil, segmentDraft) }
+                    else { confirm(ClipRange(start: start, end: end), nil) }
                     dismiss()
                 }
-                    .buttonStyle(EditorActionButtonStyle(primary: true))
-                .disabled(duration <= 0 || end - start < minimumClipDuration)
+                .buttonStyle(EditorActionButtonStyle(primary: true))
+                .disabled(duration <= 0 || (showsSegments ? segmentDraft?.isValid != true : end - start < minimumClipDuration))
             }
         }
         .padding(20)
-        // Keep the loading and ready states the same height. A changing sheet
-        // height makes macOS animate from an incorrect vertical origin.
-        .frame(width: 760, height: 540, alignment: .top)
+        .frame(width: 760, height: 553, alignment: .top)
         .onAppear { loadDuration() }
-        .onDisappear { inspectionTask?.cancel(); player?.pause() }
-        .onChange(of: start) { value in startText = timeText(value) }
-        .onChange(of: end) { value in endText = timeText(value) }
+        .onDisappear {
+            inspectionTask?.cancel()
+            cancelSegmentFrameStep()
+            playback.close()
+        }
+        .onExitCommand {
+            if playback.preview != nil { playback.returnToEditing() }
+            else { dismiss() }
+        }
+        .onChange(of: showsSegments) { active in
+            if !active {
+                cancelSegmentFrameStep()
+                playback.returnToEditing()
+            }
+            if active, segmentDraft == nil {
+                segmentDraft = SegmentedClip(duration: duration, keeping: ClipRange(start: start, end: end))
+            }
+        }
+        .onChange(of: start) { value in startText = trimTimeText(value) }
+        .onChange(of: end) { value in endText = trimTimeText(value) }
+    }
+
+    private var singleRangeControls: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text(L10n.text("保留范围")).font(AppFont.section)
+                Spacer()
+                Text(L10n.format("原始时长 %@", trimTimeText(duration))).font(AppFont.captionMedium).foregroundStyle(BrandColor.textSecondary)
+            }
+            TrimRangeSlider(duration: duration, minimumLength: minimumClipDuration, start: $start, end: $end) { seek(to: $0) }
+                .frame(height: 50)
+            HStack(spacing: 10) {
+                trimTimeField(title: "起始", text: $startText, canStepBack: canStepStartBack, canStepForward: canStepStartForward, stepBack: stepStartBack, stepForward: stepStartForward) { live in applyStart(live: live) }
+                trimTimeField(title: "结束", text: $endText, canStepBack: canStepEndBack, canStepForward: canStepEndForward, stepBack: stepEndBack, stepForward: stepEndForward) { live in applyEnd(live: live) }
+                keptDurationField.frame(width: 160)
+            }
+        }
+        .padding(12)
+        .background(BrandColor.selectHover, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(BrandColor.selectHoverStroke.opacity(0.42), lineWidth: 1) }
+    }
+
+    private var trimCanvas: some View {
+        NativeVideoPreview(player: playback.player, onDisplayChange: playback.displayChanged)
+            .overlay {
+                if playback.isLoading {
+                    VStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text(L10n.text("正在加载视频预览")).font(AppFont.caption)
+                    }
+                    .padding(12)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                } else if playback.unavailable {
+                    Text(L10n.text("无法加载剪辑预览"))
+                        .font(AppFont.captionMedium)
+                        .padding(12)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                }
+            }
+            .previewCanvas()
+    }
+
+    private func trimTransport(timeline: SegmentedClip? = nil) -> some View {
+        CropPlaybackControls(player: playback.player, duration: playback.duration, timeline: timeline,
+                             trim: TrimTransport(position: playback.position, isPlaying: playback.isPlaying,
+                                                 seek: seekTransport, toggle: playback.togglePlayback))
+    }
+
+    private func multipleSegmentControls(_ draft: SegmentedClip) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                trimCanvas.frame(maxWidth: .infinity, maxHeight: .infinity)
+                SegmentTrimPanel(selection: draft, playhead: playhead, playback: playback.preview,
+                                 isPlaying: playback.isPlaying, seek: seek, setKept: setSegmentKept,
+                                 preview: { index in
+                                     cancelSegmentFrameStep()
+                                     if playback.preview == .segment(index) {
+                                         playback.togglePlayback()
+                                     } else {
+                                         playback.preview(.segment(index), ranges: [draft.range(at: index)])
+                                     }
+                                 })
+                    .frame(width: 290)
+            }
+            .frame(height: 317)
+
+            trimTransport(timeline: playback.preview == nil ? draft : nil)
+                .disabled(frameStepTask != nil)
+
+            SegmentEditControls(selection: draft, playhead: playhead, minimumLength: minimumClipDuration,
+                                canUndo: !undoSegments.isEmpty, playback: playback.preview,
+                                isPreparingPreview: playback.isLoading && playback.preview != nil,
+                                previewUnavailable: playback.unavailable && playback.preview != nil,
+                                isStepping: frameStepTask != nil, frameStepUnavailable: frameStepUnavailable,
+                                split: splitSegment, undo: undoSegmentEdit, seek: seekCutTime, step: stepSegmentPlayhead,
+                                togglePreview: toggleSegmentPreview)
+        }
+    }
+
+    private func splitSegment(at position: Double) {
+        guard var draft = segmentDraft, draft.split(at: position, minimumLength: minimumClipDuration) else { return }
+        seek(to: position)
+        applySegmentEdit(draft)
+    }
+
+    private func stepSegmentPlayhead(by count: Int, from position: Double?) {
+        guard frameStepTask == nil else { return }
+        frameStepUnavailable = false
+        frameStepTask = Task { @MainActor in
+            let stepped = await playback.step(by: count, from: position)
+            guard !Task.isCancelled else { return }
+            frameStepUnavailable = !stepped
+            frameStepTask = nil
+        }
+    }
+
+    private func cancelSegmentFrameStep() {
+        frameStepTask?.cancel()
+        frameStepTask = nil
+        frameStepUnavailable = false
+    }
+
+    private func toggleSegmentPreview() {
+        if playback.preview != nil {
+            playback.returnToEditing()
+        } else if let draft = segmentDraft, draft.isValid {
+            playback.preview(.kept, ranges: draft.keptRanges)
+        }
+    }
+
+    private func setSegmentKept(_ kept: Bool, index: Int) {
+        guard var draft = segmentDraft else { return }
+        draft.setKept(kept, at: index)
+        applySegmentEdit(draft)
+    }
+
+    private func applySegmentEdit(_ draft: SegmentedClip) {
+        guard let previous = segmentDraft, previous != draft else { return }
+        if undoSegments.count == 64 { undoSegments.removeFirst() }
+        undoSegments.append(previous)
+        segmentDraft = draft
+    }
+
+    private func undoSegmentEdit() {
+        if let previous = undoSegments.popLast() { segmentDraft = previous }
     }
 
     private func trimTimeField(title: String, text: Binding<String>, canStepBack: Bool, canStepForward: Bool, stepBack: @escaping () -> Void, stepForward: @escaping () -> Void, submit: @escaping (Bool) -> Void) -> some View {
         HStack(spacing: 8) {
             Text(L10n.text(title)).font(AppFont.captionMedium).foregroundStyle(BrandColor.textPrimary)
-            frameStepButton(title: "−5", label: "后退 5 帧", isEnabled: canStepBack, action: stepBack)
+            EditorFrameStepButton(title: "−5", label: "后退 5 帧", isEnabled: canStepBack, action: stepBack)
             TextField("00:00:00.000", text: text)
                 .textFieldStyle(.plain)
                 .font(.system(size: 12, weight: .medium, design: .monospaced))
@@ -1611,7 +1772,7 @@ private struct TrimEditor: View {
                     if !isApplyingFrameStep { submit(true) }
                 }
                 .onSubmit { submit(false) }
-            frameStepButton(title: "+5", label: "前进 5 帧", isEnabled: canStepForward, action: stepForward)
+            EditorFrameStepButton(title: "+5", label: "前进 5 帧", isEnabled: canStepForward, action: stepForward)
         }
         .padding(.horizontal, 10)
         .frame(maxWidth: .infinity, minHeight: 48)
@@ -1619,26 +1780,10 @@ private struct TrimEditor: View {
         .overlay { RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(BrandColor.selectStroke.opacity(0.8), lineWidth: 1) }
     }
 
-    private func frameStepButton(title: String, label: String, isEnabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 12, weight: .bold, design: .monospaced))
-                .frame(width: 34, height: 34)
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(isEnabled ? BrandColor.blue : BrandColor.textSecondary.opacity(0.38))
-        .contentShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-        .background(isEnabled ? BrandColor.surface : BrandColor.selectSurface, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(BrandColor.selectStroke, lineWidth: 1) }
-        .help(L10n.text(label))
-        .accessibilityLabel(L10n.text(label))
-        .disabled(!isEnabled)
-    }
-
     private var keptDurationField: some View {
         VStack(alignment: .center, spacing: 2) {
             Text(L10n.text("保留时长")).font(AppFont.captionMedium)
-            Text(timeText(end - start))
+            Text(trimTimeText(end - start))
                 .font(.system(size: 13, weight: .semibold, design: .monospaced))
                 .fixedSize()
         }
@@ -1653,7 +1798,6 @@ private struct TrimEditor: View {
     private func loadDuration() {
         inspectionTask?.cancel()
         inspectionTask = Task {
-            player = AVPlayer(url: source)
             let media = await EditorMediaProbe.inspect(source: source)
             guard !Task.isCancelled else { return }
             guard let media else {
@@ -1665,17 +1809,32 @@ private struct TrimEditor: View {
             frameDuration = media.frameDuration
             start = min(max(0, initialRange?.start ?? 0), max(0, seconds - minimumClipDuration))
             end = max(min(seconds, initialRange?.end ?? seconds), min(seconds, start + minimumClipDuration))
-            startText = timeText(start)
-            endText = timeText(end)
-            seek(to: start)
+            startText = trimTimeText(start)
+            endText = trimTimeText(end)
+            if let initialSegments, initialSegments.isValid {
+                // Keep saved choices visible if the file was replaced. The
+                // export preflight checks them against the actual duration.
+                segmentDraft = initialSegments
+                showsSegments = true
+            }
+            playback.open(source: source, media: media, at: start, ffmpeg: DependencyToolResolver.resolve().ffmpeg)
         }
     }
 
     private func seek(to seconds: Double) {
-        guard let player else { return }
-        player.pause()
-        player.currentItem?.cancelPendingSeeks()
-        player.seek(to: CMTime(seconds: seconds, preferredTimescale: 60_000), toleranceBefore: .zero, toleranceAfter: .zero)
+        cancelSegmentFrameStep()
+        if playback.preview != nil { playback.returnToEditing(at: seconds) }
+        else { playback.seek(to: seconds) }
+    }
+
+    private func seekCutTime(to seconds: Double) {
+        guard playback.preview == nil else { return }
+        seekTransport(to: seconds)
+    }
+
+    private func seekTransport(to seconds: Double) {
+        cancelSegmentFrameStep()
+        playback.seek(to: seconds)
     }
 
     private var minimumClipDuration: Double { min(frameDuration, max(0.001, duration)) }
@@ -1701,10 +1860,10 @@ private struct TrimEditor: View {
         isApplyingFrameStep = true
         if toStart {
             start = stepped
-            startText = timeText(stepped)
+            startText = trimTimeText(stepped)
         } else {
             end = stepped
-            endText = timeText(stepped)
+            endText = trimTimeText(stepped)
         }
         seek(to: stepped)
         DispatchQueue.main.async { isApplyingFrameStep = false }
@@ -1728,7 +1887,7 @@ private struct TrimEditor: View {
 
     private func applyStart(live: Bool) {
         guard let value = live ? parseLiveTime(startText) : parseTime(startText) else {
-            if !live { startText = timeText(start) }
+            if !live { startText = trimTimeText(start) }
             return
         }
         start = min(max(0, value), max(0, end - minimumClipDuration))
@@ -1736,15 +1895,11 @@ private struct TrimEditor: View {
     }
     private func applyEnd(live: Bool) {
         guard let value = live ? parseLiveTime(endText) : parseTime(endText) else {
-            if !live { endText = timeText(end) }
+            if !live { endText = trimTimeText(end) }
             return
         }
         end = max(min(duration, value), min(duration, start + minimumClipDuration))
         seek(to: end)
-    }
-    private func timeText(_ seconds: Double) -> String {
-        let milliseconds = Int((max(0, seconds) * 1000).rounded())
-        return String(format: "%02d:%02d:%02d.%03d", milliseconds / 3_600_000, (milliseconds / 60_000) % 60, (milliseconds / 1000) % 60, milliseconds % 1000)
     }
     private func parseTime(_ value: String) -> Double? {
         let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -2412,18 +2567,27 @@ private struct CropAspectButtonStyle: ButtonStyle {
 /// Cropping keeps transport controls outside the video canvas. This gives the
 /// crop rectangle the whole preview to work in without blocking play, seeking,
 /// volume, or skip actions.
+private struct TrimTransport {
+    let position: Double
+    let isPlaying: Bool
+    let seek: (Double) -> Void
+    let toggle: () -> Void
+}
+
 private struct CropPlaybackControls: View {
     let player: AVPlayer?
     let duration: Double
+    var timeline: SegmentedClip? = nil
+    var trim: TrimTransport? = nil
     @StateObject private var playback = EditorPlaybackObservation()
     @State private var volume = Float(1)
 
     private var currentTime: Double {
-        get { playback.currentTime }
+        get { trim?.position ?? playback.currentTime }
         nonmutating set { playback.currentTime = newValue }
     }
     private var isPlaying: Bool {
-        get { playback.isPlaying }
+        get { trim?.isPlaying ?? playback.isPlaying }
         nonmutating set { playback.isPlaying = newValue }
     }
 
@@ -2436,15 +2600,21 @@ private struct CropPlaybackControls: View {
             Text(minuteSecondText(currentTime))
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(BrandColor.textSecondary)
-                .frame(width: 48, alignment: .trailing)
-            Slider(value: Binding(get: { currentTime }, set: { seek(to: $0) }), in: 0...max(0.1, duration))
-                .tint(BrandColor.blue)
-                .accessibilityLabel(L10n.text("播放进度"))
-                .help(L10n.text("播放进度"))
+                .frame(width: duration >= 3_600 ? 60 : 48, alignment: .trailing)
+            if trim != nil {
+                TrimPlayheadSlider(selection: timeline, value: currentTime, duration: duration, seek: seek)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 26)
+            } else {
+                Slider(value: Binding(get: { currentTime }, set: { seek(to: $0) }), in: 0...max(0.1, duration))
+                    .tint(BrandColor.blue)
+                    .accessibilityLabel(L10n.text("播放进度"))
+                    .help(L10n.text("播放进度"))
+            }
             Text(minuteSecondText(duration))
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(BrandColor.textSecondary)
-                .frame(width: 48, alignment: .leading)
+                .frame(width: duration >= 3_600 ? 60 : 48, alignment: .leading)
 
             TablerIcon(name: .volume, color: BrandColor.icon)
                 .frame(width: 15, height: 15)
@@ -2487,11 +2657,12 @@ private struct CropPlaybackControls: View {
     }
 
     private func attachPlayback(to player: AVPlayer?) {
-        playback.attach(to: player)
+        if trim == nil { playback.attach(to: player) }
         if let player { volume = player.volume }
     }
 
     private func togglePlayback() {
+        if let trim { trim.toggle(); return }
         guard let player else { return }
         if player.timeControlStatus == .playing {
             player.pause()
@@ -2507,8 +2678,9 @@ private struct CropPlaybackControls: View {
 
     private func seek(to seconds: Double) {
         let value = min(max(0, seconds), duration)
+        if let trim { trim.seek(value); return }
         currentTime = value
-        player?.seek(to: CMTime(seconds: value, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
+        player?.seek(to: CMTime(seconds: value, preferredTimescale: 60_000), toleranceBefore: .zero, toleranceAfter: .zero)
     }
 }
 
@@ -2591,6 +2763,9 @@ private struct TrimRangeSlider: View {
 }
 
 private func minuteSecondText(_ value: Double) -> String {
-    let seconds = max(0, Int(value.rounded(.down)))
+    let seconds = max(0, Int(exactly: value.rounded(.down)) ?? 0)
+    if seconds >= 3_600 {
+        return String(format: "%d:%02d:%02d", seconds / 3_600, seconds / 60 % 60, seconds % 60)
+    }
     return String(format: "%02d:%02d", seconds / 60, seconds % 60)
 }

@@ -249,6 +249,39 @@ final class ConversionPlanningTests: XCTestCase {
         try await Self.assertNativeFrameAtZero(output)
     }
 
+    @MainActor
+    func testSegmentExportUsesTheFrameCoveringASeekInsideAVariableFrameRateHold() async throws {
+        let tools = try mediaTools()
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = directory.appendingPathComponent("variable segments.mp4")
+        let video = "color=red:s=160x96:r=25:d=3[r];color=lime:s=160x96:r=25:d=3[g];color=blue:s=160x96:r=25:d=1[b];[r][g][b]concat=n=3:v=1:a=0"
+        try run(tools.ffmpeg, ["-v", "error", "-f", "lavfi", "-i", video,
+            "-vf", "select=eq(n\\,0)+eq(n\\,75)+eq(n\\,150)+gte(n\\,173)",
+            "-c:v", "libx264", "-g", "120", "-bf", "0", "-fps_mode", "passthrough", source.path])
+        let sourceTimes = try frameTimes(source, ffprobe: tools.ffprobe)
+        XCTAssertEqual(Array(sourceTimes.prefix(3)), [0, 3, 6])
+
+        let store = ConverterStore(ffmpegOverride: tools.ffmpeg)
+        store.preset = .h264Software
+        store.outputDirectory = directory
+        let item = ConversionItem(source: source)
+        store.items = [item]
+        var segments = SegmentedClip(duration: 7)
+        for time in [0.75, 2.25, 4.15, 5.35] {
+            XCTAssertTrue(segments.split(at: time, minimumLength: 0.04))
+        }
+        for index in [0, 2, 4] { segments.setKept(false, at: index) }
+        store.scheduleSegments(item, selection: segments)
+        store.start()
+        let output = try await completedOutput(store)
+        let info = await MediaInspector.inspect(at: output, using: tools.ffprobe)
+        XCTAssertEqual(info.videoFrameCount, 68)
+        XCTAssertEqual(info.videoDuration ?? 0, 2.7, accuracy: 0.04)
+        XCTAssertEqual(info.audioTrackCount, 0)
+        try await Self.assertNativeFrameAtZero(output)
+    }
+
     private static func assertNativeFrameAtZero(_ output: URL) async throws {
         let generator = AVAssetImageGenerator(asset: AVURLAsset(url: output))
         generator.requestedTimeToleranceBefore = .zero

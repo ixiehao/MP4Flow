@@ -36,7 +36,7 @@ struct ExportSettingsView: View {
     private var validation: String? {
         guard let info else { return loadError ?? L10n.text("正在读取视频信息") }
         do {
-            _ = try ExportPlan(options: value, info: info, trim: item.trimRange, preset: store.preset, canBurnSubtitles: burnAvailable)
+            _ = try ExportPlan(options: value, info: info, trim: item.singleExportRange, preset: store.preset, canBurnSubtitles: burnAvailable, joinedRanges: item.joinedRanges)
             return nil
         } catch { return error.localizedDescription }
     }
@@ -67,7 +67,7 @@ struct ExportSettingsView: View {
                                     .font(AppFont.caption).foregroundStyle(BrandColor.blue)
                             }.padding(.horizontal, 12)
                         }
-                        if store.preset == .smartEnhanceUpscale && !value.supportsNativeEnhancement(info: info) {
+                        if store.preset == .smartEnhanceUpscale && (!item.joinedRanges.isEmpty || !value.supportsNativeEnhancement(info: info)) {
                             Button(L10n.text("使用智能转换")) { store.preset = .smartMP4 }
                                 .buttonStyle(AppActionButtonStyle(primary: false, minWidth: 100, height: 34))
                         }
