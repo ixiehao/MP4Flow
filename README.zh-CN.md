@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-**把视频变成 MP4，特别简单。** 轻量、免费、开源的原生 macOS 应用，视频在本地处理。每个安装包约 3 MB；FFmpeg 和 ffprobe 需单独安装。
+**轻量、顺手的 macOS 视频剪辑与转换工具。** 支持多段剪辑、视频合并和画面调整，视频在本机处理。 免费开源，原生运行。每个安装包约 3 MB，FFmpeg 和 ffprobe 需单独安装。
 
 [**下载 Mac 版**](https://github.com/ixiehao/MP4Flow/releases/latest) · [官方网站](https://ixiehao.github.io/MP4Flow/zh/) · [反馈问题](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
