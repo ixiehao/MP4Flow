@@ -8,6 +8,7 @@ struct EditorMediaInfo: Sendable {
     var pixelRatio: Double = 1
     var isHDR: Bool = false
     var colorTransfer: String? = nil
+    let videoStreamSpecifier: String
 
     var frameDuration: Double { 1 / frameRate }
 
@@ -26,6 +27,7 @@ struct EditorMediaInfo: Sendable {
         pixelRatio = swapped ? 1 / sar : sar
         isHDR = info.isHDR
         colorTransfer = info.colorTransfer
+        videoStreamSpecifier = info.videoStreamSpecifier
         // VFR's nominal value may describe a 90 kHz clock, not the cadence.
         frameRate = [info.averageFrameRate, info.frameRate].compactMap(Self.parseFrameRate).first ?? 30
     }

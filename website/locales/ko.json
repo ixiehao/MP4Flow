@@ -14,7 +14,7 @@
   "toolOneTitle": "스마트 변환",
   "toolOneBody": "영상 하나도 여러 개도 MP4로 변환해요. 가능하면 재인코딩 없이 복사하고, 지원 시 하드웨어 가속을 사용해요.",
   "toolTwoTitle": "구간 자르기",
-  "toolTwoBody": "구간을 드래그하거나 정확한 시작·종료 시간을 입력하고 남길 부분을 미리 봅니다.",
+  "toolTwoBody": "동영상을 여러 지점에서 나누고 구간별로 미리 보기, 삭제 또는 복원할 수 있어요. 남긴 구간은 하나의 MP4로 내보냅니다.",
   "toolThreeTitle": "화면 자르기",
   "toolFourTitle": "회전",
   "workflowTitle": "세 단계로 간단하게.",

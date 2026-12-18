@@ -188,7 +188,7 @@
 "后退 5 帧" = "Back 5 Frames";
 "前进 5 帧" = "Forward 5 Frames";
 "保留 %@" = "Keep %@";
-"保留" = "Keep";
+"恢复" = "Restore";
 "正在加载视频预览" = "Loading video preview";
 "确认剪辑" = "Confirm Trim";
 "无法读取视频信息，请确认文件可播放。" = "Cannot read this video. Confirm that it plays on this Mac.";
@@ -519,3 +519,33 @@
 "about.ffmpegLicense" = "FFmpeg and ffprobe are installed separately. See the license supplied with your FFmpeg installation.";
 "about.close" = "Close";
 "about.licenseUnavailable" = "License text unavailable.";
+
+/* Segment trimming */
+"剪辑方式" = "Trim mode";
+"单段剪辑" = "Single Range";
+"多段剪辑" = "Multiple Segments";
+"撤销" = "Undo";
+"保留 %d 段 · %@" = "Kept: %d · %@";
+"至少保留一个片段。" = "Keep at least one segment.";
+"已达到片段数量上限。" = "Segment limit reached.";
+"片段 %d" = "Segment %d";
+"跳到片段起点" = "Go to segment start";
+"片段列表 · %d" = "Segments · %d";
+"切点时间" = "Cut time";
+"添加切点" = "Add Cut";
+"预览保留片段" = "Preview Kept Segments";
+"返回编辑" = "Back to Editing";
+"应用剪辑" = "Apply Edits";
+"正在预览保留片段。" = "Previewing kept segments.";
+"请输入视频范围内的秒数或时间码。" = "Enter seconds or a timecode within the video.";
+"切点需与片段边缘至少相隔一帧。" = "Place the cut at least one frame from either end of the segment.";
+"保留 %d/%d 段 · 成片 %@" = "Keeping %d of %d · Output %@";
+"当前视频无法逐帧定位。" = "Frame stepping is unavailable for this video.";
+"删除" = "Delete";
+"删除片段 %d" = "Delete segment %d";
+"恢复片段 %d" = "Restore segment %d";
+"拖动时间轴或输入时间定位。蓝色保留，灰色删除。" = "Drag the timeline or enter a time. Blue segments are kept, gray segments are removed.";
+"预览片段 %d" = "Preview segment %d";
+"暂停片段 %d" = "Pause segment %d";
+"正在预览片段 %d。" = "Previewing segment %d.";
+"输入秒数或时间码，画面随之定位。" = "Enter seconds or a timecode to update the preview.";

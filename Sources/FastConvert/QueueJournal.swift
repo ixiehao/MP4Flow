@@ -29,6 +29,7 @@ struct QueueSnapshot: Codable, Equatable, Sendable {
         let output: URL?
         let outputBytes: Int64?
         let trim: [Double]?
+        let segmentedClip: SegmentedClip?
         let crop: [Int]?
         let aspect: [Int]?
         let rotation: String?
@@ -47,6 +48,7 @@ struct QueueSnapshot: Codable, Equatable, Sendable {
             if case .complete(let url) = item.state { output = url } else { output = nil }
             outputBytes = output == nil ? nil : item.outputFileSize
             trim = item.trimRange.map { [$0.start, $0.end] }
+            segmentedClip = item.segmentedClip
             crop = item.crop.map { [$0.x, $0.y, $0.width, $0.height] }
             aspect = item.aspectRatio.map { [$0.width, $0.height] }
             rotation = item.rotation?.rawValue
@@ -60,6 +62,7 @@ struct QueueSnapshot: Codable, Equatable, Sendable {
         func restored() throws -> ConversionItem {
             guard source.isFileURL, output?.isFileURL != false else { throw JournalError.invalidRecord }
             if let trim { guard trim.count == 2, ClipRange(start: trim[0], end: trim[1]).isValid else { throw JournalError.invalidRecord } }
+            if let segmentedClip { guard trim == nil, segmentedClip.isValid else { throw JournalError.invalidRecord } }
             if let crop { guard crop.count == 4, crop.allSatisfy({ (0...1_000_000).contains($0) }), crop[2] >= 2, crop[3] >= 2 else { throw JournalError.invalidRecord } }
             if let aspect { guard aspect.count == 2, DisplayAspectRatio(width: aspect[0], height: aspect[1]) != nil else { throw JournalError.invalidRecord } }
             if let size = options.targetSizeMB { guard size.isFinite, (1...100_000).contains(size) else { throw JournalError.invalidRecord } }
@@ -71,6 +74,7 @@ struct QueueSnapshot: Codable, Equatable, Sendable {
             item.state = output.map(ConversionState.complete) ?? .waiting
             item.outputFileSize = output == nil ? nil : outputBytes
             item.trimRange = trim.map { ClipRange(start: $0[0], end: $0[1]) }
+            item.segmentedClip = segmentedClip
             item.crop = crop.map { CropRect(x: $0[0], y: $0[1], width: $0[2], height: $0[3]) }
             item.aspectRatio = aspect.flatMap { DisplayAspectRatio(width: $0[0], height: $0[1]) }
             item.rotation = rotation.flatMap(VideoRotation.init(rawValue:))
@@ -86,10 +90,15 @@ struct QueueSnapshot: Codable, Equatable, Sendable {
         preset = store.preset.rawValue; quality = store.quality.rawValue; resolution = store.outputResolution.rawValue
         enhanceTarget = store.smartEnhanceTarget.rawValue; outputDirectory = store.outputDirectory
         jobs = store.items.map(Job.init)
+        // Older builds preserve an unknown journal version instead of
+        // quietly exporting the full source and dropping segment choices.
+        if jobs.contains(where: { $0.segmentedClip != nil }) { version = 2 }
     }
 
     func restoredJobs() throws -> [ConversionItem] {
-        guard version == 1, jobs.count <= 10_000, outputDirectory?.isFileURL != false,
+        guard (version == 1 || version == 2),
+              version == 2 || jobs.allSatisfy({ $0.segmentedClip == nil }),
+              jobs.count <= 10_000, outputDirectory?.isFileURL != false,
               Set(jobs.map(\.id)).count == jobs.count else { throw JournalError.invalidRecord }
         return try jobs.map { try $0.restored() }
     }

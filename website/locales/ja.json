@@ -14,7 +14,7 @@
   "toolOneTitle": "スマート変換",
   "toolOneBody": "1本でもまとめてもMP4に。可能なら再エンコードせず、利用できる場合はハードウェアで高速化。",
   "toolTwoTitle": "トリミング",
-  "toolTwoBody": "範囲をドラッグするか、開始・終了時刻を入力。残す部分をプレビューできます。",
+  "toolTwoBody": "動画を複数の位置で分割し、区間ごとにプレビュー・削除・復元できます。残した区間は 1 つの MP4 に書き出せます。",
   "toolThreeTitle": "クロップ",
   "toolFourTitle": "回転",
   "workflowTitle": "3ステップで変換。",

@@ -9,7 +9,8 @@ enum FFmpegCommandBuilder {
         // may contain title, author, device, location, or editing information.
         // Use the default input queue for local files. FFmpeg 9.1 accepts -thread_queue_size only on outputs.
         var args = ["-hide_banner", "-nostdin", "-y"]
-        let hardwarePipeline = preferHardwarePipeline && !recoverClipTimeline && exportOptions.subtitles != .burn && canUseVideoToolboxPipeline(info: info, preset: preset, crop: crop, imageAdjustment: imageAdjustment)
+        let segments = exportPlan.segments
+        let hardwarePipeline = preferHardwarePipeline && segments == nil && !recoverClipTimeline && exportOptions.subtitles != .burn && canUseVideoToolboxPipeline(info: info, preset: preset, crop: crop, imageAdjustment: imageAdjustment)
         // For H.264/HEVC without CPU-only edits, keep decoded frames inside
         // VideoToolbox all the way to the encoder. This also benefits an
         // original-size conversion: not just resizes.
@@ -24,25 +25,32 @@ enum FFmpegCommandBuilder {
         }
         // Input seeking decodes from the preceding keyframe and discards pre-roll.
         // Output seeking would decode the entire prefix of a long video.
-        if let trim {
-            args += ["-ss", FFmpegNumber.time(trim.start)]
-            if recoverClipTimeline { args += ["-noaccurate_seek"] }
+        if let segments {
+            args += segments.inputArguments(source: source)
+        } else {
+            if let trim {
+                args += ["-ss", FFmpegNumber.time(trim.start)]
+                if recoverClipTimeline { args += ["-noaccurate_seek"] }
+            }
+            args += ["-i", source.path]
         }
-        args += ["-i", source.path]
         if let trimmedSubtitle {
             args += ["-f", "srt", "-i", trimmedSubtitle.path]
         }
-        args += ["-map", "0:\(info.videoStreamSpecifier)"] + exportOptions.audioMaps
-        if exportOptions.subtitles == .keep, let track = exportPlan.subtitle {
-            args += ["-map", trimmedSubtitle == nil ? "0:\(track.index)" : "1:s:0"]
-        }
+        if segments == nil { args += ["-map", "0:\(info.videoStreamSpecifier)"] + exportOptions.audioMaps }
         args += ["-map_metadata", "-1", "-map_chapters", "-1"]
         let targetPlan = exportPlan.targetSize
         if let trim {
             args += ["-t", FFmpegNumber.time(trim.end - trim.start)]
         }
+        let subtitleMap: [String]
+        if exportOptions.subtitles == .keep, let track = exportPlan.subtitle {
+            subtitleMap = ["-map", trimmedSubtitle == nil ? "0:\(track.index)" : "\(segments?.parts.count ?? 1):s:0"]
+        } else {
+            subtitleMap = []
+        }
         if copyVideoAndEncodeAudio {
-            args += ["-c:v", "copy"]
+            args += subtitleMap + ["-c:v", "copy"]
             if info.videoCodec?.lowercased() == "hevc" { args += ["-tag:v", "hvc1"] }
             return args + exportPlan.outputArguments + ["-movflags", "+faststart", "-progress", "pipe:1", "-nostats", output.path]
         }
@@ -97,11 +105,17 @@ enum FFmpegCommandBuilder {
             filters.append(info.imageAdjustmentColorNormalization)
             filters.append(adjustmentFilter)
         }
-        filters += exportOptions.burnFilter(source: source, info: info, trim: trim)
-        if !filters.isEmpty { args += ["-vf", filters.joined(separator: ",")] }
-        if preset != .remux, let timeBase = info.encodingTimeBase {
-            args += ["-enc_time_base:v", timeBase]
+        if let segments {
+            args += segments.filterArguments(source: source, info: info, audio: exportPlan.audio.tracks, options: exportOptions, videoFilters: filters)
+            args += ["-enc_time_base:v", "1/1000000", "-fps_mode:v", "passthrough"]
+        } else {
+            filters += exportOptions.burnFilter(source: source, info: info, trim: trim)
+            if !filters.isEmpty { args += ["-vf", filters.joined(separator: ",")] }
+            if preset != .remux, let timeBase = info.encodingTimeBase {
+                args += ["-enc_time_base:v", timeBase]
+            }
         }
+        args += subtitleMap
         let videoRate = targetPlan?.videoRate ?? info.outputRate(preset: preset, quality: quality, resolution: resolution, sourceHeight: rotatedSourceHeight)
         switch preset {
         case .qualityTop:
@@ -118,7 +132,7 @@ enum FFmpegCommandBuilder {
                 ? hardware(codec: "h264_videotoolbox", videoRate: videoRate, keepsVideoToolboxFrames: hardwarePipeline)
                 : softwareBitrate(videoRate: videoRate)
         case .hevcHardware:
-            let preserveHDR = trim != nil && info.isHDR
+            let preserveHDR = (trim != nil || segments != nil) && info.isHDR
             if preferHardwareEncoder {
                 args += hardware(codec: "hevc_videotoolbox", videoRate: videoRate, keepsVideoToolboxFrames: hardwarePipeline, pixelFormat: preserveHDR ? "p010le" : "yuv420p")
                 if preserveHDR { args += ["-profile:v", "main10"] }
