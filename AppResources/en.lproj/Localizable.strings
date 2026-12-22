@@ -477,7 +477,7 @@
 "输出音轨或字幕不完整" = "Output audio or subtitles are incomplete";
 "请检查导出设置后重试。" = "Check Export Settings and try again.";
 "可选择保留字幕，或安装支持 libass 的 FFmpeg。" = "Keep the subtitle track or install FFmpeg with libass.";
-"智能转换优先直封装。默认保留全部音轨；音轨和字幕可在导出设置中选择。仅输出第一路实际视频，不保留容器元数据和章节，HDR 转码会提示。" = "Smart Convert copies compatible video and keeps all audio tracks by default. Choose audio and subtitles in Export Settings. Only the first real video is kept; metadata and chapters are removed. HDR re-encoding is flagged.";
+"智能转换优先直封装。默认保留全部音轨；音轨、字幕以及元数据与章节可在导出设置中选择。仅输出第一路实际视频，HDR 转码会提示。" = "Smart Convert copies compatible video and keeps all audio tracks by default. Choose audio, subtitles, and whether to keep metadata and chapters in Export Settings. Only the first real video is kept. HDR re-encoding is flagged.";
 "安装后重新打开导出设置。" = "Reopen Export Settings after installation.";
 "字幕烧录安装说明" = "Subtitle burning setup";
 "剪切范围无效，请重新选择起止时间。" = "Invalid trim range. Choose the start and end again.";
@@ -489,6 +489,11 @@
 "目标约 %@ · 体积优先" = "About %@ · size first";
 "体积优先，画质可能下降。增大目标或关闭限制可保留更多细节。" = "Size takes priority and may reduce quality. Increase the target or disable the limit to preserve detail.";
 "限制体积会重新编码，画质可能下降。" = "A size limit re-encodes video and may reduce quality.";
+"文件信息" = "File info";
+"保留原始元数据与章节" = "Keep source metadata and chapters";
+"保留标题、作者、拍摄时间等信息和章节。关闭后输出不含这些信息。" = "Keeps the title, author, capture time and chapters. When off, none of them are written.";
+"拼接导出会重建时间轴，因此只保留标题、作者等信息，章节不会保留。" = "A joined export rebuilds the timeline, so only tags such as title and author are kept; chapters are not.";
+"保留元数据与章节" = "Keep metadata and chapters";
 "目标体积优先，高画质更慢。" = "Size first; higher quality takes longer.";
 
 "处理详情" = "Conversion details";

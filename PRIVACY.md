@@ -25,7 +25,7 @@ MP4Flow is designed to process media on the Mac where it is run. This document d
 
 ## Metadata and local tools
 
-MP4Flow asks FFmpeg not to copy container-level metadata or chapters to generated outputs. Codec-required stream information and data added by the separately installed FFmpeg build may still exist, so inspect an output before relying on it for sensitive redaction. Cropping, trimming, and conversion do not guarantee removal of visual, audio, subtitle, or other content that may identify a person or place.
+By default MP4Flow asks FFmpeg not to copy container-level metadata or chapters to generated outputs. **Export Settings** offers the opposite choice: when you enable it, the output keeps the source title, author, creation time, and chapter marks, so treat such an output exactly like the original file. Codec-required stream information and data added by the separately installed FFmpeg build may still exist, so inspect an output before relying on it for sensitive redaction. Cropping, trimming, and conversion do not guarantee removal of visual, audio, subtitle, or other content that may identify a person or place.
 
 MP4Flow looks for a user-supplied FFmpeg installation in `/opt/homebrew/bin`, `/usr/local/bin`, `/opt/local/bin`, `/usr/bin`, and the Homebrew `ffmpeg-full` keg-only directories under `/opt/homebrew/opt/ffmpeg-full/bin` or `/usr/local/opt/ffmpeg-full/bin`. It does not download, bundle, verify, or update that executable. Install FFmpeg from a source you trust and review that build's own privacy, security, and licence information.
 

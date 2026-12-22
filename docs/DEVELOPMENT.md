@@ -85,6 +85,17 @@ directory to separate application bugs from fresh-bundle Documents permissions.
 Verify all seven form layouts, invalid inputs, enabled/disabled choices, selected
 track persistence, actual output tracks and relaunch without automatic conversion.
 
+`ExportPanelSnapshotTests` rasterises the real Export Settings sheet — a real
+`NSHostingView` inside an offscreen `NSWindow` — so the fixed 640 × 620 frame can
+be checked for silent clipping without Screen Recording or Accessibility
+permission. It skips unless `MP4FLOW_PANEL_SNAPSHOT_DIR` names an output
+directory. The per-language loop needs the seven `*.lproj` next to the bundle that
+hosts XCTest; under `swift test` that bundle is the toolchain's `usr/bin`, so copy
+the `AppResources` catalogs into a small `.app` wrapper and run that XCTest
+instead. Geometry assertions only require the raster to be an integer multiple of
+the declared size, so they hold at any backing scale. The sheet's switches do not
+rasterise their blue tint; judge on/off by knob position, not colour.
+
 For website-only or documentation-only edits, use [website checks](WEBSITE.md) and link review. Application packaging is unnecessary unless application resources or behavior change.
 
 ## Release

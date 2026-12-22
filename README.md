@@ -67,7 +67,7 @@ Demo footage: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Found
 
 ## Before you convert
 
-MP4Flow skips cover art and keeps the first actual video with all audio tracks by default. In **Export Settings**, choose audio and a text-subtitle track, or set a target size. Size is an estimate; compression may reduce quality. Container metadata and chapter bookmarks are removed.
+MP4Flow skips cover art and keeps the first actual video with all audio tracks by default. In **Export Settings**, choose audio and a text-subtitle track, or set a target size. Size is an estimate; compression may reduce quality. Container metadata and chapter bookmarks are removed by default; the same panel can keep them when you need the title, author, or chapter marks.
 
 Burning text subtitles needs FFmpeg with libass, such as `brew install ffmpeg-full`. Subtitles are omitted unless selected. Queue records and settings stay on your Mac; unfinished tasks restart only when you click **Start**.
 

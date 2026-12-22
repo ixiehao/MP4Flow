@@ -273,6 +273,77 @@ import XCTest
         XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: directory.path).contains { $0.hasSuffix(".partial.mp4") })
     }
 
+    /// Container facts are a real user-visible difference, so verify them
+    /// against the muxed output instead of the command line alone.
+    func testMetadataAndChaptersAreKeptOnlyWhenRequested() async throws {
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let base = try await fixture(directory)
+        let tagged = directory.appendingPathComponent("tagged source.mkv")
+        let facts = directory.appendingPathComponent("facts.txt")
+        try """
+        ;FFMETADATA1
+        title=Archive copy
+        artist=Studio name
+        [CHAPTER]
+        TIMEBASE=1/1000
+        START=0
+        END=2000
+        title=Intro
+        [CHAPTER]
+        TIMEBASE=1/1000
+        START=2000
+        END=4000
+        title=Ending
+        """.write(to: facts, atomically: true, encoding: .utf8)
+        _ = try await run(ffmpeg, ["-v", "error", "-i", base.path, "-i", facts.path, "-map", "0", "-map_metadata", "1", "-map_chapters", "1", "-c", "copy", "-y", tagged.path])
+        let inspector = ConverterStore(ffmpegOverride: ffmpeg)
+        let taggedInfo = try await inspector.exportInfo(for: tagged)
+        XCTAssertEqual(taggedInfo.chapterCount, 2, "The fixture must carry real chapter marks")
+
+        let sourcePackets = try await packetHashes(tagged, stream: "v:0")
+        let stripped = try await converted(tagged, options: ExportOptions())
+        let strippedOutput = try completedOutput(stripped)
+        let strippedFacts = try await probeFacts(strippedOutput)
+        XCTAssertNil(strippedFacts.title, "The default stays privacy-first")
+        XCTAssertEqual(strippedFacts.chapters, 0)
+        XCTAssertEqual(stripped.items[0].mediaHandling?.information, [L10n.format("未保留 %d 个分段书签（章节），不影响视频播放。", 2)])
+
+        let kept = try await converted(tagged, options: ExportOptions(keepMetadata: true))
+        let keptOutput = try completedOutput(kept)
+        let keptFacts = try await probeFacts(keptOutput)
+        XCTAssertEqual(keptFacts.title, "Archive copy")
+        XCTAssertEqual(keptFacts.artist, "Studio name")
+        XCTAssertEqual(keptFacts.chapterTitles, ["Intro", "Ending"])
+        XCTAssertTrue(kept.items[0].mediaHandling?.issues.contains { if case .chapters = $0 { true } else { false } } == false)
+        // Facts are mapped in the muxer, so a compatible stream still copies.
+        let strippedPackets = try await packetHashes(strippedOutput, stream: "v:0")
+        let keptPackets = try await packetHashes(keptOutput, stream: "v:0")
+        XCTAssertEqual(strippedPackets, sourcePackets)
+        XCTAssertEqual(keptPackets, sourcePackets)
+
+        let trimmed = try await converted(tagged, options: ExportOptions(keepMetadata: true), trim: ClipRange(start: 0.5, end: 2.5))
+        let trimmedOutput = try completedOutput(trimmed)
+        let trimmedFacts = try await probeFacts(trimmedOutput)
+        XCTAssertEqual(trimmedFacts.title, "Archive copy")
+        XCTAssertFalse(trimmedFacts.chapterTitles.isEmpty, "A trimmed export keeps the marks that fall inside the result")
+        let trimmedInfo = try await inspector.exportInfo(for: trimmedOutput)
+        XCTAssertEqual(try XCTUnwrap(trimmedInfo.duration), 2, accuracy: 0.2)
+    }
+
+    private func probeFacts(_ url: URL) async throws -> (title: String?, artist: String?, chapters: Int, chapterTitles: [String]) {
+        let data = try await run(ffprobe, ["-v", "error", "-show_entries", "format_tags=title,artist:chapters", "-of", "json", url.path])
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let tags = (object["format"] as? [String: Any])?["tags"] as? [String: Any] ?? [:]
+        let chapters = object["chapters"] as? [[String: Any]] ?? []
+        return (
+            tags["title"] as? String,
+            tags["artist"] as? String,
+            chapters.count,
+            chapters.compactMap { ($0["tags"] as? [String: Any])?["title"] as? String }
+        )
+    }
+
     private func fixture(_ directory: URL, black: Bool = false, audioCodec: String = "aac") async throws -> URL {
         let subtitle = directory.appendingPathComponent("captions.srt")
         try "1\n00:00:00,500 --> 00:00:03,500\nSubtitle visible\n\n".write(to: subtitle, atomically: true, encoding: .utf8)

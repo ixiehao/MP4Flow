@@ -67,7 +67,7 @@ Video de ejemplo: [Tears of Steel](https://mango.blender.org/) · (CC) Blender F
 
 ## Antes de convertir
 
-MP4Flow omite las portadas y conserva el primer video real y todas las pistas de audio por defecto. En **Ajustes de exportación**, elige el audio, una pista de subtítulos de texto o un tamaño objetivo. El tamaño es aproximado; comprimir puede reducir la calidad. Se eliminan los metadatos del contenedor y los capítulos.
+MP4Flow omite las portadas y conserva el primer video real y todas las pistas de audio por defecto. En **Ajustes de exportación**, elige el audio, una pista de subtítulos de texto o un tamaño objetivo. El tamaño es aproximado; comprimir puede reducir la calidad. Los metadatos del contenedor y los capítulos se eliminan por defecto; el mismo panel permite conservarlos si necesitas el título, el autor o los capítulos.
 
 Incrustar subtítulos de texto requiere FFmpeg con libass, como `brew install ffmpeg-full`. Los subtítulos se omiten por defecto. La cola y los ajustes se guardan en tu Mac; pulsa **Iniciar** para reiniciar las tareas pendientes.
 
