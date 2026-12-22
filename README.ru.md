@@ -55,7 +55,7 @@
 
 **Настройки экспорта**
 
-<img src="website/assets/screens/mp4flow-v150-export-ru-960.webp" alt="Настройки экспорта — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-ru-960.webp" alt="Настройки экспорта — MP4Flow" width="620" />
 
 Демонстрационный материал: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Фрагменты изменены; скриншоты обрезаны и уменьшены. [Об источниках](docs/MEDIA-CREDITS.md).
 

@@ -55,7 +55,7 @@ By default, results go beside the original file, without overwriting existing fi
 
 **Export Settings**
 
-<img src="website/assets/screens/mp4flow-v150-export-en-960.webp" alt="Export Settings — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-en-960.webp" alt="Export Settings — MP4Flow" width="620" />
 
 Demo footage: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Edited excerpts; cropped and resized screenshots. [Media credits](docs/MEDIA-CREDITS.md).
 

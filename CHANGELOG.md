@@ -2,13 +2,13 @@
 
 ## Unreleased
 
-**English** — Export Settings can now keep the source's container metadata and chapter marks. Copying them stays a container-level change, so a compatible video is still remuxed instead of re-encoded. Outputs remain metadata-free unless you opt in, and a joined export keeps the tags but not the source chapter times. Queue records written by older builds still restore.
+**English** — Export Settings can now keep the source's container metadata and chapter marks. Copying them stays a container-level change, so a compatible video is still remuxed instead of re-encoded. Outputs remain metadata-free unless you opt in, and a joined export keeps the tags but not the source chapter times. Queue records written by older builds still restore. The website and README screenshots were updated for the taller Export Settings sheet.
 
-**简体中文** — 导出设置新增「保留原始元数据与章节」。保留属于容器级映射，兼容视频仍直封装而不会重编码。默认仍不写入这些信息；拼接导出会保留标签但无法保留原始章节时间点。旧版本写入的队列记录仍可恢复。
+**简体中文** — 导出设置新增「保留原始元数据与章节」。保留属于容器级映射，兼容视频仍直封装而不会重编码。默认仍不写入这些信息；拼接导出会保留标签但无法保留原始章节时间点。旧版本写入的队列记录仍可恢复。官网与 README 截图已按加高后的导出设置面板更新。
 
-**日本語** — 書き出し設定で、元ファイルのコンテナメタデータとチャプターを保持できるようになりました。コンテナレベルの処理のため、対応する映像は再エンコードせずコピーします。既定では従来どおり含めません。連結書き出しはタグのみ保持し、元のチャプター時刻は保持しません。以前のバージョンが保存したキューも復元できます。
+**日本語** — 書き出し設定で、元ファイルのコンテナメタデータとチャプターを保持できるようになりました。コンテナレベルの処理のため、対応する映像は再エンコードせずコピーします。既定では従来どおり含めません。連結書き出しはタグのみ保持し、元のチャプター時刻は保持しません。以前のバージョンが保存したキューも復元できます。公式サイトと README のスクリーンショットも、高くなった書き出し設定パネルに合わせて更新しました。
 
-**한국어** — 내보내기 설정에서 원본의 컨테이너 메타데이터와 챕터를 유지할 수 있습니다. 컨테이너 수준 매핑이므로 호환 영상은 재인코딩하지 않고 그대로 복사합니다. 기본값은 기존과 같이 포함하지 않으며, 이어 붙이기 내보내기는 태그만 유지하고 원본 챕터 시각은 유지하지 않습니다. 이전 버전이 저장한 대기열도 복원됩니다.
+**한국어** — 내보내기 설정에서 원본의 컨테이너 메타데이터와 챕터를 유지할 수 있습니다. 컨테이너 수준 매핑이므로 호환 영상은 재인코딩하지 않고 그대로 복사합니다. 기본값은 기존과 같이 포함하지 않으며, 이어 붙이기 내보내기는 태그만 유지하고 원본 챕터 시각은 유지하지 않습니다. 이전 버전이 저장한 대기열도 복원됩니다. 공식 웹사이트와 README 스크린샷도 높아진 내보내기 설정 패널에 맞춰 업데이트했습니다.
 
 ## 1.6.0 — 2026-12-18
 

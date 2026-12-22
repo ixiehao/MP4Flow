@@ -10,6 +10,8 @@ import XCTest
 /// Accessibility permission.
 ///
 /// Opt in with `MP4FLOW_PANEL_SNAPSHOT_DIR=<directory>`; every other run skips.
+/// The website captures in `testExportSheetMatchesWebsiteCaptures` use
+/// `MP4FLOW_SITE_CAPTURE_DIR` and two sample paths instead.
 @MainActor final class ExportPanelSnapshotTests: XCTestCase {
     private var ffmpeg: URL {
         if let override = ProcessInfo.processInfo.environment["MP4FLOW_TEST_FFMPEG"] { return URL(fileURLWithPath: override) }
@@ -137,5 +139,66 @@ import XCTest
         ], configuration: .init(inactivityTimeout: 60, maximumOutputBytes: 2_000_000)).run()
         guard result.succeeded else { throw XCTSkip("FFmpeg is required: \(result.standardError)") }
         return source
+    }
+
+    /// Renders the two states the website publishes, straight from the shipped
+    /// view, so the guide and feature images cannot drift away from the app.
+    /// The website stores the finished JPEG/WebP files; this test only writes
+    /// 2x PNGs and never touches the repository.
+    func testExportSheetMatchesWebsiteCaptures() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let destination = environment["MP4FLOW_SITE_CAPTURE_DIR"] else {
+            throw XCTSkip("Set MP4FLOW_SITE_CAPTURE_DIR to render the website states")
+        }
+        guard let mkvPath = environment["MP4FLOW_SITE_SAMPLE_MKV"],
+              let movPath = environment["MP4FLOW_SITE_SAMPLE_MOV"] else {
+            throw XCTSkip("Set MP4FLOW_SITE_SAMPLE_MKV and MP4FLOW_SITE_SAMPLE_MOV to the published samples")
+        }
+        let directory = URL(fileURLWithPath: destination, isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let work = FileManager.default.temporaryDirectory.appendingPathComponent("MP4Flow-site-\(UUID())", isDirectory: true)
+        try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: work) }
+        let store = ConverterStore(ffmpegOverride: ffmpeg)
+        store.outputDirectory = work
+
+        let defaultsKey = "appLanguage"
+        defer { UserDefaults.standard.set(AppLanguage.followSystem, forKey: defaultsKey) }
+
+        // Homepage and READMEs: approximate size, all audio, one kept text
+        // subtitle track — the three choices the feature copy describes.
+        let featureSource = URL(fileURLWithPath: movPath)
+        var featureItem = ConversionItem(source: featureSource)
+        featureItem.exportOptions = ExportOptions(targetSizeMB: 12, subtitles: .keep, subtitleStreamIndex: 3)
+        featureItem.presentation = VideoPresentation(
+            duration: 12,
+            fileSize: Int64(try Data(contentsOf: featureSource).count),
+            thumbnail: nil, width: 640, height: 360
+        )
+        store.items = [featureItem]
+        for language in AppLanguage.allCases {
+            UserDefaults.standard.set(language.rawValue, forKey: defaultsKey)
+            let image = try await render(store: store, item: featureItem)
+            try assertSheetGeometry(image, "export/\(language.rawValue)")
+            try image.write(to: directory.appendingPathComponent("export-\(language.rawValue).png"), options: .atomic)
+        }
+
+        // Guide: the downloadable 1 MB target walkthrough.
+        let guideSource = URL(fileURLWithPath: mkvPath)
+        var guideItem = ConversionItem(source: guideSource)
+        guideItem.exportOptions = ExportOptions(targetSizeMB: 1)
+        guideItem.presentation = VideoPresentation(
+            duration: 12,
+            fileSize: Int64(try Data(contentsOf: guideSource).count),
+            thumbnail: nil, width: 640, height: 360
+        )
+        store.items = [guideItem]
+        for language in [AppLanguage.english, .chinese, .japanese] {
+            UserDefaults.standard.set(language.rawValue, forKey: defaultsKey)
+            let image = try await render(store: store, item: guideItem)
+            try assertSheetGeometry(image, "size/\(language.rawValue)")
+            try image.write(to: directory.appendingPathComponent("size-\(language.rawValue).png"), options: .atomic)
+        }
+        print("Website export sheet captures: \(directory.path)")
     }
 }

@@ -43,6 +43,14 @@ licence.
   capture were removed to omit macOS window chrome and its sharing indicator;
   all other windows retain their complete content. Images were resized and
   JPEG-compressed for the web.
+- The export state was recaptured for 1.6.1 as
+  `website/assets/mp4flow-v161-export-{language}.jpg` (1280 × 1240) because the
+  sheet grew to 620 pt. It is an offscreen render of the shipped Export
+  Settings view inside a real `NSWindow`, taken from the same source tree — not
+  a screen capture. Its switches keep the knob position but not the accent
+  fill, and the guide image shows the synthetic demo sample rather than the
+  film. [`website/screenshots.json`](../website/screenshots.json) records both
+  facts under `captureNotes.export`.
 - [`website/screenshots.json`](../website/screenshots.json) records exact image
   dimensions and SHA-256 hashes. Originals and local capture records remain
   outside the published site.

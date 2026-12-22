@@ -2,6 +2,14 @@
   "appCommit" : "3ba503f071fed188a19a17121c44618c9a5054a4",
   "appVersion" : "1.5.0",
   "captureDate" : "2026-11-01",
+  "captureNotes" : {
+    "export" : {
+      "appCommit" : "fe9f109b5a33057aa14a32109b677ee98afb12b4",
+      "appVersion" : "1.6.1",
+      "captureDate" : "2026-12-22",
+      "method" : "Offscreen render of the shipped Export Settings view in a real NSWindow via cacheDisplay; not a screen capture. Switch fills have no accent colour in this path."
+    }
+  },
   "film" : {
     "attribution" : "(CC) Blender Foundation | mango.blender.org",
     "license" : "CC BY 3.0",
@@ -144,45 +152,45 @@
     },
     "export" : {
       "en" : {
-        "height" : 1072,
-        "sha256" : "fae8565533d1f84324f3ea24c5d31ce78c59a87eccc26536506d492a5e16aefc",
-        "src" : "assets/mp4flow-v150-export-en.jpg",
+        "height" : 1240,
+        "sha256" : "e6ac4896724b12aa0ae725662cef4ff60fe9e01690bd5db07a7c82c91d88e273",
+        "src" : "assets/mp4flow-v161-export-en.jpg",
         "width" : 1280
       },
       "es" : {
-        "height" : 1072,
-        "sha256" : "894f420136e4afbf380eb52d2319ee1f9676b58dc7954925cdafda6f55ea393b",
-        "src" : "assets/mp4flow-v150-export-es.jpg",
+        "height" : 1240,
+        "sha256" : "e614898d1ffd0dbde9c5edf23574962e42ab3306d10002031c3b4dd34b46ed20",
+        "src" : "assets/mp4flow-v161-export-es.jpg",
         "width" : 1280
       },
       "fr" : {
-        "height" : 1072,
-        "sha256" : "0050e14b02362b831794c00c7bdb0b6b7fc959f0b1a0d7241d218dec5643e4e1",
-        "src" : "assets/mp4flow-v150-export-fr.jpg",
+        "height" : 1240,
+        "sha256" : "ab40a6990796e62d4f31d739ba8b3191265619d14f0a47f8bd769f6bafd45a75",
+        "src" : "assets/mp4flow-v161-export-fr.jpg",
         "width" : 1280
       },
       "ja" : {
-        "height" : 1072,
-        "sha256" : "c481b9a06960baaf16f789ea3de5d992f81ae156f157fb8a7ec6a61664410fea",
-        "src" : "assets/mp4flow-v150-export-ja.jpg",
+        "height" : 1240,
+        "sha256" : "eb9c990f62009090b4a0d238f1c3d844ce28ed7bb5c29ad245a41ffd54160d23",
+        "src" : "assets/mp4flow-v161-export-ja.jpg",
         "width" : 1280
       },
       "ko" : {
-        "height" : 1072,
-        "sha256" : "a4a17ad7e7423546dc00a0d7001585d4637c7da2a5eb6290fb4bc56500224af9",
-        "src" : "assets/mp4flow-v150-export-ko.jpg",
+        "height" : 1240,
+        "sha256" : "ba93b5d418d3a1268d9494e3b8b6677084d68698f95f149747b0f21943481c82",
+        "src" : "assets/mp4flow-v161-export-ko.jpg",
         "width" : 1280
       },
       "ru" : {
-        "height" : 1072,
-        "sha256" : "3ad440bdf7c94d44b50b1abcb2fcb763385fe46e43cc175fc21d82b9b6684f0a",
-        "src" : "assets/mp4flow-v150-export-ru.jpg",
+        "height" : 1240,
+        "sha256" : "8e626d4ffd1e919bb57b3673913f59fd8d916ac44c1226753db454ecb9d897f9",
+        "src" : "assets/mp4flow-v161-export-ru.jpg",
         "width" : 1280
       },
       "zh" : {
-        "height" : 1072,
-        "sha256" : "a59fd8c75f9ff01ac3f3864739942e432420c2525d86bf2bd1aa497ed0c81e3b",
-        "src" : "assets/mp4flow-v150-export-zh.jpg",
+        "height" : 1240,
+        "sha256" : "d591b4ad7e52e3764a62e86403f3659edfd64fbbd577a24eb22f756bc36e0eec",
+        "src" : "assets/mp4flow-v161-export-zh.jpg",
         "width" : 1280
       }
     },

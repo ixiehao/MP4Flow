@@ -55,7 +55,7 @@ Par défaut, le résultat est enregistré dans le dossier d’origine, sans écr
 
 **Réglages d’export**
 
-<img src="website/assets/screens/mp4flow-v150-export-fr-960.webp" alt="Réglages d’export — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-fr-960.webp" alt="Réglages d’export — MP4Flow" width="620" />
 
 Film de démonstration : [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Extraits montés ; captures recadrées et redimensionnées. [Crédits](docs/MEDIA-CREDITS.md).
 

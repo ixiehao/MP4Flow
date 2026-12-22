@@ -55,7 +55,7 @@ Por defecto, el resultado se guarda junto al original sin sobrescribir archivos 
 
 **Ajustes de exportación**
 
-<img src="website/assets/screens/mp4flow-v150-export-es-960.webp" alt="Ajustes de exportación — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-es-960.webp" alt="Ajustes de exportación — MP4Flow" width="620" />
 
 Video de ejemplo: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Fragmentos editados; capturas recortadas y redimensionadas. [Créditos](docs/MEDIA-CREDITS.md).
 

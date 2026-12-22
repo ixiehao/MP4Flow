@@ -55,7 +55,7 @@
 
 **내보내기 설정**
 
-<img src="website/assets/screens/mp4flow-v150-export-ko-960.webp" alt="내보내기 설정 — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-ko-960.webp" alt="내보내기 설정 — MP4Flow" width="620" />
 
 시연 영상: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). 영화 일부를 편집했으며 화면 사진은 가장자리를 자르고 축소했습니다. [미디어 출처](docs/MEDIA-CREDITS.md).
 

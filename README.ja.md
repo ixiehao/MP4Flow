@@ -55,7 +55,7 @@
 
 **書き出し設定**
 
-<img src="website/assets/screens/mp4flow-v150-export-ja-960.webp" alt="書き出し設定 — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-ja-960.webp" alt="書き出し設定 — MP4Flow" width="620" />
 
 デモ映像：[Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。映画の一部を編集して使用。画面写真は端の切り取り・縮小あり。[素材のクレジット](docs/MEDIA-CREDITS.md)。
 

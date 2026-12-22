@@ -55,7 +55,7 @@
 
 **导出设置**
 
-<img src="website/assets/screens/mp4flow-v150-export-zh-960.webp" alt="导出设置 — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-zh-960.webp" alt="导出设置 — MP4Flow" width="620" />
 
 演示素材：[Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。片段经编辑，截图经裁边与缩放。[素材说明](docs/MEDIA-CREDITS.md)。
 
