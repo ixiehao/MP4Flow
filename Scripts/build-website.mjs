@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import { guidePath, renderGuide, renderGuideCards, tutorialContent } from '../website/tutorials.mjs';
+import { guidePath, renderGuide, renderGuideCards, renderGuideLink, tutorialContent } from '../website/tutorials.mjs';
 import { shareImageMeta, shareImagePath } from '../website/share-image.mjs';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -87,6 +87,7 @@ export function renderPage(template, language, copy, screenshots, assetVersions,
   const guideNav = guideLabel ? `<a href="#guides">${escape(guideLabel)}</a>` : '';
   const releaseDownload = `https://github.com/ixiehao/MP4Flow/releases/download/v${appVersion}`;
   const values = { ...copy, head, languageLinks, guideNav, guideCards: renderGuideCards(language.id, prefix),
+    segmentsGuideLink: renderGuideLink('remove-middle-from-video', language.id, prefix),
     armDownloadURL: `${releaseDownload}/MP4Flow-${appVersion}-Mac-AppleSilicon.dmg`,
     intelDownloadURL: `${releaseDownload}/MP4Flow-${appVersion}-Mac-Intel.dmg`, scriptVersion: assetVersions.script, locale: language.locale, language: language.id, languageName: language.name,
     privacyURL: `https://github.com/ixiehao/MP4Flow/blob/main/PRIVACY${language.id === 'ja' ? '.ja' : ''}.md` };
@@ -100,7 +101,7 @@ export function renderPage(template, language, copy, screenshots, assetVersions,
   }
   let result = template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!(key in values)) throw new Error(`Missing template value: ${key}`);
-    return ['head', 'languageLinks', 'guideNav', 'guideCards'].includes(key) ? values[key] : escape(values[key]).replace(/\n/g, '<br />');
+    return ['head', 'languageLinks', 'guideNav', 'guideCards', 'segmentsGuideLink'].includes(key) ? values[key] : escape(values[key]).replace(/\n/g, '<br />');
   });
   result = result.replace('<html lang=', `<html data-language="${language.id}" data-root="${prefix}" lang=`);
   result = result.replace(/(href|src)="(assets\/|styles\.css|app\.js)/g, `$1="${prefix}$2`);

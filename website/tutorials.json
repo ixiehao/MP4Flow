@@ -123,6 +123,92 @@
       },
       "sample": "Patterns.mkv"
     },
+    "remove-middle-from-video": {
+      "capture": "segments",
+      "captureVersion": "1.6.0",
+      "sample": "Patterns.mov",
+      "en": {
+        "title": "Remove the middle of a video on a Mac",
+        "description": "Set two cut points, remove the unwanted section and export the remaining parts as one MP4.",
+        "steps": [
+          [
+            "Open the multi-segment editor",
+            "Add Patterns.mov to the queue. Click the scissors icon (Trim), then choose Multiple Segments."
+          ],
+          [
+            "Cut at 3 and 8 seconds",
+            "Enter 00:00:03.000 in Cut time and click Add Cut. Repeat at 00:00:08.000. Click Delete on Segment 2 to remove the five seconds in the middle. Click Restore if you change your mind."
+          ],
+          [
+            "Preview and export the kept parts",
+            "Play each segment with its play icon or click Preview Kept Segments to watch the result in order. Return with Back to Editing, click Apply Edits, then click Start in the queue."
+          ]
+        ],
+        "result": "Play Patterns-segments.mp4. It should run for 7 seconds at 640 × 360. It starts with seconds 0–3 of the source and jumps directly to seconds 8–12.",
+        "alt": "MP4Flow multi-segment editor in English with cuts at 3 and 8 seconds and the middle segment grayed out.",
+        "caption": "Segment 2 is removed. The editor shows two kept segments and a 7-second output.",
+        "media": {
+          "src": "assets/tutorials/v160-segments-en.webp",
+          "width": 760,
+          "height": 553,
+          "sha256": "dd34127a7c86bb355b291c4dcc919e1cd0233107159126b27f2bf79d40f81343"
+        }
+      },
+      "zh": {
+        "title": "在 Mac 上剪掉视频中间的一段",
+        "description": "标记两个切点，删去中间不需要的片段，将前后保留的内容合成一个 MP4。",
+        "steps": [
+          [
+            "打开多段剪辑",
+            "把 Patterns.mov 添加到转换队列。点击剪刀图标「剪切」，再选择「多段剪辑」。"
+          ],
+          [
+            "在第 3 秒和第 8 秒添加切点",
+            "在「切点时间」输入 00:00:03.000，点击「添加切点」。用同样的方法在 00:00:08.000 再加一个切点。点击片段 2 的「删除」，去掉中间的 5 秒。选错了可以点「恢复」。"
+          ],
+          [
+            "预览保留片段并导出",
+            "点击行首的播放图标逐段检查，也可以点「预览保留片段」连续播放。点击「返回编辑」后选择「应用剪辑」，回到队列点击「开始转换」。"
+          ]
+        ],
+        "result": "播放 Patterns-segments.mp4，核对时长为 7 秒、分辨率为 640 × 360。成片先播放原片第 0–3 秒，再直接接上第 8–12 秒。",
+        "alt": "MP4Flow 中文多段剪辑窗口，在第 3 秒和第 8 秒切开视频，已删除的中间片段显示为灰色。",
+        "caption": "片段 2 已删除，前后两段共保留 7 秒。",
+        "media": {
+          "src": "assets/tutorials/v160-segments-zh.webp",
+          "width": 760,
+          "height": 553,
+          "sha256": "22538315913a7080532442ded14f1336de4828119c866b00e1158cbc798c8134"
+        }
+      },
+      "ja": {
+        "title": "Mac で動画の途中だけを削除する",
+        "description": "分割点を 2 つ追加して不要な部分を削除し、前後の区間を 1 つの MP4 に書き出します。",
+        "steps": [
+          [
+            "複数区間の編集画面を開く",
+            "Patterns.mov を変換キューに追加します。はさみアイコンの「トリミング」を開き、「複数区間」を選びます。"
+          ],
+          [
+            "3 秒と 8 秒で分割する",
+            "「分割位置」に 00:00:03.000 を入力し、「分割点を追加」をクリックします。00:00:08.000 でも同じ操作を行います。区間 2 の「削除」で中央の 5 秒を除きます。「復元」で元に戻せます。"
+          ],
+          [
+            "残した区間を確認して書き出す",
+            "区間ごとの再生アイコンで確認するか、「残した区間をプレビュー」で続けて再生します。「編集に戻る」から「編集を適用」をクリックし、キューで「変換を開始」を選びます。"
+          ]
+        ],
+        "result": "Patterns-segments.mp4 を再生し、長さが 7 秒、解像度が 640 × 360 であることを確認します。元動画の 0～3 秒の直後に、8～12 秒の区間が続きます。",
+        "alt": "MP4Flow の日本語版で 3 秒と 8 秒に分割点を置き、中央の削除区間がグレーになった画面。",
+        "caption": "区間 2 を削除すると、残した 2 区間の合計は 7 秒になります。",
+        "media": {
+          "src": "assets/tutorials/v160-segments-ja.webp",
+          "width": 760,
+          "height": 553,
+          "sha256": "7aec8c2aa855c9e09bec5a8d0ea16027df816c31ecbfb5df7bad20b550ca60d9"
+        }
+      }
+    },
     "trim-mp4-clip": {
       "capture": "trim",
       "en": {

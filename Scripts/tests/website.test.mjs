@@ -44,8 +44,15 @@ test('seven canonical pages are complete, crawlable and use matching real screen
       assert.doesNotMatch(html, /<meta name="keywords"/i);
       const faq = html.match(/<section class="faq-section"[^>]*>([\s\S]*?)<\/section>/)?.[1];
       assert.ok(faq, 'FAQ must be available in static HTML');
-      assert.equal((faq.match(/<details>/g) ?? []).length, 4);
-      for (const topic of ['Formats', 'Privacy', 'Quality', 'Setup']) {
+      assert.equal((faq.match(/<details>/g) ?? []).length, 5);
+      const segmentsGuide = tutorialContent.guides['remove-middle-from-video'][language.id];
+      const segmentsRoute = guidePath('remove-middle-from-video', language.id);
+      if (segmentsGuide) {
+        assert.ok(faq.includes(segmentsRoute), 'the answer links to the localized walkthrough');
+      } else {
+        assert.ok(!faq.includes(segmentsRoute), 'link only to published walkthrough editions');
+      }
+      for (const topic of ['Formats', 'Segments', 'Privacy', 'Quality', 'Setup']) {
         assert.ok(faq.includes(copy[`faq${topic}Q`]), `${language.id}: FAQ question ${topic}`);
         assert.ok(faq.includes(copy[`faq${topic}A`]), `${language.id}: FAQ answer ${topic}`);
       }
@@ -176,6 +183,9 @@ test('seven canonical pages are complete, crawlable and use matching real screen
       assert.ok(html.includes(`<h1 id="guide-title">${guide[id].title}</h1>`));
       assert.equal((html.match(/<link rel="alternate" hreflang=/g) ?? []).length, guideLanguages.length + 1);
       assert.equal((html.match(/<li><h2>/g) ?? []).length, 3);
+      const breadcrumbs = JSON.parse(html.match(/id="guide-breadcrumbs"[^>]*>([\s\S]*?)<\/script>/)[1]);
+      assert.deepEqual(breadcrumbs.itemListElement.map(item => item.item),
+        [siteURL + localePath(id), siteURL + route]);
     }
   }
 });
