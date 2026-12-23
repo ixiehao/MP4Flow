@@ -119,6 +119,18 @@ final class MediaNoticeTests: XCTestCase {
         XCTAssertTrue(notice.detail.contains(notice.information[0]), "Optional information remains accessible instead of disappearing silently")
     }
 
+    func testKeptChaptersAreNotReportedAsContentLoss() throws {
+        let info = fixture(chapters: 4)
+        XCTAssertNil(
+            ConverterStore.mediaHandlingNotice(for: info, preset: .remux, options: ExportOptions(keepMetadata: true)),
+            "A kept chapter list is not a change to the material"
+        )
+        let joined = try XCTUnwrap(ConverterStore.mediaHandlingNotice(for: info, preset: .remux, options: ExportOptions(keepMetadata: true), joinedExport: true))
+        XCTAssertEqual(joined.issues, [.chapters(4)], "A rebuilt timeline cannot keep the source chapter times")
+        let stripped = try XCTUnwrap(ConverterStore.mediaHandlingNotice(for: info, preset: .remux))
+        XCTAssertEqual(stripped.issues, [.chapters(4)])
+    }
+
 #if compiler(>=6.4)
     func testEnhancementErrorsKeepTheirCauseWithoutExposingPrivateDetails() throws {
         guard #available(macOS 27.0, *) else { throw XCTSkip("The native enhancement error type requires macOS 27") }

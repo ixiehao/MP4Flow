@@ -51,6 +51,10 @@ struct ExportOptions: Equatable, Codable, Sendable {
     var audioStreamIndex: Int?
     var subtitles: SubtitleTreatment = .none
     var subtitleStreamIndex: Int?
+    /// Privacy-first default: the output is rewritten without the source's
+    /// title, author, creation time and chapter marks. Users who need those
+    /// facts can opt in here.
+    var keepMetadata = false
 
     var normalized: ExportOptions {
         var result = self
@@ -58,7 +62,7 @@ struct ExportOptions: Equatable, Codable, Sendable {
         if subtitles == .none { result.subtitleStreamIndex = nil }
         return result
     }
-    var isDefault: Bool { targetSizeMB == nil && audio == .all && subtitles == .none }
+    var isDefault: Bool { targetSizeMB == nil && audio == .all && subtitles == .none && !keepMetadata }
     /// Enabling the optional budget must not silently recommend a large
     /// reduction, especially for an already heavily compressed source.
     static func suggestedTargetMegabytes(sourceBytes: Int64?) -> Int {
@@ -70,8 +74,19 @@ struct ExportOptions: Equatable, Codable, Sendable {
         if let targetSizeMB, targetSizeMB.isFinite, (1...100_000).contains(targetSizeMB) { parts.append(L10n.format("目标约 %@ · 体积优先", L10n.byteCount(Int64((targetSizeMB * 1_000_000).rounded())))) }
         if audio != .all { parts.append(audio.title) }
         if subtitles != .none { parts.append(subtitles.title) }
+        if keepMetadata { parts.append(L10n.text("保留元数据与章节")) }
         return L10n.list(parts)
     }
+
+    /// Container-level mapping only: no stream is re-encoded to carry these
+    /// facts, so keeping them still allows a direct remux.
+    func metadataArguments(joinedExport: Bool) -> [String] {
+        guard keepMetadata else { return ["-map_metadata", "-1", "-map_chapters", "-1"] }
+        // A joined export builds a new timeline, so the source's chapter times
+        // would describe a different edit. Keep the global tags, drop chapters.
+        return ["-map_metadata", "0", "-map_chapters", joinedExport ? "-1" : "0"]
+    }
+    func keepsChapters(joinedExport: Bool) -> Bool { keepMetadata && !joinedExport }
 
     func audioCount(in info: VideoInfo) -> Int {
         switch audio {
@@ -92,7 +107,7 @@ struct ExportOptions: Equatable, Codable, Sendable {
         info.subtitleTracks.first { $0.index == subtitleStreamIndex }
     }
     func supportsNativeEnhancement(info: VideoInfo) -> Bool {
-        targetSizeMB == nil && subtitles == .none && (audio == .first || (audio == .all && info.audioTrackCount <= 1))
+        targetSizeMB == nil && subtitles == .none && !keepMetadata && (audio == .first || (audio == .all && info.audioTrackCount <= 1))
     }
     func validate(info: VideoInfo, trim: ClipRange?, joinedDuration: Double? = nil) throws -> TargetSizePlan? {
         if let trim {
@@ -131,6 +146,21 @@ struct ExportOptions: Equatable, Codable, Sendable {
             }
         }
         return escape(escape(value, characters: "\\':"), characters: "\\'[],;")
+    }
+}
+
+extension ExportOptions {
+    /// A journal written by an earlier build omits keys that did not exist
+    /// yet. Fall back to the documented default for each missing key so an
+    /// upgrade restores the queue instead of moving it aside as unreadable.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        targetSizeMB = try container.decodeIfPresent(Double.self, forKey: .targetSizeMB)
+        audio = try container.decodeIfPresent(AudioSelection.self, forKey: .audio) ?? .all
+        audioStreamIndex = try container.decodeIfPresent(Int.self, forKey: .audioStreamIndex)
+        subtitles = try container.decodeIfPresent(SubtitleTreatment.self, forKey: .subtitles) ?? .none
+        subtitleStreamIndex = try container.decodeIfPresent(Int.self, forKey: .subtitleStreamIndex)
+        keepMetadata = try container.decodeIfPresent(Bool.self, forKey: .keepMetadata) ?? false
     }
 }
 

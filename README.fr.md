@@ -55,7 +55,7 @@ Par défaut, le résultat est enregistré dans le dossier d’origine, sans écr
 
 **Réglages d’export**
 
-<img src="website/assets/screens/mp4flow-v150-export-fr-960.webp" alt="Réglages d’export — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-fr-960.webp" alt="Réglages d’export — MP4Flow" width="620" />
 
 Film de démonstration : [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Extraits montés ; captures recadrées et redimensionnées. [Crédits](docs/MEDIA-CREDITS.md).
 
@@ -67,7 +67,7 @@ Film de démonstration : [Tears of Steel](https://mango.blender.org/) · (CC) Bl
 
 ## Avant de convertir
 
-MP4Flow ignore les pochettes et conserve la première vraie piste vidéo et toutes les pistes audio par défaut. Dans **Réglages d’export**, choisissez l’audio, une piste de sous-titres texte ou une taille cible. La taille est estimée ; la compression peut réduire la qualité. Les métadonnées du conteneur et les chapitres sont retirés.
+MP4Flow ignore les pochettes et conserve la première vraie piste vidéo et toutes les pistes audio par défaut. Dans **Réglages d’export**, choisissez l’audio, une piste de sous-titres texte ou une taille cible. La taille est estimée ; la compression peut réduire la qualité. Les métadonnées du conteneur et les chapitres sont retirés par défaut ; le même panneau permet de les conserver si vous avez besoin du titre, de l’auteur ou des chapitres.
 
 L’incrustation de sous-titres texte nécessite FFmpeg avec libass, par exemple `brew install ffmpeg-full`. Les sous-titres sont ignorés par défaut. La file et ses réglages restent sur votre Mac ; cliquez sur **Démarrer** pour relancer les tâches inachevées.
 

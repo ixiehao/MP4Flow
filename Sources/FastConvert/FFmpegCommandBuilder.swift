@@ -7,6 +7,8 @@ enum FFmpegCommandBuilder {
         let exportOptions = exportPlan.options
         // Privacy-first default: never copy source metadata or chapters, which
         // may contain title, author, device, location, or editing information.
+        // The optional export setting reverses this mapping; either way it is a
+        // container-level copy, so no stream has to be re-encoded.
         // Use the default input queue for local files. FFmpeg 9.1 accepts -thread_queue_size only on outputs.
         var args = ["-hide_banner", "-nostdin", "-y"]
         let segments = exportPlan.segments
@@ -38,7 +40,7 @@ enum FFmpegCommandBuilder {
             args += ["-f", "srt", "-i", trimmedSubtitle.path]
         }
         if segments == nil { args += ["-map", "0:\(info.videoStreamSpecifier)"] + exportOptions.audioMaps }
-        args += ["-map_metadata", "-1", "-map_chapters", "-1"]
+        args += exportOptions.metadataArguments(joinedExport: segments != nil)
         let targetPlan = exportPlan.targetSize
         if let trim {
             args += ["-t", FFmpegNumber.time(trim.end - trim.start)]

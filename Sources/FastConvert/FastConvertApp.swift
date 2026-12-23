@@ -708,7 +708,7 @@ struct ContentView: View {
                             .popover(isPresented: $showProcessingPolicy, arrowEdge: .bottom) {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(L10n.text("处理策略")).font(AppFont.section)
-                                    Text(L10n.text("智能转换优先直封装。默认保留全部音轨；音轨和字幕可在导出设置中选择。仅输出第一路实际视频，不保留容器元数据和章节，HDR 转码会提示。"))
+                                    Text(L10n.text("智能转换优先直封装。默认保留全部音轨；音轨、字幕以及元数据与章节可在导出设置中选择。仅输出第一路实际视频，HDR 转码会提示。"))
                                         .font(AppFont.body)
                                         .fixedSize(horizontal: false, vertical: true)
                                     HStack {

@@ -55,7 +55,7 @@ By default, results go beside the original file, without overwriting existing fi
 
 **Export Settings**
 
-<img src="website/assets/screens/mp4flow-v150-export-en-960.webp" alt="Export Settings — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-en-960.webp" alt="Export Settings — MP4Flow" width="620" />
 
 Demo footage: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Edited excerpts; cropped and resized screenshots. [Media credits](docs/MEDIA-CREDITS.md).
 
@@ -67,7 +67,7 @@ Demo footage: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Found
 
 ## Before you convert
 
-MP4Flow skips cover art and keeps the first actual video with all audio tracks by default. In **Export Settings**, choose audio and a text-subtitle track, or set a target size. Size is an estimate; compression may reduce quality. Container metadata and chapter bookmarks are removed.
+MP4Flow skips cover art and keeps the first actual video with all audio tracks by default. In **Export Settings**, choose audio and a text-subtitle track, or set a target size. Size is an estimate; compression may reduce quality. Container metadata and chapter bookmarks are removed by default; the same panel can keep them when you need the title, author, or chapter marks.
 
 Burning text subtitles needs FFmpeg with libass, such as `brew install ffmpeg-full`. Subtitles are omitted unless selected. Queue records and settings stay on your Mac; unfinished tasks restart only when you click **Start**.
 

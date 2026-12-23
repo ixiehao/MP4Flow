@@ -478,7 +478,7 @@
 "输出音轨或字幕不完整" = "Audio o subtítulos incompletos";
 "请检查导出设置后重试。" = "Revisa los ajustes e inténtalo de nuevo.";
 "可选择保留字幕，或安装支持 libass 的 FFmpeg。" = "Conserva la pista o instala FFmpeg con libass.";
-"智能转换优先直封装。默认保留全部音轨；音轨和字幕可在导出设置中选择。仅输出第一路实际视频，不保留容器元数据和章节，HDR 转码会提示。" = "La conversión inteligente copia el video compatible y conserva todas las pistas de audio por defecto. Elige audio y subtítulos en los ajustes. Se conserva la primera pista de video real; se eliminan metadatos y capítulos. Se avisa al recodificar HDR.";
+"智能转换优先直封装。默认保留全部音轨；音轨、字幕以及元数据与章节可在导出设置中选择。仅输出第一路实际视频，HDR 转码会提示。" = "La conversión inteligente copia el video compatible y conserva todas las pistas de audio por defecto. Elige audio, subtítulos y si conservar metadatos y capítulos en los ajustes. Se conserva la primera pista de video real. Se avisa al recodificar HDR.";
 "安装后重新打开导出设置。" = "Vuelve a abrir los ajustes tras la instalación.";
 "字幕烧录安装说明" = "Instalación para incrustar subtítulos";
 "剪切范围无效，请重新选择起止时间。" = "Recorte no válido. Vuelve a elegir el inicio y el final.";
@@ -490,6 +490,11 @@
 "目标约 %@ · 体积优先" = "Unos %@ · prioridad al tamaño";
 "体积优先，画质可能下降。增大目标或关闭限制可保留更多细节。" = "El tamaño tiene prioridad y puede reducir la calidad. Aumenta el objetivo o desactiva el límite para conservar detalles.";
 "限制体积会重新编码，画质可能下降。" = "Limitar el tamaño recodifica el vídeo y puede reducir la calidad.";
+"文件信息" = "Información del archivo";
+"保留原始元数据与章节" = "Conservar metadatos y capítulos originales";
+"保留标题、作者、拍摄时间等信息和章节。关闭后输出不含这些信息。" = "Conserva el título, el autor, la fecha de grabación y los capítulos. Si está desactivado, no se escribe ninguno.";
+"拼接导出会重建时间轴，因此只保留标题、作者等信息，章节不会保留。" = "La exportación unida reconstruye la línea de tiempo, así que solo se conservan etiquetas como el título y el autor; los capítulos no.";
+"保留元数据与章节" = "Conservar metadatos y capítulos";
 "目标体积优先，高画质更慢。" = "Tamaño primero; más calidad tarda más.";
 
 "处理详情" = "Detalles de conversión";

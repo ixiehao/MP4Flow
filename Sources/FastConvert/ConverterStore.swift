@@ -902,7 +902,7 @@ final class ConverterStore: ObservableObject {
         }
         let effectivePreset = exportPlan.encodingPreset(for: resolvedPreset)
         items[index].failure = nil
-        items[index].mediaHandling = Self.mediaHandlingNotice(for: info, preset: effectivePreset, options: exportOptions)
+        items[index].mediaHandling = Self.mediaHandlingNotice(for: info, preset: effectivePreset, options: exportOptions, joinedExport: !item.joinedRanges.isEmpty)
         if let aspectRatio, aspectRatio.outputSize(height: resolution.targetHeight ?? editedGeometry?.height ?? 0) == nil {
             markFailed(id, failure: ConversionFailure(reasonKey: "目标比例或尺寸超出支持范围", solutionKey: "请选择较小分辨率或接近原画的比例。", diagnostic: "geometry:unsupported-size"), count: count)
             return
@@ -1083,7 +1083,7 @@ final class ConverterStore: ObservableObject {
 
     /// Queue notices describe changes to this material, not the default policy.
     /// Ordinary files need no disclaimer; policy remains in Help/Environment.
-    nonisolated static func mediaHandlingNotice(for info: VideoInfo, preset: ConversionPreset, options: ExportOptions = ExportOptions()) -> MediaHandlingNotice? {
+    nonisolated static func mediaHandlingNotice(for info: VideoInfo, preset: ConversionPreset, options: ExportOptions = ExportOptions(), joinedExport: Bool = false) -> MediaHandlingNotice? {
         guard info.probeSucceeded, info.hasVideo, info.videoTrackCount > 0 else {
             return MediaHandlingNotice(issues: [.unconfirmed])
         }
@@ -1097,7 +1097,7 @@ final class ConverterStore: ObservableObject {
         if info.subtitleTrackCount > 0 && options.subtitles == .none {
             issues.append(.subtitles(info.subtitleTrackCount))
         }
-        if info.chapterCount > 0 {
+        if info.chapterCount > 0 && !options.keepsChapters(joinedExport: joinedExport) {
             issues.append(.chapters(info.chapterCount))
         }
         if info.isHDR, preset != .remux {

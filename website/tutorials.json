@@ -296,6 +296,7 @@
     },
     "mp4-target-size": {
       "capture": "size",
+      "captureVersion": "1.6.1",
       "en": {
         "title": "Export a smaller MP4 on a Mac",
         "description": "Set a 1 MB target for the MKV sample, then check the size of the exported MP4.",
@@ -317,10 +318,10 @@
         "alt": "English Export Settings panel with Target Size switched on and set to 1 MB.",
         "caption": "1 MB is the export target. Finder shows the actual file size.",
         "media": {
-          "src": "assets/tutorials/v153-size-en.webp",
+          "src": "assets/tutorials/v161-size-en.webp",
           "width": 640,
-          "height": 536,
-          "sha256": "f6a7f59d4f84caa5cb0744c4b9e9da5f96ec7e24b05a2cb6e35fab477c357eba"
+          "height": 620,
+          "sha256": "051e789475862e1ce97976a2e5188eb45726bfc6cf53f3694fbd6041d8b67cfa"
         }
       },
       "zh": {
@@ -344,10 +345,10 @@
         "alt": "简体中文导出设置窗口中，目标体积开关已打开，数值为 1 MB。",
         "caption": "1 MB 是导出目标，实际大小以访达显示为准。",
         "media": {
-          "src": "assets/tutorials/v153-size-zh.webp",
+          "src": "assets/tutorials/v161-size-zh.webp",
           "width": 640,
-          "height": 536,
-          "sha256": "838a7af292cfebead05c68249599e8d31cd938069435e70973ef51a1d6aa8ece"
+          "height": 620,
+          "sha256": "7805571a53101ab98cff23587f64cd315f97c60522b0ae77e908eedb8bd86044"
         }
       },
       "ja": {
@@ -371,10 +372,10 @@
         "alt": "日本語の書き出し設定画面で、目標サイズをオンにして 1 MB を指定した状態。",
         "caption": "1 MB は書き出しの目標値です。実際のサイズは Finder で確認します。",
         "media": {
-          "src": "assets/tutorials/v153-size-ja.webp",
+          "src": "assets/tutorials/v161-size-ja.webp",
           "width": 640,
-          "height": 536,
-          "sha256": "e5fa4dd7eb07ae1b4b3c22d62155ec5edc5dd89044eba2adef2d21e37449d23a"
+          "height": 620,
+          "sha256": "b660e2f5ef9a2df6681fed25aad23a7025c7ad44f37bbf5162646633ba87c5a8"
         }
       },
       "sample": "Patterns.mkv"

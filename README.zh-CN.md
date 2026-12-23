@@ -55,7 +55,7 @@
 
 **导出设置**
 
-<img src="website/assets/screens/mp4flow-v150-export-zh-960.webp" alt="导出设置 — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-zh-960.webp" alt="导出设置 — MP4Flow" width="620" />
 
 演示素材：[Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。片段经编辑，截图经裁边与缩放。[素材说明](docs/MEDIA-CREDITS.md)。
 
@@ -67,7 +67,7 @@
 
 ## 转换前了解一下
 
-MP4Flow 跳过封面，默认保留第一路实际视频和全部音轨。在 **导出设置** 中选择音轨、文字字幕或目标体积。体积为估算，压缩可能降低画质。容器元数据和章节书签会被移除。
+MP4Flow 跳过封面，默认保留第一路实际视频和全部音轨。在 **导出设置** 中选择音轨、文字字幕或目标体积。体积为估算，压缩可能降低画质。容器元数据和章节书签默认移除；需要保留标题、作者或章节时，可在同一面板中开启。
 
 烧录文字字幕需要 FFmpeg 支持 libass，例如 `brew install ffmpeg-full`。默认不保留字幕。队列与设置仅保存在本机，未完成任务需手动点击 **开始转换** 重新处理。
 

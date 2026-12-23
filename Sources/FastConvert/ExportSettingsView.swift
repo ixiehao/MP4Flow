@@ -55,6 +55,8 @@ struct ExportSettingsView: View {
                             audioSection(info)
                             formDivider
                             subtitleSection(info)
+                            formDivider
+                            metadataSection
                         }
                         .background(BrandColor.canvas, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(BrandColor.stroke) }
@@ -92,7 +94,7 @@ struct ExportSettingsView: View {
             }
             footer
         }
-        .frame(width: 640, height: 536)
+        .frame(width: 640, height: 620)
         .background(BrandColor.surface)
         .task(id: inspectionRevision) { await load() }
         .onChange(of: options.audio) { mode in
@@ -219,6 +221,27 @@ struct ExportSettingsView: View {
         }
         .padding(16)
     }
+
+    private var metadataSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 16) {
+                sectionLabel("文件信息", icon: .infoCircle)
+                Spacer(minLength: 12)
+                Toggle(L10n.text("保留原始元数据与章节"), isOn: $options.keepMetadata)
+                    .labelsHidden().toggleStyle(.switch).controlSize(.small).tint(BrandColor.blue)
+                    .accessibilityLabel(L10n.text("保留原始元数据与章节"))
+            }
+            Text(L10n.text(chaptersAvailable
+                ? "保留标题、作者、拍摄时间等信息和章节。关闭后输出不含这些信息。"
+                : "拼接导出会重建时间轴，因此只保留标题、作者等信息，章节不会保留。"))
+                .font(AppFont.caption).foregroundStyle(BrandColor.textSecondary).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+    }
+
+    /// A joined export rewrites the timeline, so chapter marks cannot describe
+    /// the result even when the toggle is on.
+    private var chaptersAvailable: Bool { item.joinedRanges.isEmpty }
 
     private func sectionLabel(_ title: String, icon: TablerIconName) -> some View {
         HStack(spacing: 9) {

@@ -124,8 +124,12 @@ export async function buildSite(output = path.join(root, '_site')) {
       const capture = localized[id];
       const { standard, large, sourceSHA256 } = screenshots[kind][id];
       if (sourceSHA256 !== capture.sha256 || standard.width >= large.width) throw new Error(`Invalid screenshot: ${kind}/${id}`);
+      // The capture set in the file name is the version that produced it, so a
+      // single kind can be recaptured without renaming the other five.
+      const captureSet = /^assets\/mp4flow-(v\d+)-/.exec(capture.src)?.[1];
+      if (!captureSet) throw new Error(`Invalid screenshot name: ${capture.src}`);
       for (const shot of [standard, large]) {
-        if (shot.src !== `assets/screens/mp4flow-v150-${kind}-${id}-${shot.width}.webp`) throw new Error(`Invalid screenshot path: ${kind}/${id}`);
+        if (shot.src !== `assets/screens/mp4flow-${captureSet}-${kind}-${id}-${shot.width}.webp`) throw new Error(`Invalid screenshot path: ${kind}/${id}`);
         await readFile(path.join(root, 'website', shot.src));
       }
     }
@@ -137,9 +141,11 @@ export async function buildSite(output = path.join(root, '_site')) {
       throw new Error(`Invalid tutorial source: ${slug}`);
     }
     await readFile(path.join(root, 'website/assets/tutorials', guide.sample));
+    const guideVersion = guide.captureVersion ?? tutorialContent.captureVersion;
+    if (!/^\d+\.\d+\.\d+$/.test(guideVersion)) throw new Error(`Invalid capture version: ${slug}`);
     for (const { id } of guideLanguages) {
       const { media } = guide[id];
-      const imagePath = `assets/tutorials/v${(guide.captureVersion ?? tutorialContent.captureVersion).replaceAll('.', '')}-${guide.capture}-${id}.webp`;
+      const imagePath = `assets/tutorials/v${guideVersion.replaceAll('.', '')}-${guide.capture}-${id}.webp`;
       if (media.src !== imagePath || !Number.isSafeInteger(media.width) || media.width <= 0
           || !Number.isSafeInteger(media.height) || media.height <= 0) {
         throw new Error(`Invalid tutorial screenshot: ${slug}/${id}`);

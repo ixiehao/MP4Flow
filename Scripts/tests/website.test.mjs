@@ -8,6 +8,16 @@ import { appVersion, buildSite, languages, localePath, readCatalogs, siteURL } f
 import { shareImagePath } from "../../website/share-image.mjs";
 import { guidePath, tutorialContent } from '../../website/tutorials.mjs';
 
+// Screenshot file names carry the capture set that produced them, so one kind
+// can be recaptured (for example after the Export Settings sheet grew) without
+// renaming the other five. Read the set from the manifest instead of pinning it.
+const captures = JSON.parse(await readFile(new URL('../../website/screenshots.json', import.meta.url))).screenshots;
+const captureSet = kind => {
+  const set = /^assets\/mp4flow-(v\d+)-/.exec(captures[kind].en.src)?.[1];
+  assert.ok(set, `${kind}: file name must carry the capture set`);
+  return set;
+};
+
 test('seven canonical pages are complete, crawlable and use matching real screenshots', async t => {
   const output = await mkdtemp(path.join(os.tmpdir(), 'mp4flow-website-test-'));
   t.after(() => rm(output, { recursive: true, force: true }));
@@ -112,7 +122,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
       shots.add(bytes.toString('base64'));
       for (const state of ['crop', 'aspect', 'adjust', 'trim', 'export']) {
         assert.ok(features.includes(`id="demo-${state}"`), 'preserve existing shared feature links');
-        assert.ok(features.includes(`mp4flow-v150-${state}-${language.id}-`));
+        assert.ok(features.includes(`mp4flow-${captureSet(state)}-${state}-${language.id}-`));
       }
       assert.equal((features.match(/loading="lazy"/g) ?? []).length, 5);
       assert.equal((html.match(/https:\/\/mango.blender.org\/">Tears of Steel/g) ?? []).length, 1);
@@ -181,10 +191,20 @@ test('seven canonical pages are complete, crawlable and use matching real screen
 });
 
 test('42 localized captures match their provenance and actual JPEG dimensions', async () => {
-  const { screenshots, film, appVersion } = JSON.parse(await readFile(new URL('../../website/screenshots.json', import.meta.url)));
+  const { screenshots, film, appVersion, captureNotes } = JSON.parse(await readFile(new URL('../../website/screenshots.json', import.meta.url)));
   assert.equal(appVersion, '1.5.0');
   assert.equal(film.license, 'CC BY 3.0');
   assert.deepEqual(Object.keys(screenshots).sort(), ['adjust', 'aspect', 'crop', 'export', 'queue', 'trim']);
+  // A kind recaptured after the v1.5.0 set records its own provenance instead
+  // of relabelling the untouched captures, and must say how it was produced.
+  assert.equal(captureNotes.export.appVersion, '1.6.1');
+  assert.match(captureNotes.export.captureDate, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(captureNotes.export.method, /render/i);
+  for (const kind of ['adjust', 'aspect', 'crop', 'queue', 'trim']) {
+    assert.equal(captureSet(kind), 'v150', `${kind}: untouched captures keep their set`);
+    assert.ok(!(kind in captureNotes), `${kind}: only recaptured kinds carry a note`);
+  }
+  assert.equal(captureSet('export'), 'v161');
   const dimensions = bytes => {
     for (let offset = 2; offset + 8 < bytes.length;) {
       assert.equal(bytes[offset++], 0xff);
@@ -199,7 +219,7 @@ test('42 localized captures match their provenance and actual JPEG dimensions', 
     const hashes = new Set();
     for (const { id } of languages) {
       const shot = localized[id];
-      assert.equal(shot.src, `assets/mp4flow-v150-${kind}-${id}.jpg`);
+      assert.equal(shot.src, `assets/mp4flow-${captureSet(kind)}-${kind}-${id}.jpg`);
       const bytes = await readFile(new URL('../../website/' + shot.src, import.meta.url));
       const hash = createHash('sha256').update(bytes).digest('hex');
       assert.equal(hash, shot.sha256);

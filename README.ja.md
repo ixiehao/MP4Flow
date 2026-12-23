@@ -55,7 +55,7 @@
 
 **書き出し設定**
 
-<img src="website/assets/screens/mp4flow-v150-export-ja-960.webp" alt="書き出し設定 — MP4Flow · Tears of Steel" width="620" />
+<img src="website/assets/screens/mp4flow-v161-export-ja-960.webp" alt="書き出し設定 — MP4Flow" width="620" />
 
 デモ映像：[Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。映画の一部を編集して使用。画面写真は端の切り取り・縮小あり。[素材のクレジット](docs/MEDIA-CREDITS.md)。
 
@@ -67,7 +67,7 @@
 
 ## 変換前に
 
-カバー画像を除き、最初の映像とすべての音声トラックを既定で保持します。**書き出し設定** で音声、文字字幕、目標サイズを選べます。サイズは概算で、圧縮により画質が低下する場合があります。コンテナメタデータとチャプターは削除します。
+カバー画像を除き、最初の映像とすべての音声トラックを既定で保持します。**書き出し設定** で音声、文字字幕、目標サイズを選べます。サイズは概算で、圧縮により画質が低下する場合があります。コンテナメタデータとチャプターは既定で削除します。タイトル、作成者、チャプターを残したい場合は同じ画面で保持できます。
 
 文字字幕の焼き込みには libass 対応の FFmpeg（例：`brew install ffmpeg-full`）が必要です。字幕は既定では保持しません。キューと設定はこの Mac に保存され、未完了の処理は **変換を開始** を押すと最初から再実行します。
 
