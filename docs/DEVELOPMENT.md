@@ -104,4 +104,4 @@ Use [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) and [INSTALLER-BUILD.md](INSTAL
 
 ## Native architecture and SDK checks
 
-CI runs the same complete suite on explicit Apple Silicon (`macos-15`) and Intel (`macos-26-intel`) runners. The `build` aggregate check requires both; a failed or cancelled matrix cannot pass it. Changing the CI host does not raise the macOS 13 deployment target. Local tests under Rosetta must be labelled as translated execution. Use [PLATFORMS.md](PLATFORMS.md) for the readiness checklist and limits of future-system claims.
+CI runs the same complete suite on explicit Apple Silicon (`macos-26`) and Intel (`macos-26-intel`) runners. The `build` aggregate check requires both; a failed or cancelled matrix cannot pass it. Changing the CI host does not raise the macOS 13 deployment target. Local tests under Rosetta must be labelled as translated execution. Use [PLATFORMS.md](PLATFORMS.md) for the readiness checklist and limits of future-system claims.

@@ -8,7 +8,7 @@ MP4Flow builds Apple Silicon and Intel separately from one shared codebase. Both
 | VideoToolbox acceleration | Probe actual local support; bounded software fallback | Probe actual local support; bounded software fallback |
 | Optional native Smart Enhance | Requires supported macOS 27+ API, SDK and device | Explicitly unavailable; ordinary conversion remains available |
 | Preferred Homebrew installation | `/opt/homebrew` | `/usr/local` |
-| CI host | `macos-15` | `macos-26-intel` |
+| CI host | `macos-26` | `macos-26-intel` |
 
 Executable discovery selects a complete FFmpeg/ffprobe pair within one installation, including optional keg-only `ffmpeg-full`. It never borrows a probe from another distribution. The current architecture determines search order, not codec capability; the installed tools and real encoder sessions determine that.
 
