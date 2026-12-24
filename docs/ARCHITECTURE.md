@@ -16,6 +16,7 @@ MP4Flow is a small native SwiftUI application without a server.
 - `SmartEnhanceExporter.swift` owns the optional macOS 27 VideoToolbox enhancement pipeline and its reader/writer lifecycle.
 - `DependencyHealth.swift` checks local tools, hardware encoding, and output locations. Tool results are reused during ordinary queue edits; manual refresh performs a fresh tool check.
 - `EditorMediaProbe.swift` reuses the shared media inspector and executable resolver with an editor-owned short deadline; it rejects unrepresentable timeline data and uses measured VFR cadence.
+- `TrimPlayback.swift` keeps source time and kept-preview time distinct. The shared `MediaPlayback` module handles scroll input over the preview, timestamp formatting and AVPlayer seeks. The trim player previews nearby frames while scrolling, seeks precisely when scrolling stops, and resumes playback if it was running. When a compatibility proxy does not cover the new time, only the settled seek opens a new proxy. Applying a cut and exporting continue to use the editor's own source times.
 - `OutputFileNaming.swift` applies one Unicode-aware filename budget and collision rule to conversion and merge, preserving edit suffixes and whole characters.
 - `AppLanguage.swift` resolves the selected language and exposes `L10n` for dynamic strings that SwiftUI cannot localize automatically.
 - `AppResources/*.lproj/Localizable.strings` holds seven App languages, with English as the fallback. CI checks matching keys and format arguments across all catalogs; see [Localization](LOCALIZATION.md).

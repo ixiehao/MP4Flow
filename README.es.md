@@ -18,7 +18,7 @@
 | **Unir clips** | Une clips sin editar en el orden de la cola. Unión directa si son compatibles, o con recodificación para igualar formatos. |
 | **Ajustes de exportación** | Fija un tamaño objetivo, elige pistas de audio y conserva o incrusta subtítulos de texto. |
 | **Recuperar la cola** | Guarda la cola y los ajustes. Al volver a abrir, reinicia las tareas pendientes. |
-| **Cortar** | Abre **Cortar → Varios tramos**. Divide un video en varios tramos. Previsualiza, elimina o restaura cada tramo y exporta los que conserves en un solo MP4. |
+| **Cortar** | Abre **Cortar → Varios tramos**. Divide un video en varios tramos. Previsualiza, elimina o restaura cada tramo y exporta los que conserves en un solo MP4. Usa la rueda del ratón o el trackpad sobre la vista previa para cambiar la posición. Mantén pulsada la tecla Option para afinarla. |
 | **Recortar** | Arrastra el marco o introduce las dimensiones para quitar bordes. |
 | **Girar** | Gira el video 90° o 180° manteniendo sus proporciones. |
 | **Corregir proporción** | Corrige imágenes estiradas con vista previa en tiempo real y proporciones predefinidas o personalizadas. |

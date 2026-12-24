@@ -14,7 +14,7 @@
   "toolOneTitle": "Smart Convert",
   "toolOneBody": "Convert one video or a whole batch. Copy compatible video without re-encoding; use hardware acceleration when available.",
   "toolTwoTitle": "Trim",
-  "toolTwoBody": "Split a video at several points. Preview, remove or restore each segment, then export the kept segments as one MP4.",
+  "toolTwoBody": "Split a video at several points. Preview, remove or restore each segment, then export the kept segments as one MP4. Use the mouse wheel or trackpad over the video preview to seek. Hold Option to fine-tune.",
   "toolThreeTitle": "Crop",
   "toolFourTitle": "Rotate",
   "workflowTitle": "Ready in three steps.",

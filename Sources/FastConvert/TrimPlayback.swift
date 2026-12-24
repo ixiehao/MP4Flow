@@ -1,6 +1,7 @@
 import AVFoundation
 import Combine
 import Foundation
+import MediaPlayback
 
 @MainActor
 final class TrimPlayback: ObservableObject {
@@ -20,6 +21,15 @@ final class TrimPlayback: ObservableObject {
 
     var sourcePosition: Double { preview == nil ? position : editingPosition }
 
+    var canScrubWithWheel: Bool {
+        player.currentItem != nil && !isLoading && !unavailable && duration > 0
+    }
+
+    private struct WheelScrub {
+        let target: Double
+        let resumesPlayback: Bool
+    }
+
     private var source: URL?
     private var media: EditorMediaInfo?
     private var ffmpeg: URL?
@@ -38,6 +48,7 @@ final class TrimPlayback: ObservableObject {
     private var window: TrimPreviewWindow?
     private var proxyFile: URL?
     private var awaitingSeek = false
+    private var wheelScrub: WheelScrub?
 
     func open(source: URL, media: EditorMediaInfo, at start: Double, ffmpeg: URL?) {
         close()
@@ -46,7 +57,7 @@ final class TrimPlayback: ObservableObject {
         self.ffmpeg = ffmpeg
         ranges = [ClipRange(start: 0, end: media.duration)]
         duration = media.duration
-        position = min(max(0, start), duration)
+        position = bounded(start)
         isLoading = true
         determiningCompatibility = true
         attachObservers()
@@ -83,6 +94,32 @@ final class TrimPlayback: ObservableObject {
     }
 
     func seek(to time: Double) { move(to: time, play: false, replace: false) }
+
+    func scrubByWheel(_ offset: TimeInterval) {
+        guard canScrubWithWheel, offset.isFinite else { return }
+        let anchor = wheelScrub?.target ?? position
+        let target = bounded(anchor + offset)
+        guard target != anchor else { return }
+        wheelScrub = WheelScrub(target: target, resumesPlayback: wheelScrub?.resumesPlayback ?? isPlaying)
+
+        if usesProxy && !containsProxyTime(target) {
+            // Keep the loaded image while the user moves outside its window.
+            // The settled target opens a single new proxy.
+            task?.cancel()
+            player.currentItem?.cancelPendingSeeks()
+            player.pause()
+            awaitingSeek = true
+            isPlaying = false
+            position = target
+        } else {
+            updatePlayback(to: target, play: false, replace: false, tolerance: 0.10)
+        }
+    }
+
+    func finishWheelScrub() {
+        guard let wheelScrub else { return }
+        move(to: wheelScrub.target, play: wheelScrub.resumesPlayback, replace: false)
+    }
 
     func togglePlayback() {
         if isPlaying {
@@ -144,6 +181,8 @@ final class TrimPlayback: ObservableObject {
         probe = nil
         probeDeadline = nil
         task = nil
+        wheelScrub = nil
+        awaitingSeek = false
         determiningCompatibility = false
         if let timeObserver { player.removeTimeObserver(timeObserver) }
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
@@ -174,9 +213,19 @@ final class TrimPlayback: ObservableObject {
         move(to: position, play: isPlaying, replace: true)
     }
 
-    private func bounded(_ time: Double) -> Double { min(max(0, time.isFinite ? time : 0), duration) }
+    private func bounded(_ time: Double) -> Double { PlaybackTime.bounded(time, duration: duration) }
+
+    private func containsProxyTime(_ time: Double) -> Bool {
+        guard let window else { return false }
+        return time >= window.offset && time < window.end - 0.001
+    }
 
     private func move(to time: Double, play: Bool, replace: Bool) {
+        wheelScrub = nil
+        updatePlayback(to: time, play: play, replace: replace, tolerance: 0)
+    }
+
+    private func updatePlayback(to time: Double, play: Bool, replace: Bool, tolerance: TimeInterval) {
         position = bounded(time)
         isPlaying = play
         player.pause()
@@ -187,15 +236,14 @@ final class TrimPlayback: ObservableObject {
         unavailable = false
         awaitingSeek = true
         let target = position
-        let reusesWindow = !replace && window.map { target >= $0.offset && target < $0.end - 0.001 } == true
-        let needsItem = replace || player.currentItem == nil || (usesProxy && !reusesWindow)
+        let needsItem = replace || player.currentItem == nil || (usesProxy && !containsProxyTime(target))
         isLoading = needsItem
         task = Task { @MainActor [weak self] in
-            await self?.load(at: target, needsItem: needsItem)
+            await self?.load(at: target, needsItem: needsItem, tolerance: tolerance)
         }
     }
 
-    private func load(at target: Double, needsItem: Bool) async {
+    private func load(at target: Double, needsItem: Bool, tolerance: TimeInterval) async {
         defer {
             if !Task.isCancelled {
                 awaitingSeek = false
@@ -225,13 +273,13 @@ final class TrimPlayback: ObservableObject {
             // of the empty timestamp just after that image.
             let atEnd = target >= (window?.end ?? duration) - 0.000_001
             let seekTime = max(0, local - (atEnd ? (media?.frameDuration ?? 0.04) / 2 : 0))
-            _ = await player.seek(to: CMTime(seconds: seekTime, preferredTimescale: 60_000),
-                                  toleranceBefore: .zero, toleranceAfter: .zero)
+            _ = await PlaybackSeek.to(player, seconds: seekTime, tolerance: tolerance)
             guard !Task.isCancelled, player.currentItem === item else { return }
             if isPlaying { player.play() }
         } catch {
             guard !Task.isCancelled else { return }
             clearItem()
+            wheelScrub = nil
             isPlaying = false
             unavailable = true
         }
@@ -280,6 +328,7 @@ final class TrimPlayback: ObservableObject {
                     self.move(to: self.position, play: self.isPlaying, replace: true)
                 } else {
                     self.clearItem()
+                    self.wheelScrub = nil
                     self.isPlaying = false
                     self.unavailable = true
                 }
@@ -302,7 +351,7 @@ final class TrimPlayback: ObservableObject {
     private func attachObservers() {
         timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.08, preferredTimescale: 600), queue: .main) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard let self, !self.awaitingSeek, self.player.currentItem != nil else { return }
+                guard let self, !self.awaitingSeek, self.wheelScrub == nil, self.player.currentItem != nil else { return }
                 let time = self.player.currentTime().seconds
                 if time.isFinite { self.position = self.bounded(time + (self.window?.offset ?? 0)) }
             }
@@ -310,7 +359,8 @@ final class TrimPlayback: ObservableObject {
         endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: nil, queue: .main) { [weak self] event in
             guard let item = event.object as? AVPlayerItem else { return }
             Task { @MainActor [weak self, weak item] in
-                guard let self, let item, self.player.currentItem === item, !self.awaitingSeek else { return }
+                guard let self, let item, self.player.currentItem === item,
+                      !self.awaitingSeek, self.wheelScrub == nil else { return }
                 if let window = self.window, window.end < self.duration - 0.001, self.isPlaying {
                     self.move(to: window.end, play: true, replace: true)
                 } else {

@@ -18,7 +18,7 @@
 | **Fusionner** | Assemblez les séquences non modifiées dans l’ordre de la file. Fusion directe si compatible, ou fusion avec réencodage pour uniformiser les formats. |
 | **Réglages d’export** | Définissez une taille cible, choisissez les pistes audio et conservez ou incrustez les sous-titres texte. |
 | **Reprendre la file** | Retrouvez la file et ses réglages à la réouverture. Relancez les tâches inachevées. |
-| **Découper** | Ouvrez **Découper → Plusieurs passages**. Découpez une vidéo en plusieurs passages. Prévisualisez, supprimez ou restaurez chaque passage, puis exportez les passages gardés dans un seul MP4. |
+| **Découper** | Ouvrez **Découper → Plusieurs passages**. Découpez une vidéo en plusieurs passages. Prévisualisez, supprimez ou restaurez chaque passage, puis exportez les passages gardés dans un seul MP4. Utilisez la molette ou le pavé tactile sur l’aperçu pour changer la position. Maintenez Option pour l’ajuster avec précision. |
 | **Recadrer** | Déplacez le cadre ou saisissez les dimensions pour enlever les bords inutiles. |
 | **Pivoter** | Tournez la vidéo de 90° ou 180° sans modifier ses proportions. |
 | **Correction du ratio** | Corrigez une image étirée avec aperçu en direct, ratios prédéfinis ou personnalisés. |

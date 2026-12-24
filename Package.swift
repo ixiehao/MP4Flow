@@ -6,8 +6,10 @@ let package = Package(
     platforms: [.macOS(.v13)],
     products: [.executable(name: "MP4Flow", targets: ["FastConvert"])],
     targets: [
+        .target(name: "MediaPlayback", path: "Vendor/MediaPlayback/Sources"),
         .executableTarget(
             name: "FastConvert",
+            dependencies: ["MediaPlayback"],
             resources: [.copy("Resources/TablerOutline")]
         ),
         .testTarget(

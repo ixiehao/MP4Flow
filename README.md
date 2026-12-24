@@ -18,7 +18,7 @@
 | **Merge Clips** | Join unedited clips in queue order. Merge directly when compatible, or use Compatible Merge to match formats. |
 | **Export Settings** | Set a target size, choose audio tracks, and keep or burn text subtitles. |
 | **Queue Recovery** | Keep your queue and settings between launches. Restart unfinished tasks when you’re ready. |
-| **Trim** | Open **Trim → Multiple Segments**. Split a video at several points. Preview, remove or restore each segment, then export the kept segments as one MP4. |
+| **Trim** | Open **Trim → Multiple Segments**. Split a video at several points. Preview, remove or restore each segment, then export the kept segments as one MP4. Use the mouse wheel or trackpad over the video preview to seek. Hold Option to fine-tune. |
 | **Crop** | Drag the frame or enter dimensions to remove unwanted edges. |
 | **Rotate** | Turn video by 90° or 180° while keeping its proportions. |
 | **Aspect Correction** | Fix stretched video with live preview, presets and custom ratios. |

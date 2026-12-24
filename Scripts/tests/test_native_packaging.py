@@ -188,7 +188,7 @@ class NativeBinaryContractTests(unittest.TestCase):
             info = {"LSMinimumSystemVersion": "13.0", "CFBundleLocalizations": LANGUAGES}
             plist = app / "Contents/Info.plist"
             plist.write_bytes(plistlib.dumps(info))
-            for notice in ("ASSET_NOTICES.md", "MP4Flow-LICENSE.txt", "Tabler-Icons-LICENSE.txt"):
+            for notice in ("ASSET_NOTICES.md", "MP4Flow-LICENSE.txt", "Tabler-Icons-LICENSE.txt", "MediaPlayback-LICENSE.txt"):
                 (resources / notice).write_text("MIT")
             icons = resources / "MP4Flow_FastConvert.bundle/TablerOutline"
             icons.mkdir(parents=True)
