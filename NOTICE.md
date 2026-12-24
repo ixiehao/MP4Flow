@@ -4,6 +4,10 @@
 
 MP4Flow invokes an FFmpeg installation supplied by the user. FFmpeg is not bundled, downloaded, or redistributed by this repository. The licence of a user-installed FFmpeg build may be LGPL, GPL, or another combination depending on how it was built; the MP4Flow MIT licence does not licence FFmpeg. Review the terms and notices that accompany the FFmpeg build you install.
 
+## MediaPlayback
+
+MP4Flow uses MediaPlayback for video navigation. Its MIT license is included in the app's Licenses and Acknowledgements and in [the source](Vendor/MediaPlayback/LICENSE).
+
 ## Tabler Icons Outline
 
 MP4Flow includes a selected subset of Tabler Icons Outline SVGs in the app and

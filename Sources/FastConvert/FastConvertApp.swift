@@ -1,6 +1,7 @@
 import AppKit
 import AVFoundation
 import AVKit
+import MediaPlayback
 import SwiftUI
 
 @main
@@ -1619,6 +1620,7 @@ private struct TrimEditor: View {
             else { dismiss() }
         }
         .onChange(of: showsSegments) { active in
+            playback.finishWheelScrub()
             if !active {
                 cancelSegmentFrameStep()
                 playback.returnToEditing()
@@ -1652,7 +1654,8 @@ private struct TrimEditor: View {
     }
 
     private var trimCanvas: some View {
-        NativeVideoPreview(player: playback.player, onDisplayChange: playback.displayChanged)
+        let enablesWheel = playback.canScrubWithWheel && frameStepTask == nil
+        return NativeVideoPreview(player: playback.player, onDisplayChange: playback.displayChanged)
             .overlay {
                 if playback.isLoading {
                     VStack(spacing: 8) {
@@ -1669,6 +1672,10 @@ private struct TrimEditor: View {
                 }
             }
             .previewCanvas()
+            .playbackWheelSeek(isEnabled: enablesWheel,
+                               onMove: playback.scrubByWheel,
+                               onEnd: playback.finishWheelScrub)
+            .help(enablesWheel ? L10n.text("在预览画面上滚动以定位，按住 Option 可微调。") : "")
     }
 
     private func trimTransport(timeline: SegmentedClip? = nil) -> some View {

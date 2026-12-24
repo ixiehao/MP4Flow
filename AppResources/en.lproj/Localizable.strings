@@ -554,3 +554,4 @@
 "暂停片段 %d" = "Pause segment %d";
 "正在预览片段 %d。" = "Previewing segment %d.";
 "输入秒数或时间码，画面随之定位。" = "Enter seconds or a timecode to update the preview.";
+"在预览画面上滚动以定位，按住 Option 可微调。" = "Scroll over the preview to seek. Hold Option for finer adjustments.";

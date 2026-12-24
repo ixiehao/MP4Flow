@@ -206,6 +206,57 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), [source.lastPathComponent])
     }
 
+    @MainActor func testWheelScrubPreservesSourcePositionInKeptPreviewAndSettlesPrecisely() async throws {
+        let override = ProcessInfo.processInfo.environment["MP4FLOW_TEST_FFMPEG"].map { URL(fileURLWithPath: $0) }
+        guard let ffmpeg = override ?? DependencyToolResolver.resolve().ffmpeg else {
+            throw XCTSkip("FFmpeg is required for the synthetic wheel seek fixture")
+        }
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = directory.appendingPathComponent("wheel trim.mp4")
+        let runner = FFmpegProcessRunner(executable: ffmpeg, arguments: ["-v", "error", "-f", "lavfi",
+            "-i", "testsrc2=s=160x96:r=25:d=4", "-c:v", "libx264", "-pix_fmt", "yuv420p", source.path])
+        let generated = await runner.run()
+        XCTAssertTrue(generated.succeeded, generated.standardError)
+        guard await TrimPreviewMedia.canDecode(AVURLAsset(url: source), at: 0.4) else {
+            throw XCTSkip("This test environment could not decode the native H.264 fixture")
+        }
+        let ffprobe = ffmpeg.deletingLastPathComponent().appendingPathComponent("ffprobe")
+        let inspected = await EditorMediaProbe.inspect(source: source, using: ffprobe)
+        let media = try XCTUnwrap(inspected)
+        let playback = TrimPlayback()
+        defer { playback.close() }
+        playback.open(source: source, media: media, at: 0.4, ffmpeg: ffmpeg)
+        try await waitForPreview(playback)
+        XCTAssertFalse(playback.usesProxy)
+        XCTAssertTrue(playback.canScrubWithWheel)
+
+        playback.scrubByWheel(0.44)
+        playback.scrubByWheel(0.12)
+        playback.finishWheelScrub()
+        try await waitForCurrentTime(playback, 0.96)
+        XCTAssertEqual(playback.sourcePosition, 0.96, accuracy: 0.001)
+        XCTAssertFalse(playback.isPlaying)
+
+        playback.preview(.kept, ranges: [ClipRange(start: 0, end: 0.5), ClipRange(start: 2, end: 3.5)])
+        try await waitForPreview(playback)
+        playback.scrubByWheel(0.72)
+        XCTAssertFalse(playback.isPlaying)
+        XCTAssertEqual(playback.sourcePosition, 0.96, accuracy: 0.001)
+        playback.finishWheelScrub()
+        XCTAssertTrue(playback.isPlaying)
+        XCTAssertEqual(playback.preview, .kept)
+        playback.returnToEditing()
+        try await waitForCurrentTime(playback, 0.96)
+        XCTAssertEqual(playback.sourcePosition, 0.96, accuracy: 0.001)
+
+        playback.scrubByWheel(0.2)
+        playback.seek(to: 0.4)
+        playback.finishWheelScrub()
+        try await waitForCurrentTime(playback, 0.4)
+        XCTAssertEqual(playback.sourcePosition, 0.4, accuracy: 0.001, "A newer explicit seek supersedes a wheel gesture")
+    }
+
     @MainActor func testTrimPlaybackMakesNearbyVideoPreviewForUnsupportedSource() async throws {
         let override = ProcessInfo.processInfo.environment["MP4FLOW_TEST_FFMPEG"].map { URL(fileURLWithPath: $0) }
         guard let ffmpeg = override ?? DependencyToolResolver.resolve().ffmpeg else {
@@ -239,7 +290,13 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(audio.count, 1)
         try await assertPreviewFrame(item, isRed: false)
 
-        playback.seek(to: 4)
+        playback.scrubByWheel(-9)
+        playback.scrubByWheel(-7)
+        try await Task.sleep(nanoseconds: 150_000_000)
+        XCTAssertFalse(playback.isLoading)
+        XCTAssertTrue(playback.player.currentItem === item, "A wheel burst should not repeatedly build proxies")
+        XCTAssertEqual(playback.sourcePosition, 4, accuracy: 0.01)
+        playback.finishWheelScrub()
         try await waitForPreview(playback)
         XCTAssertEqual(playback.sourcePosition, 4, accuracy: 0.01)
         try await assertPreviewFrame(try XCTUnwrap(playback.player.currentItem), isRed: true)
@@ -280,6 +337,15 @@ final class EditorPreviewTests: XCTestCase {
         while playback.isLoading && deadline.hasTimeRemaining { try await Task.sleep(nanoseconds: 25_000_000) }
         XCTAssertFalse(playback.isLoading)
         XCTAssertFalse(playback.unavailable)
+    }
+
+    @MainActor private func waitForCurrentTime(_ playback: TrimPlayback, _ target: Double) async throws {
+        let deadline = TestDeadline(seconds: 6)
+        while deadline.hasTimeRemaining {
+            if abs(playback.player.currentTime().seconds - target) <= 0.005 { break }
+            try await Task.sleep(nanoseconds: 25_000_000)
+        }
+        XCTAssertEqual(playback.player.currentTime().seconds, target, accuracy: 0.005)
     }
 
     @MainActor private func assertPreviewFrame(_ item: AVPlayerItem, isRed: Bool) async throws {

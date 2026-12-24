@@ -555,3 +555,4 @@
 "暂停片段 %d" = "Pausar tramo %d";
 "正在预览片段 %d。" = "Vista previa del tramo %d.";
 "输入秒数或时间码，画面随之定位。" = "Introduce segundos o un código de tiempo para actualizar la vista previa.";
+"在预览画面上滚动以定位，按住 Option 可微调。" = "Desplázate sobre la vista previa para cambiar de posición. Mantén Option para ajustar con más precisión.";

@@ -4,6 +4,10 @@
 
 MP4Flow は、ユーザーが用意した FFmpeg インストールを呼び出します。FFmpeg はこのリポジトリに同梱、ダウンロード、再配布されません。ユーザーがインストールする FFmpeg ビルドのライセンスは、ビルド方法により LGPL、GPL、またはその他の組み合わせになる場合があります。MP4Flow の MIT ライセンスは FFmpeg をライセンスするものではありません。インストールする FFmpeg ビルドに付属する利用条件と表示を確認してください。
 
+## MediaPlayback
+
+MP4Flow は動画の再生位置を操作するために MediaPlayback を使用しています。MIT ライセンスは、アプリのライセンスと謝辞、および[ソース](Vendor/MediaPlayback/LICENSE)に含まれています。
+
 ## Tabler Icons Outline
 
 MP4Flow は、MIT License の下で提供される [`tabler/tabler-icons` v3.49.0](https://github.com/tabler/tabler-icons/tree/v3.49.0) の Tabler Icons Outline SVG から、選択した一部を使用しています。同梱するソースファイルと完全な帰属表示は [AppResources/ASSET_NOTICES.md](AppResources/ASSET_NOTICES.md) にあります。

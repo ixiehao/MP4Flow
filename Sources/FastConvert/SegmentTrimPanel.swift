@@ -1,4 +1,5 @@
 import AppKit
+import MediaPlayback
 import SwiftUI
 
 struct SegmentTrimPanel: View {
@@ -368,8 +369,7 @@ struct TrimPlayheadSlider: NSViewRepresentable {
 }
 
 func trimTimeText(_ seconds: Double) -> String {
-    let milliseconds = Int64(exactly: (max(0, seconds) * 1000).rounded()) ?? 0
-    return String(format: "%02lld:%02lld:%02lld.%03lld", milliseconds / 3_600_000, (milliseconds / 60_000) % 60, (milliseconds / 1000) % 60, milliseconds % 1000)
+    PlaybackTime.timecode(seconds)
 }
 
 func parseSegmentTime(_ text: String, duration: Double) -> Double? {

@@ -116,6 +116,7 @@ private struct AboutLicensesView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     license("MP4Flow · MIT", resource: "MP4Flow-LICENSE")
+                    license("MediaPlayback · MIT", resource: "MediaPlayback-LICENSE")
                     license("Tabler Icons Outline · MIT", resource: "Tabler-Icons-LICENSE")
                     VStack(alignment: .leading, spacing: 4) {
                         Text("FFmpeg / ffprobe").font(.headline)

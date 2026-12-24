@@ -555,3 +555,4 @@
 "暂停片段 %d" = "Mettre le passage %d en pause";
 "正在预览片段 %d。" = "Aperçu du passage %d.";
 "输入秒数或时间码，画面随之定位。" = "Saisissez des secondes ou un code temporel pour actualiser l’aperçu.";
+"在预览画面上滚动以定位，按住 Option 可微调。" = "Faites défiler sur l’aperçu pour vous déplacer. Maintenez Option pour affiner le réglage.";
