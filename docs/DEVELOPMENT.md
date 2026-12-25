@@ -33,6 +33,17 @@ Run media regression after its documented dependencies are available. To create 
 
 The script creates a new native `.app` and refuses to replace existing output; select `MP4FLOW_ARCH=arm64` or `x86_64` and a new `APP_OUTPUT_PATH` when needed. It is not a test or a notarized release. See [native packaging](INSTALLER-BUILD.md).
 
+### Optional shared player integration
+
+The normal package keeps the existing native player with no external dependency. To test the shared transport locally, set `MP4FLOW_NEXTFRAMEPLAYER_PATH` to an absolute authorized NextFramePlayer checkout and use separate build directories:
+
+```sh
+MP4FLOW_NEXTFRAMEPLAYER_PATH=/absolute/path/NextFramePlayer swift test --disable-sandbox --scratch-path .build/nextframe-tests --filter EditorPreviewTests
+MP4FLOW_NEXTFRAMEPLAYER_PATH=/absolute/path/NextFramePlayer APP_OUTPUT_PATH=/absolute/path/MP4Flow.app ./Scripts/build-app.sh
+```
+
+The Trim editor uses the shared session only while displaying the directly playable source in editing mode. The source timeline and segment selections stay in MP4Flow. Segment/kept compositions, FFmpeg compatibility proxy windows and their offsets, crop and image-adjustment previews, and the export command path continue to use the existing implementation. The editor releases the shared source item before entering a composition or proxy and restores a new source session on return. A failed shared session falls back to the original preview path. Local candidate builds record the Kit and MP4Flow source commits; compatible Kit updates reuse this adapter.
+
 ## Local build cache
 
 After confirming that no Swift or Xcode build or test is using this checkout, run `swift package clean` from the repository root to remove regenerable build products in `.build/`. The next build recompiles the package. Preserve installers and release records in `dist/` and all user media; these are retained outputs rather than cache. Limit cleanup to this checkout, leaving global caches and other projects untouched.

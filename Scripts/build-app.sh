@@ -45,6 +45,9 @@ cp AppResources/Info.plist "$STAGED_APP/Contents/Info.plist"
 cp AppResources/AppIcon.icns AppResources/ASSET_NOTICES.md AppResources/Tabler-Icons-LICENSE.txt "$STAGED_APP/Contents/Resources/"
 cp LICENSE "$STAGED_APP/Contents/Resources/MP4Flow-LICENSE.txt"
 cp Vendor/MediaPlayback/LICENSE "$STAGED_APP/Contents/Resources/MediaPlayback-LICENSE.txt"
+if [[ -n "${MP4FLOW_NEXTFRAMEPLAYER_PATH:-}" ]]; then
+  cp "$MP4FLOW_NEXTFRAMEPLAYER_PATH/Vendor/MediaPlayback/LICENSE" "$STAGED_APP/Contents/Resources/NextFramePlayer-MediaPlayback-LICENSE.txt"
+fi
 for localization in AppResources/*.lproj; do
   cp -R "$localization" "$STAGED_APP/Contents/Resources/"
 done

@@ -230,6 +230,12 @@ final class EditorPreviewTests: XCTestCase {
         try await waitForPreview(playback)
         XCTAssertFalse(playback.usesProxy)
         XCTAssertTrue(playback.canScrubWithWheel)
+        playback.player.volume = 0.23
+        playback.player.isMuted = true
+#if canImport(NextFramePlayerKit)
+        XCTAssertTrue(playback.usesSharedPlayback)
+        let sourcePlayer = playback.player
+#endif
 
         playback.scrubByWheel(0.44)
         playback.scrubByWheel(0.12)
@@ -240,6 +246,12 @@ final class EditorPreviewTests: XCTestCase {
 
         playback.preview(.kept, ranges: [ClipRange(start: 0, end: 0.5), ClipRange(start: 2, end: 3.5)])
         try await waitForPreview(playback)
+        XCTAssertEqual(playback.player.volume, 0.23, accuracy: 0.001)
+        XCTAssertTrue(playback.player.isMuted)
+#if canImport(NextFramePlayerKit)
+        XCTAssertFalse(playback.usesSharedPlayback)
+        XCTAssertNil(sourcePlayer.currentItem, "Leaving the source must release the shared item")
+#endif
         playback.scrubByWheel(0.72)
         XCTAssertFalse(playback.isPlaying)
         XCTAssertEqual(playback.sourcePosition, 0.96, accuracy: 0.001)
@@ -249,6 +261,11 @@ final class EditorPreviewTests: XCTestCase {
         playback.returnToEditing()
         try await waitForCurrentTime(playback, 0.96)
         XCTAssertEqual(playback.sourcePosition, 0.96, accuracy: 0.001)
+        XCTAssertEqual(playback.player.volume, 0.23, accuracy: 0.001)
+        XCTAssertTrue(playback.player.isMuted)
+#if canImport(NextFramePlayerKit)
+        XCTAssertTrue(playback.usesSharedPlayback)
+#endif
 
         playback.scrubByWheel(0.2)
         playback.seek(to: 0.4)
@@ -282,6 +299,9 @@ final class EditorPreviewTests: XCTestCase {
         playback.open(source: source, media: media, at: 20, ffmpeg: ffmpeg)
         try await waitForPreview(playback)
         XCTAssertTrue(playback.usesProxy)
+#if canImport(NextFramePlayerKit)
+        XCTAssertFalse(playback.usesSharedPlayback, "Compatibility proxy time belongs to the host")
+#endif
         XCTAssertEqual(playback.sourcePosition, 20, accuracy: 0.01)
         let item = try XCTUnwrap(playback.player.currentItem)
         let proxyDuration = try await item.asset.load(.duration).seconds
