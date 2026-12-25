@@ -71,8 +71,14 @@ final class DependencyHealthMonitor: ObservableObject {
         self.brewCandidates = brewCandidates
     }
 
+    /// Folder checks may reuse validated executables. A forced tool check
+    /// invalidates them immediately, even while the previous report is visible.
+    var hasVerifiedTools: Bool {
+        !isInstalling && cachedTools?.toolsReady == true
+    }
+
     var canContinueConversion: Bool {
-        !isChecking && !isInstalling && report.toolsReady
+        !isChecking && hasVerifiedTools
     }
 
     func install() {

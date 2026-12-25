@@ -692,7 +692,7 @@ struct ContentView: View {
     }
 
     private func startConversion() {
-        if dependencyHealth.isInstalling || !dependencyHealth.report.toolsReady {
+        if !dependencyHealth.hasVerifiedTools {
             openDependencyRepairForConversion()
         } else if store.start() {
             conversionRequestedFromHealth = false
