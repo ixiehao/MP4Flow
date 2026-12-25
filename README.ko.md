@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+<p align="center"><img src="docs/promotion/mp4flow-overview-ko.webp" width="790" alt="MP4Flow — MP4로 변환하고 간편하게 편집하세요. 동영상 일괄 변환, 자르기, 크롭, 병합."></p>
+
 **가볍고 쓰기 쉬운 macOS용 동영상 편집 및 변환 앱입니다.** 여러 구간을 자르고, 영상을 합치고, 화면을 조정하는 작업을 Mac에서 처리합니다. 무료 오픈 소스 네이티브 앱입니다. 설치 파일은 각각 약 3 MB이며 FFmpeg와 ffprobe는 별도로 설치합니다.
 
 [**Mac용 다운로드**](https://github.com/ixiehao/MP4Flow/releases/latest) · [공식 사이트](https://ixiehao.github.io/MP4Flow/ko/) · [문제 신고](https://github.com/ixiehao/MP4Flow/issues/new/choose)
