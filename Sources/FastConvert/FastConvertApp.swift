@@ -9,6 +9,7 @@ struct MP4FlowApp: App {
     @NSApplicationDelegateAdaptor(MP4FlowAppDelegate.self) private var appDelegate
     @StateObject private var store = ConverterStore(journal: .live)
     @StateObject private var updateChecker = UpdateChecker()
+    @StateObject private var dependencyHealth = DependencyHealthMonitor()
     @State private var dependencyCheckRequested = false
     @AppStorage("appLanguage") private var appLanguageIdentifier = AppLanguage.followSystem
 
@@ -18,6 +19,7 @@ struct MP4FlowApp: App {
             ContentView(
                 store: store,
                 updateChecker: updateChecker,
+                dependencyHealth: dependencyHealth,
                 appDelegate: appDelegate,
                 dependencyCheckRequested: $dependencyCheckRequested
             )
@@ -366,12 +368,13 @@ private struct UpdateAvailableBanner: View {
 struct ContentView: View {
     @ObservedObject var store: ConverterStore
     @ObservedObject var updateChecker: UpdateChecker
+    @ObservedObject var dependencyHealth: DependencyHealthMonitor
     let appDelegate: MP4FlowAppDelegate
     @Binding var dependencyCheckRequested: Bool
     @Environment(\.openWindow) private var openWindow
     @State private var isDropTargeted = false
-    @StateObject private var dependencyHealth = DependencyHealthMonitor()
     @State private var showDependencyHealth = false
+    @State private var conversionRequestedFromHealth = false
     @State private var showUpdateNotice = false
     @State private var showProcessingPolicy = false
     @State private var updateNoticeMessage = ""
@@ -432,6 +435,7 @@ struct ContentView: View {
         .onChange(of: dependencyCheckRequested) { if $0 { handleDependencyCheckRequest() } }
         .onChange(of: store.outputDirectory) { _ in refreshDependencyHealth() }
         .onChange(of: store.items.count) { _ in refreshDependencyHealth() }
+        .onChange(of: store.hasWaiting) { if !$0 { conversionRequestedFromHealth = false } }
         .onChange(of: store.preset) { preset in
             if preset == .smartEnhanceUpscale {
                 store.reconcileSmartEnhanceTarget()
@@ -664,6 +668,8 @@ struct ContentView: View {
             openDetails: openDependencyHealth,
             copyFFmpegInstallCommand: store.copyFFmpegInstallCommand,
             openHomebrewWebsite: store.openHomebrewWebsite,
+            startConversion: conversionRequestedFromHealth && store.hasWaiting && !store.isBusy
+                ? { startAfterDependencyCheck() } : nil,
             isShowingDetails: $showDependencyHealth
         )
     }
@@ -675,8 +681,37 @@ struct ContentView: View {
     }
 
     private func openDependencyHealth() {
-        refreshDependencyHealth(forceToolCheck: true)
+        if !dependencyHealth.isInstalling { refreshDependencyHealth(forceToolCheck: true) }
         showDependencyHealth = true
+    }
+
+    private func openDependencyRepairForConversion() {
+        conversionRequestedFromHealth = true
+        if !dependencyHealth.isChecking { openDependencyHealth() }
+        else { showDependencyHealth = true }
+    }
+
+    private func startConversion() {
+        if dependencyHealth.isInstalling || !dependencyHealth.report.toolsReady {
+            openDependencyRepairForConversion()
+        } else if store.start() {
+            conversionRequestedFromHealth = false
+        } else if store.showFFmpegSetup {
+            store.showFFmpegSetup = false
+            openDependencyRepairForConversion()
+        }
+    }
+
+    private func startAfterDependencyCheck() -> Bool {
+        guard dependencyHealth.canContinueConversion else { return false }
+        let started = store.start()
+        if started {
+            conversionRequestedFromHealth = false
+        } else if store.showFFmpegSetup {
+            store.showFFmpegSetup = false
+            refreshDependencyHealth(forceToolCheck: true)
+        }
+        return started
     }
 
     private func refreshDependencyHealth(forceToolCheck: Bool = false) {
@@ -853,7 +888,7 @@ struct ContentView: View {
                     .fixedSize(horizontal: true, vertical: false)
                     .disabled(store.isCancelling || store.isRestoringQueue)
             } else {
-                Button(L10n.text(store.isMerging ? "正在合并" : "开始转换")) { store.start() }
+                Button(L10n.text(store.isMerging ? "正在合并" : "开始转换"), action: startConversion)
                     .buttonStyle(AppActionButtonStyle(primary: true, minWidth: 112, height: 36, horizontalPadding: 10))
                     .fixedSize(horizontal: true, vertical: false)
                     .disabled(store.isBusy || !store.hasWaiting)

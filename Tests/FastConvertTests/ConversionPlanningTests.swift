@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import UniformTypeIdentifiers
 import XCTest
 @testable import FastConvert
 
@@ -26,6 +27,143 @@ final class ConversionPlanningTests: XCTestCase {
             info.timeBase = invalid
             XCTAssertNil(info.encodingTimeBase, invalid)
         }
+    }
+
+    @MainActor
+    func testFirstExportSurvivesMissingDependenciesAndFailedInstallation() async throws {
+        let tools = try mediaTools()
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let bin = directory.appendingPathComponent("bin", isDirectory: true)
+        try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+        let ffmpeg = bin.appendingPathComponent("ffmpeg")
+        let brew = bin.appendingPathComponent("brew")
+        let source = directory.appendingPathComponent("first.mov")
+        let clip = directory.appendingPathComponent("edit.mov")
+        try run(tools.ffmpeg, ["-v", "error", "-f", "lavfi", "-i", "testsrc2=size=160x96:rate=12:duration=2", "-c:v", "libx264", "-preset", "ultrafast", source.path])
+        try FileManager.default.copyItem(at: source, to: clip)
+
+        let store = ConverterStore(ffmpegOverride: ffmpeg)
+        let monitor = DependencyHealthMonitor(toolDirectories: [bin], brewCandidates: [brew])
+        func waitForHealth() async throws {
+            let deadline = TestDeadline(seconds: 15)
+            while (monitor.isInstalling || monitor.isChecking) && deadline.hasTimeRemaining {
+                try await Task.sleep(for: .milliseconds(25))
+            }
+            XCTAssertFalse(monitor.isInstalling || monitor.isChecking)
+        }
+        func add(_ url: URL, count: Int) async throws {
+            let provider = NSItemProvider()
+            provider.registerDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier, visibility: .all) { completion in
+                completion(url.dataRepresentation, nil)
+                return nil
+            }
+            XCTAssertTrue(store.acceptDrop([provider]))
+            let deadline = TestDeadline(seconds: 5)
+            while store.items.count < count && deadline.hasTimeRemaining {
+                try await Task.sleep(for: .milliseconds(25))
+            }
+            XCTAssertEqual(store.items.count, count)
+        }
+
+        monitor.refresh(outputDirectory: nil, sourceDirectories: [], forceToolCheck: true)
+        try await add(source, count: 1)
+        try await waitForHealth()
+        XCTAssertFalse(monitor.canContinueConversion)
+        XCTAssertFalse(store.start())
+        XCTAssertTrue(store.showFFmpegSetup)
+        let firstID = try XCTUnwrap(store.items.first?.id)
+
+        monitor.install()
+        try await waitForHealth()
+        XCTAssertEqual(monitor.installOutcome, .homebrewMissing)
+        XCTAssertFalse(monitor.canContinueConversion)
+        XCTAssertEqual(store.items.map(\.id), [firstID])
+
+        // Returning after a manual Homebrew installation also clears the
+        // previous failure and does not start the queue on its own.
+        let ffprobe = bin.appendingPathComponent("ffprobe")
+        try FileManager.default.createSymbolicLink(at: ffmpeg, withDestinationURL: tools.ffmpeg)
+        try FileManager.default.createSymbolicLink(at: ffprobe, withDestinationURL: tools.ffprobe)
+        monitor.refresh(outputDirectory: nil, sourceDirectories: [directory], forceToolCheck: true)
+        try await waitForHealth()
+        XCTAssertTrue(monitor.canContinueConversion)
+        XCTAssertNil(monitor.installOutcome)
+        XCTAssertFalse(store.isRunning)
+        try FileManager.default.removeItem(at: ffmpeg)
+        try FileManager.default.removeItem(at: ffprobe)
+        monitor.refresh(outputDirectory: nil, sourceDirectories: [directory], forceToolCheck: true)
+        try await waitForHealth()
+        XCTAssertFalse(monitor.canContinueConversion)
+
+        // Exercise the production process runner with an isolated Brew fixture.
+        // The second run links the real FFmpeg binaries already on this test Mac.
+        let script = """
+        #!/bin/sh
+        bin="$(/usr/bin/dirname "$0")"
+        case "$*" in
+          'list --versions ffmpeg') exit 1 ;;
+          'install ffmpeg')
+            if [ ! -e "$bin/attempted" ]; then
+              /usr/bin/touch "$bin/attempted"
+              echo "Simulated download failure" >&2
+              exit 1
+            fi
+            /bin/sleep 1
+            /bin/ln -s "$(/bin/cat "$bin/ffmpeg-source")" "$bin/ffmpeg" || exit 1
+            /bin/ln -s "$(/bin/cat "$bin/ffprobe-source")" "$bin/ffprobe" || exit 1 ;;
+          *) exit 37 ;;
+        esac
+        """
+        try script.write(to: brew, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: brew.path)
+        try Data(tools.ffmpeg.path.utf8).write(to: bin.appendingPathComponent("ffmpeg-source"))
+        try Data(tools.ffprobe.path.utf8).write(to: bin.appendingPathComponent("ffprobe-source"))
+        let failureStart = Date()
+        monitor.install()
+        try await waitForHealth()
+        XCTAssertEqual(monitor.installOutcome, .failed("Simulated download failure"))
+        XCTAssertFalse(monitor.canContinueConversion)
+        XCTAssertEqual(store.items.map(\.id), [firstID])
+        print("First export simulated failure and recheck: \(Date().timeIntervalSince(failureStart))s")
+
+        let retryStart = Date()
+        monitor.install()
+        monitor.install()
+        XCTAssertTrue(monitor.isInstalling)
+        try await add(clip, count: 2)
+        store.quality = .high
+        store.outputDirectory = directory
+        let edit = try XCTUnwrap(store.items.last)
+        store.scheduleTrim(edit, start: 0.5, end: 1.5)
+        store.setExportOptions(ExportOptions(audio: .none), for: edit)
+        monitor.refresh(outputDirectory: directory, sourceDirectories: [directory], forceToolCheck: true)
+        try await waitForHealth()
+        XCTAssertEqual(monitor.installOutcome, .installed)
+        XCTAssertTrue(monitor.canContinueConversion)
+        XCTAssertFalse(store.isRunning)
+        XCTAssertEqual(store.items.map(\.id), [firstID, edit.id])
+        XCTAssertEqual(store.quality, .high)
+        XCTAssertEqual(store.outputDirectory, directory)
+        XCTAssertEqual(store.items.last?.trimRange, ClipRange(start: 0.5, end: 1.5))
+        XCTAssertEqual(store.items.last?.exportOptions.audio, AudioSelection.none)
+        print("First export simulated retry and real tool recheck: \(Date().timeIntervalSince(retryStart))s")
+
+        store.showFFmpegSetup = false
+        let exportStart = Date()
+        XCTAssertTrue(store.start())
+        let output = try await completedOutput(store)
+        print("First export batch: \(Date().timeIntervalSince(exportStart))s")
+        XCTAssertEqual(try copiedVideoHash(output, ffmpeg: tools.ffmpeg), try copiedVideoHash(source, ffmpeg: tools.ffmpeg))
+        try await Self.assertNativeFrameAtZero(output)
+        guard case .complete(let trimmed) = try XCTUnwrap(store.items.last).state else {
+            return XCTFail("Edited clip failed to export")
+        }
+        let frames = try frameTimes(trimmed, ffprobe: tools.ffprobe)
+        XCTAssertEqual(frames.count, 12)
+        XCTAssertEqual(try XCTUnwrap(frames.first), 0, accuracy: 0.000001)
+        try await Self.assertNativeFrameAtZero(trimmed)
+        try run(tools.ffmpeg, ["-v", "error", "-i", trimmed.path, "-f", "null", "-"])
     }
 
     @MainActor
