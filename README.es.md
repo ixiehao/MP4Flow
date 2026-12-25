@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+<p align="center"><img src="docs/promotion/mp4flow-overview-es.webp" width="790" alt="MP4Flow — Convierte a MP4. Edita con facilidad. Convierte por lotes, corta, recorta y une vídeos."></p>
+
 **Un editor y conversor de video ligero y fácil de usar para macOS.** Corta varios tramos, une videos y ajusta la imagen en tu Mac. App nativa, gratis y de código abierto. Cada instalador ocupa unos 3 MB. FFmpeg y ffprobe se instalan aparte.
 
 [**Descargar para Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Sitio oficial](https://ixiehao.github.io/MP4Flow/es/) · [Informar de un problema](https://github.com/ixiehao/MP4Flow/issues/new/choose)

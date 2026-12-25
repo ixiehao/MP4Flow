@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
+<p align="center"><img src="docs/promotion/mp4flow-overview-fr.webp" width="790" alt="MP4Flow — Convertissez en MP4. Montez facilement. Conversion par lots, découpe, recadrage et assemblage."></p>
+
 **Un outil de montage et de conversion vidéo léger et simple à utiliser sur macOS.** Découpez plusieurs passages, assemblez des vidéos et ajustez l’image sur votre Mac. App native, gratuite et open source. Chaque installateur pèse environ 3 Mo. FFmpeg et ffprobe s’installent séparément.
 
 [**Télécharger pour Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Site officiel](https://ixiehao.github.io/MP4Flow/fr/) · [Signaler un problème](https://github.com/ixiehao/MP4Flow/issues/new/choose)
