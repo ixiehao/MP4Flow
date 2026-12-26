@@ -540,6 +540,10 @@
 "切点时间" = "Point de coupe";
 "添加切点" = "Ajouter une coupe";
 "预览保留片段" = "Voir les passages gardés";
+"设为段首" = "Définir le début";
+"设为段尾" = "Définir la fin";
+"把播放点设为段首" = "Placer la tête de lecture au début";
+"把播放点设为段尾" = "Placer la tête de lecture à la fin";
 "返回编辑" = "Revenir au montage";
 "应用剪辑" = "Appliquer";
 "正在预览保留片段。" = "Aperçu des passages gardés.";
