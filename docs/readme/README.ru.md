@@ -53,7 +53,7 @@
 
 | **Обрезка** | **Кадрирование** |
 | :---: | :---: |
-| <img src="../../website/assets/screens/mp4flow-v150-trim-ru-840.webp" alt="Обрезка — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-ru-840.webp" alt="Кадрирование — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v162-trim-ru-840.webp" alt="Обрезка — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-ru-840.webp" alt="Кадрирование — MP4Flow · Tears of Steel" width="405" /> |
 | **Коррекция пропорций** | **Яркость и шумоподавление** |
 | <img src="../../website/assets/screens/mp4flow-v150-aspect-ru-840.webp" alt="Коррекция пропорций — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-adjust-ru-840.webp" alt="Яркость и шумоподавление — MP4Flow · Tears of Steel" width="405" /> |
 

@@ -53,7 +53,7 @@ Par défaut, le résultat est enregistré dans le dossier d’origine, sans écr
 
 | **Découper** | **Recadrer** |
 | :---: | :---: |
-| <img src="../../website/assets/screens/mp4flow-v150-trim-fr-840.webp" alt="Découper — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-fr-840.webp" alt="Recadrer — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v162-trim-fr-840.webp" alt="Découper — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-fr-840.webp" alt="Recadrer — MP4Flow · Tears of Steel" width="405" /> |
 | **Correction du ratio** | **Luminosité et débruitage** |
 | <img src="../../website/assets/screens/mp4flow-v150-aspect-fr-840.webp" alt="Correction du ratio — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-adjust-fr-840.webp" alt="Luminosité et débruitage — MP4Flow · Tears of Steel" width="405" /> |
 

@@ -53,7 +53,7 @@
 
 | **구간 자르기** | **화면 자르기** |
 | :---: | :---: |
-| <img src="../../website/assets/screens/mp4flow-v150-trim-ko-840.webp" alt="구간 자르기 — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-ko-840.webp" alt="화면 자르기 — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v162-trim-ko-840.webp" alt="구간 자르기 — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-ko-840.webp" alt="화면 자르기 — MP4Flow · Tears of Steel" width="405" /> |
 | **화면 비율 보정** | **밝기와 노이즈 감소** |
 | <img src="../../website/assets/screens/mp4flow-v150-aspect-ko-840.webp" alt="화면 비율 보정 — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-adjust-ko-840.webp" alt="밝기와 노이즈 감소 — MP4Flow · Tears of Steel" width="405" /> |
 

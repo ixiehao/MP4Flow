@@ -14,7 +14,7 @@
   "toolOneTitle": "Smart Convert",
   "toolOneBody": "Convert one video or a whole batch. Copy compatible video without re-encoding; use hardware acceleration when available.",
   "toolTwoTitle": "Trim",
-  "toolTwoBody": "Split a video at several points. Preview, remove or restore each segment, then export the kept segments as one MP4. Use the mouse wheel or trackpad over the video preview to seek. Hold Option to fine-tune.",
+  "toolTwoBody": "Keep one range, or switch to Multiple Segments to split a video at several points, remove or restore each piece, and export what is kept as one MP4. Scroll over the preview to seek; hold Option to fine-tune.",
   "playerKitIntro": " is a native macOS video player designed for frame-accurate browsing. Its NextFramePlayerKit 0.2.2 powers MP4Flow’s trim preview.",
   "toolThreeTitle": "Crop",
   "toolFourTitle": "Rotate",

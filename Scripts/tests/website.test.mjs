@@ -124,6 +124,8 @@ test('seven canonical pages are complete, crawlable and use matching real screen
         assert.ok(features.includes(`id="demo-${state}"`), 'preserve existing shared feature links');
         assert.ok(features.includes(`mp4flow-${captureSet(state)}-${state}-${language.id}-`));
       }
+      assert.ok(features.includes('class="feature-card feature-wide" id="trim-video"'), 'the dual trim capture spans the row');
+      assert.ok(features.includes('class="feature-card feature-split" id="image-adjustments"'), 'brightness and denoise keeps a balanced last row');
       assert.equal((features.match(/loading="lazy"/g) ?? []).length, 5);
       assert.equal((html.match(/https:\/\/mango.blender.org\/">Tears of Steel/g) ?? []).length, 1);
       assert.ok(html.includes('https://creativecommons.org/licenses/by/3.0/'));
@@ -200,11 +202,19 @@ test('42 localized captures match their provenance and actual JPEG dimensions', 
   assert.equal(captureNotes.export.appVersion, '1.6.1');
   assert.match(captureNotes.export.captureDate, /^\d{4}-\d{2}-\d{2}$/);
   assert.match(captureNotes.export.method, /render/i);
-  for (const kind of ['adjust', 'aspect', 'crop', 'queue', 'trim']) {
+  for (const kind of ['adjust', 'aspect', 'crop', 'queue']) {
     assert.equal(captureSet(kind), 'v150', `${kind}: untouched captures keep their set`);
     assert.ok(!(kind in captureNotes), `${kind}: only recaptured kinds carry a note`);
   }
   assert.equal(captureSet('export'), 'v161');
+  // Trim was recaptured for 1.6.2 when the editor split into Single Range and
+  // Multiple Segments layouts: both real sheets sit side by side in one file.
+  assert.equal(captureSet('trim'), 'v162');
+  assert.equal(captureNotes.trim.appVersion, '1.6.2');
+  assert.match(captureNotes.trim.captureDate, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(captureNotes.trim.method, /captur/i);
+  assert.match(captureNotes.trim.method, /side by side/i);
+  for (const { id } of languages) assert.ok(screenshots.trim[id].width > screenshots.trim[id].height * 2.5, `${id}: trim shows both layouts`);
   const dimensions = bytes => {
     for (let offset = 2; offset + 8 < bytes.length;) {
       assert.equal(bytes[offset++], 0xff);

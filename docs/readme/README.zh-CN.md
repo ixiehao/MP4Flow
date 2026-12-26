@@ -53,7 +53,7 @@
 
 | **剪切** | **裁切** |
 | :---: | :---: |
-| <img src="../../website/assets/screens/mp4flow-v150-trim-zh-840.webp" alt="剪切 — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-zh-840.webp" alt="裁切 — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v162-trim-zh-840.webp" alt="剪切 — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-zh-840.webp" alt="裁切 — MP4Flow · Tears of Steel" width="405" /> |
 | **比例矫正** | **提亮与降噪** |
 | <img src="../../website/assets/screens/mp4flow-v150-aspect-zh-840.webp" alt="比例矫正 — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-adjust-zh-840.webp" alt="提亮与降噪 — MP4Flow · Tears of Steel" width="405" /> |
 

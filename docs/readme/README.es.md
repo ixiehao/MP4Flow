@@ -53,7 +53,7 @@ Por defecto, el resultado se guarda junto al original sin sobrescribir archivos 
 
 | **Cortar** | **Recortar** |
 | :---: | :---: |
-| <img src="../../website/assets/screens/mp4flow-v150-trim-es-840.webp" alt="Cortar — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-es-840.webp" alt="Recortar — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v162-trim-es-840.webp" alt="Cortar — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-es-840.webp" alt="Recortar — MP4Flow · Tears of Steel" width="405" /> |
 | **Corregir proporción** | **Brillo y reducción de ruido** |
 | <img src="../../website/assets/screens/mp4flow-v150-aspect-es-840.webp" alt="Corregir proporción — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-adjust-es-840.webp" alt="Brillo y reducción de ruido — MP4Flow · Tears of Steel" width="405" /> |
 

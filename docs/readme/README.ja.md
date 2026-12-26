@@ -53,7 +53,7 @@
 
 | **トリミング** | **クロップ** |
 | :---: | :---: |
-| <img src="../../website/assets/screens/mp4flow-v150-trim-ja-840.webp" alt="トリミング — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-ja-840.webp" alt="クロップ — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v162-trim-ja-840.webp" alt="トリミング — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-ja-840.webp" alt="クロップ — MP4Flow · Tears of Steel" width="405" /> |
 | **縦横比を補正** | **明るさとノイズ低減** |
 | <img src="../../website/assets/screens/mp4flow-v150-aspect-ja-840.webp" alt="縦横比を補正 — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-adjust-ja-840.webp" alt="明るさとノイズ低減 — MP4Flow · Tears of Steel" width="405" /> |
 

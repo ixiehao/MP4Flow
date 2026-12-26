@@ -71,7 +71,9 @@ func encode(_ image: CGImage, input: URL, name: String, width: Int) throws -> Va
     return Variant(src: "assets/screens/" + name, width: width, height: height, bytes: data.count, sha256: hash(data))
 }
 
-let widths = ["queue": (720, 1120), "trim": (520, 840), "crop": (520, 840),
+// Trim from v1.6.2 on shows both editor layouts side by side (3088 px wide at 2x),
+// so its variants are wider than the single-window captures.
+let widths = ["queue": (720, 1120), "trim": (840, 1680), "crop": (520, 840),
               "aspect": (520, 840), "adjust": (520, 840), "export": (600, 960)]
 var screenshots: [String: [String: Screenshot]] = [:]
 for (kind, localized) in captures {
