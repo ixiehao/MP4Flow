@@ -40,3 +40,6 @@ If Developer ID signing is adopted later, sign nested executable code first, sig
 ## Compatibility evidence
 
 Cross-compiling Intel on Apple Silicon proves the binary can be built, not that it ran on physical Intel hardware. Rosetta execution, native hardware tests and old/new macOS acceptance are separate results. See [platform support and future macOS readiness](PLATFORMS.md). Preserve each matching dSYM outside disposable caches. `python3 -m unittest discover -s Scripts/tests -v` covers failure and concurrent-publication boundaries without touching installed apps.
+# NextFramePlayerKit license when enabled
+
+The app copies the Kit project license from `$MP4FLOW_NEXTFRAMEPLAYER_PATH/LICENSE`, the Kit MediaPlayback license, and the Kit resource bundle including the Tabler license. Packaging fails if the project license is missing. For the legacy `Kit-v0.2.1` archive, set `MP4FLOW_NEXTFRAMEPLAYER_LICENSE_PATH` to the matching project MIT license from NextFramePlayer commit `839b0ff`; inspect all three texts in the final installer.

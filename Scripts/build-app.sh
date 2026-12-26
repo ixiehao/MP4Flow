@@ -46,6 +46,9 @@ cp AppResources/AppIcon.icns AppResources/ASSET_NOTICES.md AppResources/Tabler-I
 cp LICENSE "$STAGED_APP/Contents/Resources/MP4Flow-LICENSE.txt"
 cp Vendor/MediaPlayback/LICENSE "$STAGED_APP/Contents/Resources/MediaPlayback-LICENSE.txt"
 if [[ -n "${MP4FLOW_NEXTFRAMEPLAYER_PATH:-}" ]]; then
+  KIT_LICENSE="${MP4FLOW_NEXTFRAMEPLAYER_LICENSE_PATH:-$MP4FLOW_NEXTFRAMEPLAYER_PATH/LICENSE}"
+  [[ -s "$KIT_LICENSE" ]] || { printf 'NextFramePlayer project license missing: %s\n' "$KIT_LICENSE" >&2; exit 1; }
+  cp "$KIT_LICENSE" "$STAGED_APP/Contents/Resources/NextFramePlayer-LICENSE.txt"
   cp "$MP4FLOW_NEXTFRAMEPLAYER_PATH/Vendor/MediaPlayback/LICENSE" "$STAGED_APP/Contents/Resources/NextFramePlayer-MediaPlayback-LICENSE.txt"
 fi
 for localization in AppResources/*.lproj; do
