@@ -90,6 +90,36 @@ class BuildContractTests(unittest.TestCase):
         source.write_text("let value = 2\n")
         self.assertNotEqual(with_new_source, build_contract.source_identity(self.project))
 
+    def test_stage_kit_checks_frozen_checkout_and_copies_all_licenses(self):
+        kit = self.root / "NextFramePlayer"
+        kit.mkdir()
+        subprocess.run(["git", "init", "-q", str(kit)], check=True, capture_output=True)
+        for relative in build_contract.KIT_LICENSES.values():
+            source = kit / relative
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text(relative)
+        subprocess.run(["git", "-C", str(kit), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(kit), "-c", "user.name=QA", "-c",
+                        "user.email=qa@example.invalid", "commit", "-qm", "kit"], check=True)
+        revision = build_contract.command("git", "-C", str(kit), "rev-parse", "HEAD")
+        lock = self.project / "NextFramePlayerKit.lock.json"
+        lock.write_text(json.dumps({"kitVersion": "0.2.2", "kitCommit": revision}))
+        output = self.root / "resources"
+        output.mkdir()
+        build_contract.stage_kit(self.project, kit, output)
+        record = json.loads((output / build_contract.KIT_RECORD).read_text())
+        self.assertEqual(record["commit"], revision)
+        for name, relative in build_contract.KIT_LICENSES.items():
+            self.assertEqual((output / name).read_bytes(), (kit / relative).read_bytes())
+        # A changed lock or dirty license must fail before the installer is signed.
+        lock.write_text(json.dumps({"kitVersion": "0.2.2", "kitCommit": "0" * 40}))
+        with self.assertRaises(ValueError):
+            build_contract.stage_kit(self.project, kit, output)
+        lock.write_text(json.dumps({"kitVersion": "0.2.2", "kitCommit": revision}))
+        (kit / "LICENSE").unlink()
+        with self.assertRaises(ValueError):
+            build_contract.stage_kit(self.project, kit, output)
+
     @unittest.skipUnless(sys.platform == "darwin", "Darwin exclusive rename contract")
     def test_exclusive_publication_moves_verified_staging_on_same_volume(self):
         staging_parent = self.project / ".staging"

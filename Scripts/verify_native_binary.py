@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Verify one native CPU slice, deployment target and matching crash symbols."""
 import argparse
+import hashlib
+import json
 from pathlib import Path
 import re
 import subprocess
 
-from build_contract import ARCHITECTURES, MINIMUM_MACOS
+from build_contract import ARCHITECTURES, KIT_LICENSES, KIT_RECORD, MINIMUM_MACOS
 
 
 def output(*args):
@@ -46,7 +48,28 @@ def verify(binary, architecture, symbols=None):
             raise ValueError("The dSYM must match the shipped executable's UUID and architecture")
 
 
-def verify_bundle(app, architecture, symbols=None):
+def verify_kit_resources(app):
+    resources = app / "Contents/Resources"
+    record = json.loads((resources / KIT_RECORD).read_text())
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", record.get("version", "")) or not re.fullmatch(r"[0-9a-f]{40}", record.get("commit", "")):
+        raise ValueError("Invalid bundled NextFramePlayerKit provenance")
+    if set(record["licenses"]) != set(KIT_LICENSES):
+        raise ValueError("The three frozen Kit licenses must be recorded")
+    for name, digest in record["licenses"].items():
+        if hashlib.sha256((resources / name).read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Bundled Kit license does not match frozen source: {name}")
+    kit_bundle = resources / "NextFramePlayer_NextFramePlayerKit.bundle"
+    tabs = list(kit_bundle.rglob("Tabler/LICENSE.txt"))
+    if len(tabs) != 1 or hashlib.sha256(tabs[0].read_bytes()).hexdigest() != record["licenses"]["NextFramePlayer-Tabler-LICENSE.txt"]:
+        raise ValueError("Missing or mismatched Kit Tabler resource license")
+    if not list(kit_bundle.rglob("Tabler/*.svg")):
+        raise ValueError("Missing NextFramePlayerKit resource bundle")
+    symbols = output("xcrun", "nm", "-gU", str(app / "Contents/MacOS/MP4Flow"))
+    if not any("NextFramePlayerKit" in line and "PlaybackSession" in line for line in symbols.splitlines()):
+        raise ValueError("NextFramePlayerKit PlaybackSession is not linked")
+
+
+def verify_bundle(app, architecture, symbols=None, require_kit=False):
     import plistlib
     app = Path(app)
     with (app / "Contents/Info.plist").open("rb") as file:
@@ -70,6 +93,8 @@ def verify_bundle(app, architecture, symbols=None):
     if any(path.suffix.lower() in forbidden or path.name in {"ffmpeg", "ffprobe"}
            for path in app.rglob("*") if path.is_file()):
         raise ValueError("Do not bundle fonts or a separate FFmpeg runtime")
+    if require_kit or (resources / KIT_RECORD).is_file():
+        verify_kit_resources(app)
     verify(app / "Contents/MacOS/MP4Flow", architecture, symbols)
 
 
@@ -78,10 +103,11 @@ if __name__ == "__main__":
     parser.add_argument("--arch", choices=sorted(ARCHITECTURES), required=True)
     parser.add_argument("--symbols")
     parser.add_argument("--bundle", action="store_true")
+    parser.add_argument("--require-kit", action="store_true")
     parser.add_argument("path")
     args = parser.parse_args()
     if args.bundle:
-        verify_bundle(args.path, args.arch, args.symbols)
+        verify_bundle(args.path, args.arch, args.symbols, args.require_kit)
     else:
         verify(args.path, args.arch, args.symbols)
     print(f"Verified {args.arch}, macOS {MINIMUM_MACOS}" + (", matching dSYM" if args.symbols else ""))

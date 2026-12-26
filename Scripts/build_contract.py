@@ -14,6 +14,12 @@ from datetime import datetime, timezone
 
 ARCHITECTURES = {"arm64", "x86_64"}
 MINIMUM_MACOS = "13.0"
+KIT_RECORD = "NextFramePlayerKit-build.json"
+KIT_LICENSES = {
+    "NextFramePlayer-LICENSE.txt": "LICENSE",
+    "NextFramePlayer-MediaPlayback-LICENSE.txt": "Vendor/MediaPlayback/LICENSE",
+    "NextFramePlayer-Tabler-LICENSE.txt": "Sources/NextFramePlayerKit/Resources/Tabler/LICENSE.txt",
+}
 
 
 def metadata(project):
@@ -74,7 +80,33 @@ def source_identity(project):
     return digest.hexdigest()
 
 
-def write_provenance(project, architecture, output):
+def stage_kit(project, kit_path, resources):
+    """Record the pinned checkout and copy its three original licenses."""
+    kit_path = Path(kit_path).resolve()
+    resources = Path(resources)
+    lock = json.loads((Path(project) / "NextFramePlayerKit.lock.json").read_text())
+    version, revision = lock["kitVersion"], lock["kitCommit"]
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Invalid NextFramePlayerKit version lock")
+    if command("git", "-C", str(kit_path), "rev-parse", "--show-toplevel") != str(kit_path):
+        raise ValueError("NextFramePlayerKit must be a standalone frozen Git checkout")
+    if command("git", "-C", str(kit_path), "rev-parse", "HEAD") != revision:
+        raise ValueError("Resolved NextFramePlayerKit checkout does not match the lock")
+    if command("git", "-C", str(kit_path), "status", "--porcelain", "--untracked-files=all"):
+        raise ValueError("NextFramePlayerKit checkout must be clean")
+    licenses = {}
+    for name, relative in KIT_LICENSES.items():
+        source = kit_path / relative
+        if not source.is_file() or source.is_symlink() or not source.stat().st_size:
+            raise ValueError(f"Missing frozen NextFramePlayerKit license: {relative}")
+        data = source.read_bytes()
+        (resources / name).write_bytes(data)
+        licenses[name] = hashlib.sha256(data).hexdigest()
+    record = {"version": version, "commit": revision, "licenses": licenses}
+    (resources / KIT_RECORD).write_text(json.dumps(record, indent=2) + "\n")
+
+
+def write_provenance(project, architecture, output, bundle=None):
     info = metadata(project)
     record = {
         "version": info["CFBundleShortVersionString"], "build": info["CFBundleVersion"],
@@ -89,6 +121,8 @@ def write_provenance(project, architecture, output):
         "xcode": command("xcodebuild", "-version"), "swift": command("swift", "--version"),
         "signing": "ad-hoc", "notarized": False,
     }
+    if bundle is not None:
+        record["nextframeplayer_kit"] = json.loads((Path(bundle) / "Contents/Resources" / KIT_RECORD).read_text())
     Path(output).write_text(json.dumps(record, indent=2) + "\n")
 
 
@@ -106,10 +140,15 @@ def main():
     publish.add_argument("destination")
     identity = commands.add_parser("source-identity")
     identity.add_argument("project")
+    kit = commands.add_parser("stage-kit")
+    kit.add_argument("project")
+    kit.add_argument("kit_path")
+    kit.add_argument("resources")
     provenance = commands.add_parser("provenance")
     provenance.add_argument("project")
     provenance.add_argument("architecture", choices=sorted(ARCHITECTURES))
     provenance.add_argument("output")
+    provenance.add_argument("--bundle")
     args = parser.parse_args()
     if args.action == "metadata":
         print(metadata(args.project)[args.field])
@@ -119,8 +158,10 @@ def main():
         publish_directory(args.source, args.destination)
     elif args.action == "source-identity":
         print(source_identity(args.project))
+    elif args.action == "stage-kit":
+        stage_kit(args.project, args.kit_path, args.resources)
     else:
-        write_provenance(args.project, args.architecture, args.output)
+        write_provenance(args.project, args.architecture, args.output, args.bundle)
 
 
 if __name__ == "__main__":

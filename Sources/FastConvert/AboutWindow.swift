@@ -118,6 +118,11 @@ private struct AboutLicensesView: View {
                     license("MP4Flow · MIT", resource: "MP4Flow-LICENSE")
                     license("MediaPlayback · MIT", resource: "MediaPlayback-LICENSE")
                     license("Tabler Icons Outline · MIT", resource: "Tabler-Icons-LICENSE")
+                    if Bundle.main.url(forResource: "NextFramePlayerKit-build", withExtension: "json") != nil {
+                        license("NextFramePlayerKit · MIT", resource: "NextFramePlayer-LICENSE")
+                        license("NextFramePlayerKit / MediaPlayback · MIT", resource: "NextFramePlayer-MediaPlayback-LICENSE")
+                        license("NextFramePlayerKit / Tabler Icons · MIT", resource: "NextFramePlayer-Tabler-LICENSE")
+                    }
                     VStack(alignment: .leading, spacing: 4) {
                         Text("FFmpeg / ffprobe").font(.headline)
                         Text(language.text("about.ffmpegLicense")).foregroundStyle(.secondary)

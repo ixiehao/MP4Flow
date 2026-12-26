@@ -33,16 +33,31 @@ Run media regression after its documented dependencies are available. To create 
 
 The script creates a new native `.app` and refuses to replace existing output; select `MP4FLOW_ARCH=arm64` or `x86_64` and a new `APP_OUTPUT_PATH` when needed. It is not a test or a notarized release. See [native packaging](INSTALLER-BUILD.md).
 
-### Optional shared player integration
+### Shared NextFramePlayerKit integration
 
-The normal package keeps the existing native player with no external dependency. To test the shared transport locally, set `MP4FLOW_NEXTFRAMEPLAYER_PATH` to an absolute authorized NextFramePlayer checkout and use separate build directories:
+The default SwiftPM build and both native CI architectures use
+[NextFramePlayerKit](https://github.com/ixiehao/NextFramePlayer), pinned to the frozen
+`Kit-v0.2.2` commit declared in `Package.swift`, `Package.resolved` and
+`NextFramePlayerKit.lock.json`. The app build verifies the selected checkout
+against the lock and includes its license and build identity.
+
+To test a different authorized checkout before updating the lock, use a separate
+SwiftPM scratch directory. Inspect the genuine editor regression, then update
+the dependency and lock together. For a legacy comparison build, explicitly
+disable the Kit; the default build and installers require it.
 
 ```sh
-MP4FLOW_NEXTFRAMEPLAYER_PATH=/absolute/path/NextFramePlayer swift test --disable-sandbox --scratch-path .build/nextframe-tests --filter EditorPreviewTests
-MP4FLOW_NEXTFRAMEPLAYER_PATH=/absolute/path/NextFramePlayer APP_OUTPUT_PATH=/absolute/path/MP4Flow.app ./Scripts/build-app.sh
+MP4FLOW_NEXTFRAMEPLAYER_PATH=/absolute/path/NextFramePlayer swift test --scratch-path .build/nextframe-tests --filter EditorPreviewTests
+MP4FLOW_DISABLE_NEXTFRAMEPLAYER=1 swift test --scratch-path .build/legacy-tests --filter EditorPreviewTests
 ```
 
-The Trim editor uses the shared session only while displaying the directly playable source in editing mode. The source timeline and segment selections stay in MP4Flow. Segment/kept compositions, FFmpeg compatibility proxy windows and their offsets, crop and image-adjustment previews, and the export command path continue to use the existing implementation. The editor releases the shared source item before entering a composition or proxy and restores a new source session on return. A failed shared session falls back to the original preview path. Local candidate builds record the Kit and MP4Flow source commits; compatible Kit updates reuse this adapter.
+The Trim editor uses the shared session only while displaying the directly playable
+source in editing mode. Segment/kept compositions, FFmpeg compatibility proxy windows
+and their offsets, crop and image-adjustment previews, and export continue to use the
+existing implementation. The editor releases the shared source item before entering
+a composition or proxy and restores a new source session on return. A failed shared
+session falls back to the existing preview path. Compatible Kit updates reuse this
+adapter.
 
 ## Local build cache
 

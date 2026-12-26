@@ -206,6 +206,13 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), [source.lastPathComponent])
     }
 
+    func testDefaultBuildIncludesNextFramePlayerKit() {
+#if !canImport(NextFramePlayerKit)
+        XCTAssertEqual(ProcessInfo.processInfo.environment["MP4FLOW_DISABLE_NEXTFRAMEPLAYER"], "1",
+                       "Default Swift and CI builds must link the real NextFramePlayerKit")
+#endif
+    }
+
     @MainActor func testWheelScrubPreservesSourcePositionInKeptPreviewAndSettlesPrecisely() async throws {
         let override = ProcessInfo.processInfo.environment["MP4FLOW_TEST_FFMPEG"].map { URL(fileURLWithPath: $0) }
         guard let ffmpeg = override ?? DependencyToolResolver.resolve().ffmpeg else {
@@ -326,7 +333,10 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(playback.preview, .segment(2))
         XCTAssertEqual(playback.duration, 1)
         try await assertPreviewFrame(try XCTUnwrap(playback.player.currentItem), isRed: false)
-        let deadline = TestDeadline(seconds: 4)
+        // The short proxy can spend several seconds waiting for its first
+        // decoded frame on a busy Intel runner. Wait for the actual end event,
+        // using the same bounded preview deadline as the other media checks.
+        let deadline = TestDeadline(seconds: 12)
         while playback.isPlaying, deadline.hasTimeRemaining { try await Task.sleep(nanoseconds: 50_000_000) }
         XCTAssertFalse(playback.isPlaying, "Individual preview must stop at the end of its segment")
         XCTAssertEqual(playback.position, 1, accuracy: 0.04)

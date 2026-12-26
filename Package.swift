@@ -3,10 +3,12 @@ import PackageDescription
 import Foundation
 
 let playerPath = ProcessInfo.processInfo.environment["MP4FLOW_NEXTFRAMEPLAYER_PATH"].flatMap { $0.isEmpty ? nil : $0 }
-let playerDependencies: [Package.Dependency] = playerPath.map { [.package(path: $0)] } ?? []
-let playerTargets: [Target.Dependency] = playerPath.map {
-    [.product(name: "NextFramePlayerKit", package: URL(fileURLWithPath: $0).standardizedFileURL.lastPathComponent)]
-} ?? []
+let disablePlayer = ProcessInfo.processInfo.environment["MP4FLOW_DISABLE_NEXTFRAMEPLAYER"] == "1"
+let playerDependency: Package.Dependency = playerPath.map { .package(path: $0) }
+    ?? .package(url: "https://github.com/ixiehao/NextFramePlayer.git", revision: "07faf3ae5a20dd6d3c6cf2af4698e2e7e53428ed")
+let playerPackage = playerPath.map { URL(fileURLWithPath: $0).standardizedFileURL.lastPathComponent } ?? "NextFramePlayer"
+let playerDependencies = disablePlayer ? [] : [playerDependency]
+let playerTargets: [Target.Dependency] = disablePlayer ? [] : [.product(name: "NextFramePlayerKit", package: playerPackage)]
 
 let package = Package(
     name: "MP4Flow",
@@ -22,7 +24,7 @@ let package = Package(
         ),
         .testTarget(
             name: "FastConvertTests",
-            dependencies: ["FastConvert"]
+            dependencies: ["FastConvert"] + playerTargets
         )
     ]
 )
