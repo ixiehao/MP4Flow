@@ -2661,6 +2661,7 @@ private struct CropPlaybackControls: View {
     var trim: TrimTransport? = nil
     @StateObject private var playback = EditorPlaybackObservation()
     @State private var volume = Float(1)
+    @State private var boundaryActionsWidth: CGFloat = 0
 
     private var currentTime: Double {
         get { trim?.position ?? playback.currentTime }
@@ -2672,7 +2673,7 @@ private struct CropPlaybackControls: View {
     }
 
     var body: some View {
-        HStack(spacing: trim?.boundary == nil ? 12 : 8) {
+        HStack(spacing: 12) {
             transportButton(icon: .playerSkipBack, title: "后退 5 秒") { move(by: -5) }
             transportButton(icon: isPlaying ? .playerPause : .playerPlay, title: isPlaying ? "暂停" : "播放") { togglePlayback() }
             transportButton(icon: .playerSkipForward, title: "前进 5 秒") { move(by: 5) }
@@ -2681,16 +2682,29 @@ private struct CropPlaybackControls: View {
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(BrandColor.textSecondary)
                 .frame(width: duration >= 3_600 ? 60 : 48, alignment: .trailing)
-            if let boundary = trim?.boundary {
-                // The pair sits against the playhead timecode: scrub, then push
-                // that exact frame onto either edge of the kept range.
-                boundaryButton(.start, isEnabled: boundary.canSetStart, action: boundary.setStart)
-                boundaryButton(.end, isEnabled: boundary.canSetEnd, action: boundary.setEnd)
-            }
             if trim != nil {
                 TrimPlayheadSlider(selection: timeline, value: currentTime, duration: duration, seek: seek)
                     .frame(maxWidth: .infinity)
                     .frame(height: 26)
+                    .overlay(alignment: .topLeading) {
+                        if let boundary = trim?.boundary {
+                            GeometryReader { geometry in
+                                let fraction = duration > 0 ? min(max(currentTime / duration, 0), 1) : 0
+                                let halfWidth = boundaryActionsWidth / 2
+                                let center = min(max(geometry.size.width * fraction, halfWidth), max(halfWidth, geometry.size.width - halfWidth))
+                                HStack(spacing: 6) {
+                                    boundaryButton(.start, isEnabled: boundary.canSetStart, action: boundary.setStart)
+                                    boundaryButton(.end, isEnabled: boundary.canSetEnd, action: boundary.setEnd)
+                                }
+                                .fixedSize()
+                                .background(GeometryReader { proxy in
+                                    Color.clear.preference(key: BoundaryActionsWidthKey.self, value: proxy.size.width)
+                                })
+                                .position(x: center, y: geometry.size.height + 17)
+                            }
+                        }
+                    }
+                    .onPreferenceChange(BoundaryActionsWidthKey.self) { boundaryActionsWidth = $0 }
             } else {
                 Slider(value: Binding(get: { currentTime }, set: { seek(to: $0) }), in: 0...max(0.1, duration))
                     .tint(BrandColor.blue)
@@ -2716,7 +2730,8 @@ private struct CropPlaybackControls: View {
         .padding(.horizontal, 14)
         .frame(height: 40)
         .background(BrandColor.surface, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(BrandColor.selectStroke, lineWidth: 1) }
+        .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(BrandColor.selectStroke, lineWidth: 1).allowsHitTesting(false) }
+        .zIndex(trim?.boundary == nil ? 0 : 1)
         .onAppear { attachPlayback(to: player) }
         .onChange(of: player) { newPlayer in
             attachPlayback(to: newPlayer)
@@ -2745,8 +2760,7 @@ private struct CropPlaybackControls: View {
     private func boundaryButton(_ edge: TrimBoundaryEdge, isEnabled: Bool,
                                action: @escaping () -> Void) -> some View {
         Button(edge.title, action: action)
-            .buttonStyle(EditorActionButtonStyle(primary: false, height: 24, horizontalPadding: 8,
-                                                 font: AppFont.captionMedium))
+            .buttonStyle(TrimBoundaryButtonStyle())
             .fixedSize()
             .disabled(!isEnabled)
             .help(edge.actionLabel)
@@ -2779,6 +2793,31 @@ private struct CropPlaybackControls: View {
         if let trim { trim.seek(value); return }
         currentTime = value
         player?.seek(to: CMTime(seconds: value, preferredTimescale: 60_000), toleranceBefore: .zero, toleranceAfter: .zero)
+    }
+}
+
+private struct BoundaryActionsWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
+private struct TrimBoundaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(AppFont.captionMedium)
+            .foregroundStyle(BrandColor.blue)
+            .padding(.horizontal, 10)
+            .frame(height: 24)
+            .background(configuration.isPressed ? BrandColor.selectHover : BrandColor.surface,
+                        in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .stroke(BrandColor.blue.opacity(0.22), lineWidth: 1)
+            }
+            .shadow(color: BrandColor.blue.opacity(isEnabled ? 0.12 : 0), radius: 3, y: 2)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
     }
 }
 
