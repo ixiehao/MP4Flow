@@ -66,6 +66,9 @@ export function renderGuide({ slug, language, languages, siteURL, styles, siteCo
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f9fbff" />
+    <meta name="author" content="ixiehao" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
     <title>${escape(title)}</title>
     <meta name="description" content="${escape(story.description)}" />
     <link rel="canonical" href="${canonical}" />
@@ -77,6 +80,7 @@ export function renderGuide({ slug, language, languages, siteURL, styles, siteCo
     <meta property="og:site_name" content="MP4Flow" />
     <meta property="og:url" content="${canonical}" />
     <meta property="og:locale" content="${language.og}" />
+    ${editions.filter(edition => edition.id !== language.id).map(edition => `<meta property="og:locale:alternate" content="${edition.og}" />`).join('\n    ')}
     <meta property="og:title" content="${escape(title)}" />
     <meta property="og:description" content="${escape(story.description)}" />
     ${shareImageMeta(siteURL, language.id, siteCopy.stageAlt)}

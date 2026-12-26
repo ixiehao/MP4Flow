@@ -67,7 +67,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
       const strings = await readFile(new URL(`../../AppResources/${resourceLocale}.lproj/Localizable.strings`, import.meta.url), 'utf8');
       const installerLabel = strings.match(/^"一键安装依赖" = "([^"]+)";$/m)?.[1];
       assert.ok(installerLabel);
-      const readmeName = language.id === 'en' ? 'README.md' : `README.${language.id === 'zh' ? 'zh-CN' : language.id}.md`;
+      const readmeName = language.id === 'en' ? 'README.md' : `docs/readme/README.${language.id === 'zh' ? 'zh-CN' : language.id}.md`;
       const readme = await readFile(new URL(`../../${readmeName}`, import.meta.url), 'utf8');
       for (const guide of [setup, fallback, readme]) {
         assert.ok(guide?.includes(copy.installWithHomebrew));
@@ -91,7 +91,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
       assert.match(copy.downloadNote, /FFmpeg.*ffprobe/);
       assert.equal(schema.mainEntityOfPage, schema.url);
       assert.equal(schema.softwareRequirements, 'FFmpeg; ffprobe');
-      assert.equal(schema.image, `${siteURL}assets/mp4flow-app-icon.png`);
+      assert.equal(schema.image, `${siteURL}assets/mp4flow-app-icon.webp`);
       assert.equal(schema.screenshot.contentUrl, `${siteURL}assets/screens/mp4flow-v150-queue-${language.id}-1120.webp`);
       assert.equal(schema.screenshot.isBasedOn.license, 'https://creativecommons.org/licenses/by/3.0/');
       assert.equal(schema.screenshot.inLanguage, language.locale);
@@ -124,6 +124,8 @@ test('seven canonical pages are complete, crawlable and use matching real screen
         assert.ok(features.includes(`id="demo-${state}"`), 'preserve existing shared feature links');
         assert.ok(features.includes(`mp4flow-${captureSet(state)}-${state}-${language.id}-`));
       }
+      assert.ok(features.includes('class="feature-card feature-wide" id="trim-video"'), 'the dual trim capture spans the row');
+      assert.ok(features.includes('class="feature-card feature-split" id="image-adjustments"'), 'brightness and denoise keeps a balanced last row');
       assert.equal((features.match(/loading="lazy"/g) ?? []).length, 5);
       assert.equal((html.match(/https:\/\/mango.blender.org\/">Tears of Steel/g) ?? []).length, 1);
       assert.ok(html.includes('https://creativecommons.org/licenses/by/3.0/'));
@@ -159,7 +161,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
     assert.ok(legacyEnglish.includes('id="hero-app-screen" src="../assets/screens/mp4flow-v150-queue-en-720.webp"'));
     assert.ok(legacyEnglish.includes('href="../zh/" lang="zh-CN"'));
     const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
-    const chineseReadme = await readFile(new URL('../../README.zh-CN.md', import.meta.url), 'utf8');
+    const chineseReadme = await readFile(new URL('../../docs/readme/README.zh-CN.md', import.meta.url), 'utf8');
     assert.ok(readme.includes('[Website](https://ixiehao.github.io/MP4Flow/)'));
     assert.ok(chineseReadme.includes('[官方网站](https://ixiehao.github.io/MP4Flow/zh/)'));
   });
@@ -190,7 +192,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
   }
 });
 
-test('42 localized captures match their provenance and actual JPEG dimensions', async () => {
+test('42 localized captures match their provenance and actual file dimensions', async () => {
   const { screenshots, film, appVersion, captureNotes } = JSON.parse(await readFile(new URL('../../website/screenshots.json', import.meta.url)));
   assert.equal(appVersion, '1.5.0');
   assert.equal(film.license, 'CC BY 3.0');
@@ -200,12 +202,37 @@ test('42 localized captures match their provenance and actual JPEG dimensions', 
   assert.equal(captureNotes.export.appVersion, '1.6.1');
   assert.match(captureNotes.export.captureDate, /^\d{4}-\d{2}-\d{2}$/);
   assert.match(captureNotes.export.method, /render/i);
-  for (const kind of ['adjust', 'aspect', 'crop', 'queue', 'trim']) {
+  for (const kind of ['adjust', 'aspect', 'crop', 'queue']) {
     assert.equal(captureSet(kind), 'v150', `${kind}: untouched captures keep their set`);
     assert.ok(!(kind in captureNotes), `${kind}: only recaptured kinds carry a note`);
   }
   assert.equal(captureSet('export'), 'v161');
-  const dimensions = bytes => {
+  // Trim was recaptured for 1.6.2 when the editor split into Single Range and
+  // Multiple Segments layouts: both real sheets sit side by side in one file.
+  // It is the only WebP capture, because the gutter and rounded panes need an
+  // alpha channel that the JPEG masters of the other kinds cannot carry.
+  assert.equal(captureSet('trim'), 'v162');
+  assert.equal(captureNotes.trim.appVersion, '1.6.2');
+  assert.match(captureNotes.trim.captureDate, /^\d{4}-\d{2}-\d{2}$/);
+  assert.match(captureNotes.trim.method, /captur/i);
+  assert.match(captureNotes.trim.method, /side by side/i);
+  assert.match(captureNotes.trim.method, /alpha/i);
+  for (const { id } of languages) assert.ok(screenshots.trim[id].width > screenshots.trim[id].height * 2.5, `${id}: trim shows both layouts`);
+  const inspect = (bytes, kind) => {
+    if (kind === 'trim') {
+      assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');
+      assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+      const fourcc = bytes.subarray(12, 16).toString();
+      if (fourcc === 'VP8L') {
+        const bits = bytes.readUInt32LE(21);
+        return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1, alpha: Boolean(bits & (1 << 28)) };
+      }
+      assert.equal(fourcc, 'VP8X', 'trim captures are extended WebP with an alpha chunk');
+      // VP8X payload: flags at 20 (bit 4 marks alpha), then the 24-bit
+      // width-1 / height-1 at 24 / 27, followed by the ALPH chunk at 30.
+      assert.equal(bytes.subarray(30, 34).toString(), 'ALPH');
+      return { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1, alpha: Boolean(bytes[20] & 0x10) };
+    }
     for (let offset = 2; offset + 8 < bytes.length;) {
       assert.equal(bytes[offset++], 0xff);
       const marker = bytes[offset++];
@@ -217,13 +244,16 @@ test('42 localized captures match their provenance and actual JPEG dimensions', 
   };
   for (const [kind, localized] of Object.entries(screenshots)) {
     const hashes = new Set();
+    const extension = kind === 'trim' ? 'webp' : 'jpg';
     for (const { id } of languages) {
       const shot = localized[id];
-      assert.equal(shot.src, `assets/mp4flow-${captureSet(kind)}-${kind}-${id}.jpg`);
+      assert.equal(shot.src, `assets/mp4flow-${captureSet(kind)}-${kind}-${id}.${extension}`);
       const bytes = await readFile(new URL('../../website/' + shot.src, import.meta.url));
       const hash = createHash('sha256').update(bytes).digest('hex');
       assert.equal(hash, shot.sha256);
-      assert.deepEqual(dimensions(bytes), { width: shot.width, height: shot.height });
+      const image = inspect(bytes, kind);
+      assert.deepEqual({ width: image.width, height: image.height }, { width: shot.width, height: shot.height });
+      assert.equal(Boolean(image.alpha), kind === 'trim', kind + ': only the Trim pair carries transparency');
       assert.ok(bytes.length < 550 * 1024, 'keep each capture lightweight');
       hashes.add(hash);
     }
@@ -237,23 +267,31 @@ test('builder refuses output paths outside its dedicated build directories', asy
 
 async function checkShareImage(output, html, id) {
   const image = shareImagePath(id);
-  const png = await readFile(path.join(output, image));
-  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-  assert.equal(png.readUInt32BE(16), 1200);
-  assert.equal(png.readUInt32BE(20), 630);
-  assert.ok(png.length < 500 * 1024, 'allow detailed PNG share cards within a bounded size');
+  const jpeg = await readFile(path.join(output, image));
+  assert.equal(jpeg.subarray(0, 3).toString('hex'), 'ffd8ff', 'share cards are JPEG so every unfurler reads them');
+  let frame = null;
+  for (let offset = 2; offset + 8 < jpeg.length;) {
+    assert.equal(jpeg[offset++], 0xff);
+    const marker = jpeg[offset++];
+    const length = jpeg.readUInt16BE(offset);
+    if ([0xc0, 0xc1, 0xc2].includes(marker)) { frame = { height: jpeg.readUInt16BE(offset + 3), width: jpeg.readUInt16BE(offset + 5) }; break; }
+    offset += length;
+  }
+  assert.deepEqual(frame, { width: 1200, height: 630 });
+  assert.ok(jpeg.length < 160 * 1024, 'keep the share card inside a single-fetch budget');
   for (const [attribute, name] of [['property', 'og:image'], ['name', 'twitter:image']]) {
     assert.ok(html.includes(`<meta ${attribute}="${name}" content="${siteURL}${image}"`));
   }
-  assert.ok(html.includes('property="og:image:type" content="image/png"'));
+  assert.ok(html.includes('property="og:image:type" content="image/jpeg"'));
   assert.ok(html.includes('property="og:image:width" content="1200"'));
   assert.ok(html.includes('property="og:image:height" content="630"'));
 }
 
-test('shared responsive screenshots are lossless transparent WebP assets with verified provenance', async () => {
+test('shared responsive screenshots are compact lossy WebP assets with verified provenance', async () => {
   const optimized = JSON.parse(await readFile(new URL('../../website/web-images.json', import.meta.url)));
   const originals = JSON.parse(await readFile(new URL('../../website/screenshots.json', import.meta.url))).screenshots;
   assert.deepEqual(Object.keys(optimized).sort(), Object.keys(originals).sort());
+  let total = 0;
   for (const [kind, localized] of Object.entries(optimized)) {
     assert.deepEqual(Object.keys(localized).sort(), languages.map(x => x.id).sort());
     for (const { id } of languages) {
@@ -263,20 +301,26 @@ test('shared responsive screenshots are lossless transparent WebP assets with ve
       assert.ok(shot.standard.width < shot.large.width && shot.large.width < original.width);
       for (const variant of [shot.standard, shot.large]) {
         const bytes = await readFile(new URL('../../website/' + variant.src, import.meta.url));
+        total += bytes.length;
         assert.equal(bytes.length, variant.bytes);
         assert.equal(createHash('sha256').update(bytes).digest('hex'), variant.sha256);
         assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
         assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
-        assert.equal(bytes.toString('ascii', 12, 16), 'VP8L');
-        assert.equal(bytes[20], 0x2f);
-        const frame = bytes.readUInt32LE(21);
-        assert.equal((frame & 0x3fff) + 1, variant.width);
-        assert.equal(((frame >>> 14) & 0x3fff) + 1, variant.height);
-        assert.equal((frame >>> 28) & 1, 1, 'corners must use transparency');
+        // Lossy WebP keeps a VP8X header so it can carry the VP8L/VP8 payload
+        // plus the ALPH chunk that holds the rounded window mask and the Trim
+        // gutter. A plain VP8L here would mean someone re-encoded losslessly.
+        assert.equal(bytes.toString('ascii', 12, 16), 'VP8X');
+        assert.equal(bytes.subarray(30, 34).toString(), 'ALPH', 'corners must use transparency');
+        assert.equal(Boolean(bytes[20] & 0x10), true, 'alpha flag must be set');
+        assert.equal(bytes.readUIntLE(24, 3) + 1, variant.width);
+        assert.equal(bytes.readUIntLE(27, 3) + 1, variant.height);
         assert.equal(variant.height, Math.round(original.height * variant.width / original.width));
+        assert.ok(bytes.length < 120 * 1024, 'keep each responsive variant lightweight');
       }
     }
   }
+  // The whole seven-language, two-variant set must stay inside one mobile budget.
+  assert.ok(total < 3.6 * 1024 * 1024, `screenshot payload grew to ${Math.round(total / 1024)} KB`);
 });
 
 test('web navigation uses lightweight, unchanged icons embedded in the App artwork', async () => {
@@ -305,7 +349,8 @@ test('seven READMEs cover all ten features and use current App action names', as
   const catalogs = await readCatalogs();
   for (const language of languages) {
     const suffix = language.id === 'en' ? '' : `.${language.id === 'zh' ? 'zh-CN' : language.id}`;
-    const readme = await readFile(new URL(`../../README${suffix}.md`, import.meta.url), 'utf8');
+    const readmeURL = new URL(language.id === 'en' ? '../../README.md' : `../../docs/readme/README${suffix}.md`, import.meta.url);
+    const readme = await readFile(readmeURL, 'utf8');
     const resource = language.id === 'zh' ? 'zh-Hans' : language.id;
     const app = await readFile(new URL(`../../AppResources/${resource}.lproj/Localizable.strings`, import.meta.url), 'utf8');
     const label = key => app.match(new RegExp(`"${key}"\\s*=\\s*"([^"]+)";`))[1];
@@ -320,15 +365,43 @@ test('seven READMEs cover all ten features and use current App action names', as
     assert.match(readme, /HDR/);
     assert.ok((readme.match(/https:\/\/github\.com\/ixiehao\/MP4Flow\/releases\/latest/g) ?? []).length >= 2, language.id);
     assert.doesNotMatch(readme, /releases\/download\/v\d/);
-    const paths = [...readme.matchAll(/<img src="(website\/assets\/screens\/[^"]+)" alt="[^"]+" width="(\d+)"/g)];
+    const paths = [...readme.matchAll(/<img src="([^"]*website\/assets\/screens\/[^"]+)" alt="[^"]+" width="(\d+)"/g)];
     assert.equal(paths.length, 6);
     for (const [, image, width] of paths) {
       assert.match(image, new RegExp(`-${language.id}-\\d+\\.webp$`));
       assert.ok(Number(width) <= 790);
-      assert.ok(await stat(new URL('../../' + image, import.meta.url)));
+      assert.ok(await stat(new URL(image, readmeURL)));
     }
     assert.match(readme, /https:\/\/mango\.blender\.org\//);
     assert.match(readme, /https:\/\/creativecommons\.org\/licenses\/by\/3\.0\//);
     assert.doesNotMatch(readme, /mp4flow-v130/);
   }
+});
+
+test('secondary text stays legible on the surfaces it sits on', async () => {
+  const css = await readFile(new URL('../../website/styles.css', import.meta.url), 'utf8');
+  const token = name => css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+  const luminance = hex => {
+    const [r, g, b] = [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16) / 255)
+      .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (high + 0.05) / (low + 0.05);
+  };
+  // The page paints secondary copy on white, on the pale card surface and on
+  // the download tint, so each pair has to clear 4.5:1 on its own.
+  const surfaces = ['#ffffff', '#f3f6fb', '#eff5ff', '#f8faff'];
+  for (const name of ['muted', 'note']) {
+    const color = token(name);
+    assert.ok(color, `--${name} is defined`);
+    for (const surface of surfaces) {
+      assert.ok(contrast(color, surface) >= 4.5, `--${name} on ${surface}`);
+    }
+  }
+  // Body and caption sizes come from the named scale; nothing readable drops
+  // below 12 px.
+  const sizes = [...css.matchAll(/font-size:\s*\.(\d+)rem/g)].map(match => Number(`0.${match[1]}`) * 16);
+  assert.ok(sizes.every(size => size >= 12), `unexpected small size: ${Math.min(...sizes)}`);
 });

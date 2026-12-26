@@ -14,7 +14,7 @@
   "toolOneTitle": "Conversion intelligente",
   "toolOneBody": "Convertissez une vidéo ou un lot. Copie sans réencodage si possible, accélération matérielle si disponible.",
   "toolTwoTitle": "Découper",
-  "toolTwoBody": "Découpez une vidéo en plusieurs passages. Prévisualisez, supprimez ou restaurez chaque passage, puis exportez les passages gardés dans un seul MP4. Utilisez la molette ou le pavé tactile sur l’aperçu pour changer la position. Maintenez Option pour l’ajuster avec précision.",
+  "toolTwoBody": "Gardez un seul passage, ou passez à Plusieurs passages pour découper la vidéo en plusieurs endroits, supprimer ou restaurer chaque morceau, puis exporter ce qui reste dans un seul MP4. Utilisez la molette ou le pavé tactile sur l’aperçu pour changer la position ; maintenez Option pour ajuster avec précision.",
   "playerKitIntro": " est un lecteur vidéo natif pour macOS, conçu pour parcourir les images avec précision. Son NextFramePlayerKit 0.2.2 alimente l’aperçu de découpe de MP4Flow.",
   "toolThreeTitle": "Recadrer",
   "toolFourTitle": "Pivoter",

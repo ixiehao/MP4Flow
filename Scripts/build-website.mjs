@@ -51,7 +51,7 @@ export function renderPage(template, language, copy, screenshots, assetVersions,
     codeRepository: 'https://github.com/ixiehao/MP4Flow', license: 'https://github.com/ixiehao/MP4Flow/blob/main/LICENSE',
     isAccessibleForFree: true, inLanguage: languages.map(l => l.locale),
     author: { '@type': 'Person', name: 'ixiehao', url: 'https://github.com/ixiehao' },
-    image: `${siteURL}assets/mp4flow-app-icon.png`,
+    image: `${siteURL}assets/mp4flow-app-icon.webp`,
     screenshot: { '@type': 'ImageObject', contentUrl: siteURL + queue.src,
       caption: copy.stageAlt, inLanguage: language.locale, width: queue.width, height: queue.height,
       creditText: 'MP4Flow screenshot; Tears of Steel — (CC) Blender Foundation | mango.blender.org',
@@ -90,7 +90,7 @@ export function renderPage(template, language, copy, screenshots, assetVersions,
     segmentsGuideLink: renderGuideLink('remove-middle-from-video', language.id, prefix),
     armDownloadURL: `${releaseDownload}/MP4Flow-${appVersion}-Mac-AppleSilicon.dmg`,
     intelDownloadURL: `${releaseDownload}/MP4Flow-${appVersion}-Mac-Intel.dmg`, scriptVersion: assetVersions.script, locale: language.locale, language: language.id, languageName: language.name,
-    privacyURL: `https://github.com/ixiehao/MP4Flow/blob/main/PRIVACY${language.id === 'ja' ? '.ja' : ''}.md` };
+    privacyURL: `https://github.com/ixiehao/MP4Flow/blob/main/docs/legal/PRIVACY${language.id === 'ja' ? '.ja' : ''}.md` };
   for (const [kind, localized] of Object.entries(screenshots)) {
     const { standard, large } = localized[language.id];
     values[kind + 'Source'] = standard.src;
@@ -161,7 +161,21 @@ export async function buildSite(output = path.join(root, '_site')) {
   }
   await rm(output, { recursive: true, force: true });
   await mkdir(output, { recursive: true });
-  await cp(path.join(root, 'website/assets'), path.join(output, 'assets'), { recursive: true });
+  // Publish only what a visitor can request. The capture masters listed in
+  // screenshots.json stay in the repository as provenance and as inputs for the
+  // social-card scripts, but no page links to them, so shipping them would add
+  // roughly 13 MB of unreachable payload to every deploy. Everything under
+  // assets/screens, assets/tutorials and the shared artwork is still copied.
+  const websiteRoot = path.join(root, 'website');
+  const masterSources = new Set(Object.values(captures)
+    .flatMap(localized => Object.values(localized).map(shot => shot.src)));
+  const masterExtras = [/^assets\/mp4flow-working-screen.*\.png$/,
+    /^assets\/mp4flow-app-icon\.png$/, /^assets\/social-preview\.jpg$/];
+  const isMaster = source => {
+    const relative = path.relative(websiteRoot, source).split(path.sep).join('/');
+    return masterSources.has(relative) || masterExtras.some(pattern => pattern.test(relative));
+  };
+  await cp(path.join(websiteRoot, 'assets'), path.join(output, 'assets'), { recursive: true, filter: source => !isMaster(source) });
   for (const name of ['app.js', 'styles.css', 'robots.txt']) await cp(path.join(root, 'website', name), path.join(output, name));
   for (const language of languages) {
     const dir = path.join(output, localePath(language.id));

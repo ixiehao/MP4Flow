@@ -52,18 +52,31 @@ func encode(_ image: CGImage, input: URL, name: String, width: Int) throws -> Va
     let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
         bytesPerRow: 0, space: rgb, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     context.interpolationQuality = .high
-    context.addPath(CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil))
-    context.clip()
+    // Captures of a single window are opaque JPEGs whose corners still hold a
+    // little desktop, so they are clipped to a rounded rectangle here. The Trim
+    // pair already carries its own transparent rounded panes and gutter, and
+    // clipping it again would round the outer corners more than the inner ones.
+    let opaque = [.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo)
+    if opaque {
+        context.addPath(CGPath(roundedRect: bounds, cornerWidth: radius, cornerHeight: radius, transform: nil))
+        context.clip()
+    }
     context.draw(image, in: bounds)
 
     let destination = CGImageDestinationCreateWithURL(input as CFURL, UTType.png.identifier as CFString, 1, nil)!
     CGImageDestinationAddImage(destination, context.makeImage()!, nil)
     guard CGImageDestinationFinalize(destination) else { fatalError("Failed to encode \(name)") }
 
+    // Lossy WebP at quality 90: measured 42–45 dB PSNR against the lossless
+    // render with a mean channel error below 1/255, while the files land at
+    // roughly a quarter of the lossless size. `-alpha_q 100` keeps the rounded
+    // window masks and the Trim gutter bit-exact, and `-sharp_yuv` avoids the
+    // chroma bleeding that lossy WebP otherwise shows on coloured UI labels.
     let webp = output.appendingPathComponent(name)
     let encoder = Process()
     encoder.executableURL = URL(fileURLWithPath: "/usr/bin/env")
-    encoder.arguments = ["cwebp", "-quiet", "-lossless", "-m", "6", input.path, "-o", webp.path]
+    encoder.arguments = ["cwebp", "-quiet", "-q", "90", "-alpha_q", "100", "-m", "6",
+                         "-sharp_yuv", "-metadata", "none", input.path, "-o", webp.path]
     try encoder.run()
     encoder.waitUntilExit()
     guard encoder.terminationStatus == 0 else { fatalError("cwebp failed; install webp") }
@@ -71,7 +84,9 @@ func encode(_ image: CGImage, input: URL, name: String, width: Int) throws -> Va
     return Variant(src: "assets/screens/" + name, width: width, height: height, bytes: data.count, sha256: hash(data))
 }
 
-let widths = ["queue": (720, 1120), "trim": (520, 840), "crop": (520, 840),
+// Trim from v1.6.2 on shows both editor layouts side by side (3136 px wide at 2x),
+// so its variants are wider than the single-window captures.
+let widths = ["queue": (720, 1120), "trim": (840, 1680), "crop": (520, 840),
               "aspect": (520, 840), "adjust": (520, 840), "export": (600, 960)]
 var screenshots: [String: [String: Screenshot]] = [:]
 for (kind, localized) in captures {

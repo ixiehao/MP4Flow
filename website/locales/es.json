@@ -14,7 +14,7 @@
   "toolOneTitle": "Conversión inteligente",
   "toolOneBody": "Convierte un video o varios a la vez. Copia sin recodificar cuando sea posible y usa aceleración por hardware si está disponible.",
   "toolTwoTitle": "Cortar",
-  "toolTwoBody": "Divide un video en varios tramos. Previsualiza, elimina o restaura cada tramo y exporta los que conserves en un solo MP4. Usa la rueda del ratón o el trackpad sobre la vista previa para cambiar la posición. Mantén pulsada la tecla Option para afinarla.",
+  "toolTwoBody": "Conserva un solo tramo o cambia a Varios tramos para dividir el vídeo en varios puntos, eliminar o restaurar cada parte y exportar lo que quede en un solo MP4. Usa la rueda del ratón o el trackpad sobre la vista previa para cambiar la posición; mantén pulsada la tecla Option para afinarla.",
   "playerKitIntro": " es un reproductor de video nativo para macOS con navegación precisa por fotogramas. Su NextFramePlayerKit 0.2.2 proporciona la vista previa de corte de MP4Flow.",
   "toolThreeTitle": "Recortar",
   "toolFourTitle": "Girar",
