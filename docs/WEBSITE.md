@@ -26,6 +26,22 @@ The existing GitHub Pages site stays at <https://ixiehao.github.io/MP4Flow/>.
 
 Keep copy short and product-focused. Do not put implementation notes, language ordering or test results into marketing text. Maintain the same spacing rules across languages; allow natural text wrapping instead of hiding overflow or shrinking individual translations.
 
+## Type, colour and spacing tokens
+
+`website/styles.css` keeps one small token block at the top. Body copy and below names a step in `--text-2xs` … `--text-xl` (12, 13, 14, 15, 16, 17, 19 px); display sizes stay as `clamp()` values because the hero and section headings scale with the viewport. Section spacing lands on multiples of four so the rhythm does not drift as blocks are added.
+
+Secondary text uses `--muted` and `--note`, each measured against every surface it can sit on (white, `#f3f6fb` cards, `#eff5ff` download panel, `#f8faff` export panel) and held at 5:1 or better, because the small print is 12 px. `Scripts/tests/website.test.mjs` fails the build if either colour drops below 4.5:1 on any of those surfaces, or if a named size falls under 12 px — adjust the token, not the individual rule.
+
+Chinese, Japanese and Korean headings opt out of the Latin negative tracking: `h1` is held at -0.01em and the smaller tiers at 0, with 1.85 line-height for body copy. Latin display tracking stays as designed.
+
+## Type, colour and spacing tokens
+
+`website/styles.css` keeps one small token block at the top. Body copy and below names a step in `--text-2xs` … `--text-xl` (12, 13, 14, 15, 16, 17, 19 px); display sizes stay as `clamp()` values because the hero and section headings scale with the viewport. Section spacing lands on multiples of four so the rhythm does not drift as blocks are added.
+
+Secondary text uses `--muted` and `--note`, each measured against every surface it can sit on (white, `#f3f6fb` cards, `#eff5ff` download panel, `#f8faff` export panel) and held at 5:1 or better, because the small print is 12 px. `Scripts/tests/website.test.mjs` fails the build if either colour drops below 4.5:1 on any of those surfaces, or if a named size falls under 12 px — adjust the token, not the individual rule.
+
+Chinese, Japanese and Korean headings opt out of the Latin negative tracking: `h1` is held at -0.01em and the smaller tiers at 0, with 1.85 line-height for body copy. Latin display tracking stays as designed.
+
 ## Feature content and layout
 
 The feature section has one reading order, without a second screenshot menu or a repeated feature grid. Three concise summaries cover Smart Convert, Merge Clips and Queue Recovery. Four visual articles cover Trim, Crop & Rotate, Aspect Correction and Brightness & Denoise. One wider article explains Export Settings. Together these eight groups cover the same ten capabilities listed in the READMEs and structured data.

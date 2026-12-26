@@ -333,3 +333,31 @@ test('seven READMEs cover all ten features and use current App action names', as
     assert.doesNotMatch(readme, /mp4flow-v130/);
   }
 });
+
+test('secondary text stays legible on the surfaces it sits on', async () => {
+  const css = await readFile(new URL('../../website/styles.css', import.meta.url), 'utf8');
+  const token = name => css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+  const luminance = hex => {
+    const [r, g, b] = [1, 3, 5].map(index => parseInt(hex.slice(index, index + 2), 16) / 255)
+      .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (high + 0.05) / (low + 0.05);
+  };
+  // The page paints secondary copy on white, on the pale card surface and on
+  // the download tint, so each pair has to clear 4.5:1 on its own.
+  const surfaces = ['#ffffff', '#f3f6fb', '#eff5ff', '#f8faff'];
+  for (const name of ['muted', 'note']) {
+    const color = token(name);
+    assert.ok(color, `--${name} is defined`);
+    for (const surface of surfaces) {
+      assert.ok(contrast(color, surface) >= 4.5, `--${name} on ${surface}`);
+    }
+  }
+  // Body and caption sizes come from the named scale; nothing readable drops
+  // below 12 px.
+  const sizes = [...css.matchAll(/font-size:\s*\.(\d+)rem/g)].map(match => Number(`0.${match[1]}`) * 16);
+  assert.ok(sizes.every(size => size >= 12), `unexpected small size: ${Math.min(...sizes)}`);
+});
