@@ -57,16 +57,19 @@ licence.
   film. [`website/screenshots.json`](../website/screenshots.json) records both
   facts under `captureNotes.export`.
 - The trim state was recaptured for 1.6.2 as
-  `website/assets/mp4flow-v162-trim-{language}.jpg` (3088 × 1106) because the
+  `website/assets/mp4flow-v162-trim-{language}.webp` (3136 × 1106) because the
   editor now presents Trim as two layouts. Each file places two real captures
   of the 760 × 553 pt sheet from an isolated copy of the 1.6.2 app side by
   side: Single Range on the left (a 6–36 s range kept from the 45 s excerpt,
   with the playhead moved forward so Set Start and Set End are available) and
   Multiple Segments on the right (three segments with the middle one removed).
-  The two
-  sheets were captured at 2x on a Retina display, composited with a 48 px white
-  gap, and only the screen pixels behind the rounded sheet corners were masked
-  to white. UI text, film frames and values are untouched.
+  The two sheets were captured at 2x on a Retina display. Each one is cut to a
+  50 px rounded rectangle that sits inside the sheet's own corner, which drops
+  the desktop wallpaper and window shadow the capture recorded behind it, and
+  the pair is placed on transparency with a 96 px gap so the page card shows
+  between two separate rounded screenshots. UI text, film frames and values are
+  untouched. WebP is the master here because the gap and corners need an alpha
+  channel; the other capture sets stay q92 JPEG.
   `captureNotes.trim` records the app version, tag commit, date and method.
 - [`website/screenshots.json`](../website/screenshots.json) records exact image
   dimensions and SHA-256 hashes. Originals and local capture records remain
@@ -74,7 +77,8 @@ licence.
 - The website and READMEs share transparent, lossless WebP derivatives in
   `website/assets/screens/`. The derivatives encode a resampled capture and mask
   its rounded corners; the trim variants are 840 and 1680 px wide instead of the
-  single-window widths. Widths, byte counts and hashes are recorded in
+  single-window widths, and are left unclipped because their master already has
+  transparent rounded panes. Widths, byte counts and hashes are recorded in
   [`website/web-images.json`](../website/web-images.json).
 
 Prepare a fresh set of captured windows on macOS with:

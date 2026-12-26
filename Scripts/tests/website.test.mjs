@@ -192,7 +192,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
   }
 });
 
-test('42 localized captures match their provenance and actual JPEG dimensions', async () => {
+test('42 localized captures match their provenance and actual file dimensions', async () => {
   const { screenshots, film, appVersion, captureNotes } = JSON.parse(await readFile(new URL('../../website/screenshots.json', import.meta.url)));
   assert.equal(appVersion, '1.5.0');
   assert.equal(film.license, 'CC BY 3.0');
@@ -209,13 +209,30 @@ test('42 localized captures match their provenance and actual JPEG dimensions', 
   assert.equal(captureSet('export'), 'v161');
   // Trim was recaptured for 1.6.2 when the editor split into Single Range and
   // Multiple Segments layouts: both real sheets sit side by side in one file.
+  // It is the only WebP capture, because the gutter and rounded panes need an
+  // alpha channel that the JPEG masters of the other kinds cannot carry.
   assert.equal(captureSet('trim'), 'v162');
   assert.equal(captureNotes.trim.appVersion, '1.6.2');
   assert.match(captureNotes.trim.captureDate, /^\d{4}-\d{2}-\d{2}$/);
   assert.match(captureNotes.trim.method, /captur/i);
   assert.match(captureNotes.trim.method, /side by side/i);
+  assert.match(captureNotes.trim.method, /alpha/i);
   for (const { id } of languages) assert.ok(screenshots.trim[id].width > screenshots.trim[id].height * 2.5, `${id}: trim shows both layouts`);
-  const dimensions = bytes => {
+  const inspect = (bytes, kind) => {
+    if (kind === 'trim') {
+      assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');
+      assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+      const fourcc = bytes.subarray(12, 16).toString();
+      if (fourcc === 'VP8L') {
+        const bits = bytes.readUInt32LE(21);
+        return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1, alpha: Boolean(bits & (1 << 28)) };
+      }
+      assert.equal(fourcc, 'VP8X', 'trim captures are extended WebP with an alpha chunk');
+      // VP8X payload: flags at 20 (bit 4 marks alpha), then the 24-bit
+      // width-1 / height-1 at 24 / 27, followed by the ALPH chunk at 30.
+      assert.equal(bytes.subarray(30, 34).toString(), 'ALPH');
+      return { width: bytes.readUIntLE(24, 3) + 1, height: bytes.readUIntLE(27, 3) + 1, alpha: Boolean(bytes[20] & 0x10) };
+    }
     for (let offset = 2; offset + 8 < bytes.length;) {
       assert.equal(bytes[offset++], 0xff);
       const marker = bytes[offset++];
@@ -227,13 +244,16 @@ test('42 localized captures match their provenance and actual JPEG dimensions', 
   };
   for (const [kind, localized] of Object.entries(screenshots)) {
     const hashes = new Set();
+    const extension = kind === 'trim' ? 'webp' : 'jpg';
     for (const { id } of languages) {
       const shot = localized[id];
-      assert.equal(shot.src, `assets/mp4flow-${captureSet(kind)}-${kind}-${id}.jpg`);
+      assert.equal(shot.src, `assets/mp4flow-${captureSet(kind)}-${kind}-${id}.${extension}`);
       const bytes = await readFile(new URL('../../website/' + shot.src, import.meta.url));
       const hash = createHash('sha256').update(bytes).digest('hex');
       assert.equal(hash, shot.sha256);
-      assert.deepEqual(dimensions(bytes), { width: shot.width, height: shot.height });
+      const image = inspect(bytes, kind);
+      assert.deepEqual({ width: image.width, height: image.height }, { width: shot.width, height: shot.height });
+      assert.equal(Boolean(image.alpha), kind === 'trim', kind + ': only the Trim pair carries transparency');
       assert.ok(bytes.length < 550 * 1024, 'keep each capture lightweight');
       hashes.add(hash);
     }

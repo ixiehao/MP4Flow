@@ -13,7 +13,7 @@
       "appCommit" : "9374d0788b40256dbdccb1557c3f72b204602f60",
       "appVersion" : "1.6.2",
       "captureDate" : "2026-12-26",
-      "method" : "Real 760 × 553 pt Trim sheets captured at 2x on a Retina display in an isolated copy of the v1.6.2 app, using a 45 s Tears of Steel excerpt: Single Range on the left and Multiple Segments on the right, composited side by side with a 48 px gap. Only screen pixels behind the rounded sheet corners were masked to white; UI text, film frames and values are not painted over."
+      "method" : "Real 760 × 553 pt Trim sheets captured at 2x on a Retina display in an isolated copy of the v1.6.2 app, using a 45 s Tears of Steel excerpt: Single Range on the left and Multiple Segments on the right. Each sheet is cut to a 50 px rounded rectangle that sits inside the window's own corner, which removes the desktop wallpaper and window shadow behind it, and the pair is placed side by side on transparency with a 96 px gap. UI text, film frames and values are not painted over. Stored as WebP because the gap and corners need an alpha channel."
     }
   },
   "film" : {
@@ -247,45 +247,45 @@
     "trim" : {
       "en" : {
         "height" : 1106,
-        "sha256" : "1d21f6e45d5577c5d471ed81ef8904aca400cac577172978cf9a4e9374e92f37",
-        "src" : "assets/mp4flow-v162-trim-en.jpg",
-        "width" : 3088
+        "sha256" : "83d7bab3e2f49eea879c9b1f8927b5e422592a783672f18c80c9623d128b12ab",
+        "src" : "assets/mp4flow-v162-trim-en.webp",
+        "width" : 3136
       },
       "es" : {
         "height" : 1106,
-        "sha256" : "5c038e458f1c33338464ffbe35fb5cd9a1f8132895826f38d98d05b1937ac438",
-        "src" : "assets/mp4flow-v162-trim-es.jpg",
-        "width" : 3088
+        "sha256" : "4aabc5eb8cd6091ae4a09a8298bff2bf6f8100a087fb2f4eb69dece34c5afd0f",
+        "src" : "assets/mp4flow-v162-trim-es.webp",
+        "width" : 3136
       },
       "fr" : {
         "height" : 1106,
-        "sha256" : "a10fecb6ceb415c5e5c7c2b7bbb1999dd26a740d47d7b71121100ba4a764001a",
-        "src" : "assets/mp4flow-v162-trim-fr.jpg",
-        "width" : 3088
+        "sha256" : "3b7fd7758576905b4171e6ebc2e3f0a55e963229c0af7396cd5e6e3ec6c9ae9e",
+        "src" : "assets/mp4flow-v162-trim-fr.webp",
+        "width" : 3136
       },
       "ja" : {
         "height" : 1106,
-        "sha256" : "680e3ad5a883d14bcc0540edf0c6b79a60ab505e1bc7e7d30f50c90db6aba078",
-        "src" : "assets/mp4flow-v162-trim-ja.jpg",
-        "width" : 3088
+        "sha256" : "7a4404c3668998e124050e9686aed98a3776d029df1230a723af33f561bb017c",
+        "src" : "assets/mp4flow-v162-trim-ja.webp",
+        "width" : 3136
       },
       "ko" : {
         "height" : 1106,
-        "sha256" : "5d2d4fd3e040a13e8676334f13c32b364656f84065b17149ebbde698cf7683f1",
-        "src" : "assets/mp4flow-v162-trim-ko.jpg",
-        "width" : 3088
+        "sha256" : "fff041ee33b8653a871ce4ef154dd6aec8bc5046ba65ffb70b6c903b49806a62",
+        "src" : "assets/mp4flow-v162-trim-ko.webp",
+        "width" : 3136
       },
       "ru" : {
         "height" : 1106,
-        "sha256" : "0c19e590b3a93176874ca555b1886e0f0cdddd9686a920326d7c51d7570939c3",
-        "src" : "assets/mp4flow-v162-trim-ru.jpg",
-        "width" : 3088
+        "sha256" : "9d3ff29e1446739f1b23e65403fedd6e3508b2eecb94eff8e995430190555169",
+        "src" : "assets/mp4flow-v162-trim-ru.webp",
+        "width" : 3136
       },
       "zh" : {
         "height" : 1106,
-        "sha256" : "0594a9b33d36f31adf5fe9c3ac346b78f52be5a9c9200b08bac938717379adf2",
-        "src" : "assets/mp4flow-v162-trim-zh.jpg",
-        "width" : 3088
+        "sha256" : "94197affe9383febaf1eaa11abde2df08e60c1860b501f1cff33cdd9cfe8222d",
+        "src" : "assets/mp4flow-v162-trim-zh.webp",
+        "width" : 3136
       }
     }
   }

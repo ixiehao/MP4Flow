@@ -95,11 +95,12 @@ h2 { margin-bottom: 0; font-size: clamp(2rem, 3.4vw, 3.1rem); font-weight: 740; 
 /* Size the window from its card and aspect ratio, independent of the chosen download. */
 .feature-media img { display: block; width: auto; width: min(100%, calc(100cqh * var(--capture-ratio))); height: auto; max-width: 100%; max-height: 100%; border-radius: 2.6% / 3.2%; box-shadow: 0 8px 25px #1731541a; }
 /* Trim shows the Single Range and Multiple Segments layouts side by side in one
-   3088 x 1106 capture. It spans the row so both panes stay as legible as the
-   single-window captures, and keeps a circular corner radius in pixels. */
+   3136 x 1106 capture. It spans the row so both panes stay as legible as the
+   single-window captures. The file already carries a transparent gutter and
+   rounded panes, so the shadow follows that outline instead of the image box. */
 .feature-wide { grid-column: 1 / -1; }
 .feature-wide .feature-media { height: 440px; }
-.feature-wide .feature-media img { border-radius: 1.07% / 2.98%; }
+.feature-wide .feature-media img { border-radius: 0; box-shadow: none; filter: drop-shadow(0 6px 14px #17315418); }
 /* Brightness & denoise closes the grid on its own row, with copy beside the capture. */
 .feature-split { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: 24px; }
 .feature-split .feature-copy { padding: 32px 0 32px 32px; }
