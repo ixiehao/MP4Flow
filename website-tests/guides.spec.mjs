@@ -30,7 +30,7 @@ for (const language of languages.filter(id => id in tutorialContent.locales)) {
             bounds: image.closest('article').getBoundingClientRect().width
           }));
           expect(dimensions.width / dimensions.height).toBeCloseTo(guide[language].media.width / guide[language].media.height, 1);
-          await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', new RegExp(`/assets/share-${language}\\.png$`));
+          await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', new RegExp(`/assets/share-${language}\\.jpg$`));
           expect(dimensions.rendered).toBeLessThanOrEqual(dimensions.bounds);
           const original = await page.locator('.guide-figure a').getAttribute('href');
           expect(original).toEqual(await picture.getAttribute('src'));
