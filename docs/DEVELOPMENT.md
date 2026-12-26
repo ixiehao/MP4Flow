@@ -72,6 +72,8 @@ set `MP4FLOW_QUALITY_INPUT`; optional `MP4FLOW_QUALITY_ARTIFACTS` retains output
 a dedicated local test directory. The eight-megabyte/SSIM assertions target the
 reported 140-second, 720p low-bitrate case; do not apply them to arbitrary media.
 Private sources and their paths must not be committed or uploaded.
+
+`TrimBoundaryTests` covers the single-range trim edges. The transport's Set Start and Set End buttons float below the playhead and push it onto either boundary of the kept range; `ClipRange.movingBoundary` is the only place that decides the result, and it rejects a no-op within half a millisecond as well as any move that leaves less than one frame. The buttons derive their enabled state from the same call, so a disabled button always means the move would either do nothing or break the minimum length. Keep that decision out of the view and assert it through `ClipRange` rather than by driving the sheet.
 The positive subtitle-burn and delayed-preflight tests require a libass-enabled
 FFmpeg; the normal installed FFmpeg still exercises the explicit missing-support
 path. Set `MP4FLOW_TEST_FFMPEG` to a trusted test build with a sibling ffprobe:

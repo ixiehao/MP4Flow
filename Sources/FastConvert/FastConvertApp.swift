@@ -1578,7 +1578,9 @@ private struct TrimEditor: View {
     @State private var endText = "00:00:00.000"
     @StateObject private var playback = TrimPlayback()
     @State private var loadError: String?
-    @State private var isApplyingFrameStep = false
+    /// Set while the code (not the user) rewrites the range, so the text fields
+    /// do not bounce the new value back through their live parser.
+    @State private var isApplyingProgrammaticRange = false
     @State private var inspectionTask: Task<Void, Never>?
 
     @State private var showsSegments = false
@@ -1592,7 +1594,7 @@ private struct TrimEditor: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Text(source.lastPathComponent).font(AppFont.section)
-                    .foregroundStyle(BrandColor.textPrimary).lineLimit(1).truncationMode(.middle)
+                    .foregroundStyle(.primary).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 6)
                 Picker(L10n.text("剪辑方式"), selection: $showsSegments) {
                     Text(L10n.text("单段剪辑")).tag(false)
@@ -1612,7 +1614,7 @@ private struct TrimEditor: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 220)
 
-                    trimTransport()
+                    trimTransport(boundary: rangeBoundaryActions)
                     singleRangeControls
                 }
             } else if let loadError {
@@ -1671,7 +1673,7 @@ private struct TrimEditor: View {
     private var singleRangeControls: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(L10n.text("保留范围")).font(AppFont.section)
+                Text(L10n.text("保留范围")).font(AppFont.section).foregroundStyle(BrandColor.textPrimary)
                 Spacer()
                 Text(L10n.format("原始时长 %@", trimTimeText(duration))).font(AppFont.captionMedium).foregroundStyle(BrandColor.textSecondary)
             }
@@ -1713,10 +1715,12 @@ private struct TrimEditor: View {
             .help(enablesWheel ? L10n.text("在预览画面上滚动以定位，按住 Option 可微调。") : "")
     }
 
-    private func trimTransport(timeline: SegmentedClip? = nil) -> some View {
+    private func trimTransport(timeline: SegmentedClip? = nil,
+                               boundary: TrimBoundaryActions? = nil) -> some View {
         CropPlaybackControls(player: playback.player, duration: playback.duration, timeline: timeline,
                              trim: TrimTransport(position: playback.position, isPlaying: playback.isPlaying,
-                                                 seek: seekTransport, toggle: playback.togglePlayback))
+                                                 seek: seekTransport, toggle: playback.togglePlayback,
+                                                 boundary: boundary))
     }
 
     private func multipleSegmentControls(_ draft: SegmentedClip) -> some View {
@@ -1811,7 +1815,7 @@ private struct TrimEditor: View {
                 .background(BrandColor.surface, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(BrandColor.selectStroke, lineWidth: 1) }
                 .onChange(of: text.wrappedValue) { _ in
-                    if !isApplyingFrameStep { submit(true) }
+                    if !isApplyingProgrammaticRange { submit(true) }
                 }
                 .onSubmit { submit(false) }
             EditorFrameStepButton(title: "+5", label: "前进 5 帧", isEnabled: canStepForward, action: stepForward)
@@ -1892,6 +1896,30 @@ private struct TrimEditor: View {
     private func stepEndBack() { applyFrameStep(toStart: false, frameOffset: -frameStepCount) }
     private func stepEndForward() { applyFrameStep(toStart: false, frameOffset: frameStepCount) }
 
+    /// Single-range mode: the playhead is the source of truth for both edges, so
+    /// the transport offers “设为段首 / 设为段尾” and the range follows the frame
+    /// the user is looking at.
+    private var rangeBoundaryActions: TrimBoundaryActions {
+        let range = ClipRange(start: start, end: end)
+        return TrimBoundaryActions(
+            canSetStart: range.canMoveBoundary(.start, to: playhead, duration: duration, minimumLength: minimumClipDuration),
+            canSetEnd: range.canMoveBoundary(.end, to: playhead, duration: duration, minimumLength: minimumClipDuration),
+            setStart: { moveRangeBoundary(.start) },
+            setEnd: { moveRangeBoundary(.end) })
+    }
+
+    private func moveRangeBoundary(_ edge: TrimBoundaryEdge) {
+        let range = ClipRange(start: start, end: end)
+        guard let moved = range.movingBoundary(edge, to: playhead, duration: duration,
+                                               minimumLength: minimumClipDuration) else { return }
+        isApplyingProgrammaticRange = true
+        start = moved.start
+        end = moved.end
+        startText = trimTimeText(moved.start)
+        endText = trimTimeText(moved.end)
+        DispatchQueue.main.async { isApplyingProgrammaticRange = false }
+    }
+
     private func applyFrameStep(toStart: Bool, frameOffset: Int) {
         let value = toStart ? start : end
         let lower = toStart ? 0 : min(duration, start + minimumClipDuration)
@@ -1899,7 +1927,7 @@ private struct TrimEditor: View {
         let stepped = steppedFrameTime(from: value, frameOffset: frameOffset, lower: lower, upper: upper)
         guard abs(stepped - value) > frameDuration / 1_000 else { return }
 
-        isApplyingFrameStep = true
+        isApplyingProgrammaticRange = true
         if toStart {
             start = stepped
             startText = trimTimeText(stepped)
@@ -1908,7 +1936,7 @@ private struct TrimEditor: View {
             endText = trimTimeText(stepped)
         }
         seek(to: stepped)
-        DispatchQueue.main.async { isApplyingFrameStep = false }
+        DispatchQueue.main.async { isApplyingProgrammaticRange = false }
     }
 
     private func canStep(_ value: Double, frameOffset: Int, lower: Double, upper: Double) -> Bool {
@@ -2614,6 +2642,16 @@ private struct TrimTransport {
     let isPlaying: Bool
     let seek: (Double) -> Void
     let toggle: () -> Void
+    /// Present only in single-range editing, where the playhead can be pushed
+    /// onto either edge of the kept range.
+    var boundary: TrimBoundaryActions? = nil
+}
+
+struct TrimBoundaryActions {
+    let canSetStart: Bool
+    let canSetEnd: Bool
+    let setStart: () -> Void
+    let setEnd: () -> Void
 }
 
 private struct CropPlaybackControls: View {
@@ -2623,6 +2661,7 @@ private struct CropPlaybackControls: View {
     var trim: TrimTransport? = nil
     @StateObject private var playback = EditorPlaybackObservation()
     @State private var volume = Float(1)
+    @State private var boundaryActionsWidth: CGFloat = 0
 
     private var currentTime: Double {
         get { trim?.position ?? playback.currentTime }
@@ -2647,6 +2686,25 @@ private struct CropPlaybackControls: View {
                 TrimPlayheadSlider(selection: timeline, value: currentTime, duration: duration, seek: seek)
                     .frame(maxWidth: .infinity)
                     .frame(height: 26)
+                    .overlay(alignment: .topLeading) {
+                        if let boundary = trim?.boundary {
+                            GeometryReader { geometry in
+                                let fraction = duration > 0 ? min(max(currentTime / duration, 0), 1) : 0
+                                let halfWidth = boundaryActionsWidth / 2
+                                let center = min(max(geometry.size.width * fraction, halfWidth), max(halfWidth, geometry.size.width - halfWidth))
+                                HStack(spacing: 6) {
+                                    boundaryButton(.start, isEnabled: boundary.canSetStart, action: boundary.setStart)
+                                    boundaryButton(.end, isEnabled: boundary.canSetEnd, action: boundary.setEnd)
+                                }
+                                .fixedSize()
+                                .background(GeometryReader { proxy in
+                                    Color.clear.preference(key: BoundaryActionsWidthKey.self, value: proxy.size.width)
+                                })
+                                .position(x: center, y: geometry.size.height + 17)
+                            }
+                        }
+                    }
+                    .onPreferenceChange(BoundaryActionsWidthKey.self) { boundaryActionsWidth = $0 }
             } else {
                 Slider(value: Binding(get: { currentTime }, set: { seek(to: $0) }), in: 0...max(0.1, duration))
                     .tint(BrandColor.blue)
@@ -2672,7 +2730,8 @@ private struct CropPlaybackControls: View {
         .padding(.horizontal, 14)
         .frame(height: 40)
         .background(BrandColor.surface, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(BrandColor.selectStroke, lineWidth: 1) }
+        .overlay { RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(BrandColor.selectStroke, lineWidth: 1).allowsHitTesting(false) }
+        .zIndex(trim?.boundary == nil ? 0 : 1)
         .onAppear { attachPlayback(to: player) }
         .onChange(of: player) { newPlayer in
             attachPlayback(to: newPlayer)
@@ -2696,6 +2755,17 @@ private struct CropPlaybackControls: View {
         .buttonStyle(.plain)
         .help(L10n.text(title))
         .accessibilityLabel(L10n.text(title))
+    }
+
+    private func boundaryButton(_ edge: TrimBoundaryEdge, isEnabled: Bool,
+                               action: @escaping () -> Void) -> some View {
+        Button(edge.title, action: action)
+            .buttonStyle(TrimBoundaryButtonStyle())
+            .fixedSize()
+            .disabled(!isEnabled)
+            .help(edge.actionLabel)
+            .accessibilityLabel(edge.actionLabel)
+            .accessibilityIdentifier("trim.boundary.\(edge == .start ? "start" : "end")")
     }
 
     private func attachPlayback(to player: AVPlayer?) {
@@ -2723,6 +2793,31 @@ private struct CropPlaybackControls: View {
         if let trim { trim.seek(value); return }
         currentTime = value
         player?.seek(to: CMTime(seconds: value, preferredTimescale: 60_000), toleranceBefore: .zero, toleranceAfter: .zero)
+    }
+}
+
+private struct BoundaryActionsWidthKey: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
+}
+
+private struct TrimBoundaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(AppFont.captionMedium)
+            .foregroundStyle(BrandColor.blue)
+            .padding(.horizontal, 10)
+            .frame(height: 24)
+            .background(configuration.isPressed ? BrandColor.selectHover : BrandColor.surface,
+                        in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    .stroke(BrandColor.blue.opacity(0.22), lineWidth: 1)
+            }
+            .shadow(color: BrandColor.blue.opacity(isEnabled ? 0.12 : 0), radius: 3, y: 2)
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
     }
 }
 
