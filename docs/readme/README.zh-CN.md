@@ -1,8 +1,8 @@
 # MP4Flow
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-<p align="center"><img src="docs/promotion/mp4flow-overview-zh.webp" width="790" alt="MP4Flow — 轻松转成 MP4 视频编辑更简单 批量转换、裁剪、截取与合并视频。"></p>
+<p align="center"><img src="../promotion/mp4flow-overview-zh.webp" width="790" alt="MP4Flow — 轻松转成 MP4 视频编辑更简单 批量转换、裁剪、截取与合并视频。"></p>
 
 **轻量、顺手的 macOS 视频剪辑与转换工具。** 支持多段剪辑、视频合并和画面调整，视频在本机处理。 免费开源，原生运行。每个安装包不到 4 MB，FFmpeg 和 ffprobe 需单独安装。
 
@@ -10,7 +10,7 @@
 
 **运行要求：** macOS 13+ · Apple 芯片或 Intel · FFmpeg 和 ffprobe（安装方法见下方）。
 
-<img src="website/assets/screens/mp4flow-v150-queue-zh-1120.webp" alt="MP4Flow 中文界面，转换队列中使用 Tears of Steel 电影片段" width="790" />
+<img src="../../website/assets/screens/mp4flow-v150-queue-zh-1120.webp" alt="MP4Flow 中文界面，转换队列中使用 Tears of Steel 电影片段" width="790" />
 
 ## 主要功能
 
@@ -53,15 +53,15 @@
 
 | **剪切** | **裁切** |
 | :---: | :---: |
-| <img src="website/assets/screens/mp4flow-v150-trim-zh-840.webp" alt="剪切 — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-crop-zh-840.webp" alt="裁切 — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v150-trim-zh-840.webp" alt="剪切 — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-zh-840.webp" alt="裁切 — MP4Flow · Tears of Steel" width="405" /> |
 | **比例矫正** | **提亮与降噪** |
-| <img src="website/assets/screens/mp4flow-v150-aspect-zh-840.webp" alt="比例矫正 — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-adjust-zh-840.webp" alt="提亮与降噪 — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v150-aspect-zh-840.webp" alt="比例矫正 — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-adjust-zh-840.webp" alt="提亮与降噪 — MP4Flow · Tears of Steel" width="405" /> |
 
 **导出设置**
 
-<img src="website/assets/screens/mp4flow-v161-export-zh-960.webp" alt="导出设置 — MP4Flow" width="620" />
+<img src="../../website/assets/screens/mp4flow-v161-export-zh-960.webp" alt="导出设置 — MP4Flow" width="620" />
 
-演示素材：[Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。片段经编辑，截图经裁边与缩放。[素材说明](docs/MEDIA-CREDITS.md)。
+演示素材：[Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。片段经编辑，截图经裁边与缩放。[素材说明](../MEDIA-CREDITS.md)。
 
 ## 遇到问题？
 
@@ -84,6 +84,6 @@ MP4Flow 跳过封面，默认保留第一路实际视频和全部音轨。在 **
 
 ## 开源与许可
 
-开发者：[ixiehao](https://github.com/ixiehao) · [MIT License](LICENSE)。使用 macOS 原生字体及 [Tabler Icons Outline](https://github.com/tabler/tabler-icons)（[MIT 许可说明](AppResources/ASSET_NOTICES.md)）。FFmpeg 单独安装，其许可取决于所用构建。
+开发者：[ixiehao](https://github.com/ixiehao) · [MIT License](../../LICENSE)。使用 macOS 原生字体及 [Tabler Icons Outline](https://github.com/tabler/tabler-icons)（[MIT 许可说明](../../AppResources/ASSET_NOTICES.md)）。FFmpeg 单独安装，其许可取决于所用构建。
 
-[从源码构建](docs/DEVELOPMENT.md) · [参与贡献](CONTRIBUTING.md) · [隐私政策](PRIVACY.md) · [第三方声明](NOTICE.md)
+[从源码构建](../DEVELOPMENT.md) · [参与贡献](../CONTRIBUTING.md) · [隐私政策](../legal/PRIVACY.md) · [第三方声明](../legal/NOTICE.md)

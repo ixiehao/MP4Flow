@@ -14,8 +14,8 @@ of the product's public download path, not optional decoration.
 - Keep the README's first screen focused on the value proposition, latest
   release, system requirement, and official download path.
 - Keep the seven READMEs equivalent in scope: [English](../README.md),
-  [Chinese](../README.zh-CN.md), [French](../README.fr.md), [Russian](../README.ru.md),
-  [Spanish](../README.es.md), [Japanese](../README.ja.md) and [Korean](../README.ko.md).
+  [Chinese](readme/README.zh-CN.md), [French](readme/README.fr.md), [Russian](readme/README.ru.md),
+  [Spanish](readme/README.es.md), [Japanese](readme/README.ja.md) and [Korean](readme/README.ko.md).
   Use the same language navigation and concise order: features, installation,
   help, conversion notes and licensing. Match button names to the App catalogs.
 - Use the matching real, localized app capture from `website/assets/` in each

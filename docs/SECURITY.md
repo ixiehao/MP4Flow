@@ -17,4 +17,4 @@ Use [GitHub private vulnerability reporting](https://github.com/ixiehao/MP4Flow/
 
 ## Release requirements
 
-Before public distribution, build with a Developer ID Application certificate, sign all nested code, notarize the DMG, staple the notarization ticket, and test Gatekeeper behaviour on a clean Mac. See [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) for the full release gate.
+Before public distribution, build with a Developer ID Application certificate, sign all nested code, notarize the DMG, staple the notarization ticket, and test Gatekeeper behaviour on a clean Mac. See [docs/RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) for the full release gate.

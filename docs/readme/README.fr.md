@@ -1,8 +1,8 @@
 # MP4Flow
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-<p align="center"><img src="docs/promotion/mp4flow-overview-fr.webp" width="790" alt="MP4Flow — Convertissez en MP4. Montez facilement. Conversion par lots, découpe, recadrage et assemblage."></p>
+<p align="center"><img src="../promotion/mp4flow-overview-fr.webp" width="790" alt="MP4Flow — Convertissez en MP4. Montez facilement. Conversion par lots, découpe, recadrage et assemblage."></p>
 
 **Un outil de montage et de conversion vidéo léger et simple à utiliser sur macOS.** Découpez plusieurs passages, assemblez des vidéos et ajustez l’image sur votre Mac. App native, gratuite et open source. Chaque installateur pèse moins de 4 Mo. FFmpeg et ffprobe s’installent séparément.
 
@@ -10,7 +10,7 @@
 
 **Prérequis :** macOS 13+ · Mac Apple Silicon ou Intel · FFmpeg et ffprobe (installation ci-dessous).
 
-<img src="website/assets/screens/mp4flow-v150-queue-fr-1120.webp" alt="MP4Flow en français avec des extraits de Tears of Steel dans la file de conversion" width="790" />
+<img src="../../website/assets/screens/mp4flow-v150-queue-fr-1120.webp" alt="MP4Flow en français avec des extraits de Tears of Steel dans la file de conversion" width="790" />
 
 ## Les fonctions essentielles
 
@@ -53,15 +53,15 @@ Par défaut, le résultat est enregistré dans le dossier d’origine, sans écr
 
 | **Découper** | **Recadrer** |
 | :---: | :---: |
-| <img src="website/assets/screens/mp4flow-v150-trim-fr-840.webp" alt="Découper — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-crop-fr-840.webp" alt="Recadrer — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v150-trim-fr-840.webp" alt="Découper — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-fr-840.webp" alt="Recadrer — MP4Flow · Tears of Steel" width="405" /> |
 | **Correction du ratio** | **Luminosité et débruitage** |
-| <img src="website/assets/screens/mp4flow-v150-aspect-fr-840.webp" alt="Correction du ratio — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-adjust-fr-840.webp" alt="Luminosité et débruitage — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v150-aspect-fr-840.webp" alt="Correction du ratio — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-adjust-fr-840.webp" alt="Luminosité et débruitage — MP4Flow · Tears of Steel" width="405" /> |
 
 **Réglages d’export**
 
-<img src="website/assets/screens/mp4flow-v161-export-fr-960.webp" alt="Réglages d’export — MP4Flow" width="620" />
+<img src="../../website/assets/screens/mp4flow-v161-export-fr-960.webp" alt="Réglages d’export — MP4Flow" width="620" />
 
-Film de démonstration : [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Extraits montés ; captures recadrées et redimensionnées. [Crédits](docs/MEDIA-CREDITS.md).
+Film de démonstration : [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Extraits montés ; captures recadrées et redimensionnées. [Crédits](../MEDIA-CREDITS.md).
 
 ## Besoin d’aide ?
 
@@ -84,6 +84,6 @@ Cette fonction expérimentale nécessite Apple Silicon, macOS 27+ et un facteur 
 
 ## Code ouvert et licences
 
-Par [ixiehao](https://github.com/ixiehao) · [Licence MIT](LICENSE). Utilise les polices de macOS et [Tabler Icons Outline](https://github.com/tabler/tabler-icons) ([notice MIT](AppResources/ASSET_NOTICES.md)). FFmpeg s’installe séparément ; sa licence dépend de la version compilée.
+Par [ixiehao](https://github.com/ixiehao) · [Licence MIT](../../LICENSE). Utilise les polices de macOS et [Tabler Icons Outline](https://github.com/tabler/tabler-icons) ([notice MIT](../../AppResources/ASSET_NOTICES.md)). FFmpeg s’installe séparément ; sa licence dépend de la version compilée.
 
-[Compiler les sources](docs/DEVELOPMENT.md) · [Contribuer](CONTRIBUTING.md) · [Confidentialité](PRIVACY.md) · [Mentions tierces](NOTICE.md)
+[Compiler les sources](../DEVELOPMENT.md) · [Contribuer](../CONTRIBUTING.md) · [Confidentialité](../legal/PRIVACY.md) · [Mentions tierces](../legal/NOTICE.md)

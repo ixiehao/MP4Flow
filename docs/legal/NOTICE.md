@@ -6,7 +6,7 @@ MP4Flow invokes an FFmpeg installation supplied by the user. FFmpeg is not bundl
 
 ## MediaPlayback
 
-MP4Flow uses MediaPlayback for video navigation. Its MIT license is included in the app's Licenses and Acknowledgements and in [the source](Vendor/MediaPlayback/LICENSE).
+MP4Flow uses MediaPlayback for video navigation. Its MIT license is included in the app's Licenses and Acknowledgements and in [the source](../../Vendor/MediaPlayback/LICENSE).
 
 ## Tabler Icons Outline
 
@@ -14,7 +14,7 @@ MP4Flow includes a selected subset of Tabler Icons Outline SVGs in the app and
 website (`website/assets/tabler-icons.svg`) from
 [`tabler/tabler-icons` v3.49.0](https://github.com/tabler/tabler-icons/tree/v3.49.0),
 licensed under the MIT License. The bundled source files and the complete
-attribution are in [AppResources/ASSET_NOTICES.md](AppResources/ASSET_NOTICES.md).
+attribution are in [AppResources/ASSET_NOTICES.md](../../AppResources/ASSET_NOTICES.md).
 
 ## Media rights and brands
 
@@ -22,7 +22,7 @@ The current public screenshots and social card include *Tears of Steel*
 (2012): **(CC) Blender Foundation | [mango.blender.org](https://mango.blender.org/)**,
 under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Film excerpts
 were edited for demonstration; screenshots were cropped and resized.
-See [media credits and capture provenance](docs/MEDIA-CREDITS.md).
+See [media credits and capture provenance](../MEDIA-CREDITS.md).
 
 You are responsible for having the rights and permissions needed to convert, edit, merge, store, or share media with MP4Flow. MP4Flow does not grant rights in third-party video, audio, subtitles, trademarks, or other content.
 

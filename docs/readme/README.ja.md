@@ -1,8 +1,8 @@
 # MP4Flow
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-<p align="center"><img src="docs/promotion/mp4flow-overview-ja.webp" width="790" alt="MP4Flow — MP4 に変換。 動画編集も手軽に。 動画の一括変換、トリミング、クロップ、結合。"></p>
+<p align="center"><img src="../promotion/mp4flow-overview-ja.webp" width="790" alt="MP4Flow — MP4 に変換。 動画編集も手軽に。 動画の一括変換、トリミング、クロップ、結合。"></p>
 
 **軽くて使いやすい macOS 用の動画編集・変換アプリ。** 複数区間のトリミング、動画の結合、画質調整を Mac 内で行えます。 無料・オープンソースのネイティブアプリです。各インストーラは4 MB 未満。FFmpeg と ffprobe は別途インストールが必要です。
 
@@ -10,7 +10,7 @@
 
 **動作環境：** macOS 13+ · Appleシリコンまたは Intel · FFmpeg と ffprobe（導入方法は下記）。
 
-<img src="website/assets/screens/mp4flow-v150-queue-ja-1120.webp" alt="MP4Flow 日本語版。Tears of Steel のクリップを変換キューに追加した画面" width="790" />
+<img src="../../website/assets/screens/mp4flow-v150-queue-ja-1120.webp" alt="MP4Flow 日本語版。Tears of Steel のクリップを変換キューに追加した画面" width="790" />
 
 ## 主な機能
 
@@ -53,15 +53,15 @@
 
 | **トリミング** | **クロップ** |
 | :---: | :---: |
-| <img src="website/assets/screens/mp4flow-v150-trim-ja-840.webp" alt="トリミング — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-crop-ja-840.webp" alt="クロップ — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v150-trim-ja-840.webp" alt="トリミング — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-ja-840.webp" alt="クロップ — MP4Flow · Tears of Steel" width="405" /> |
 | **縦横比を補正** | **明るさとノイズ低減** |
-| <img src="website/assets/screens/mp4flow-v150-aspect-ja-840.webp" alt="縦横比を補正 — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-adjust-ja-840.webp" alt="明るさとノイズ低減 — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v150-aspect-ja-840.webp" alt="縦横比を補正 — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-adjust-ja-840.webp" alt="明るさとノイズ低減 — MP4Flow · Tears of Steel" width="405" /> |
 
 **書き出し設定**
 
-<img src="website/assets/screens/mp4flow-v161-export-ja-960.webp" alt="書き出し設定 — MP4Flow" width="620" />
+<img src="../../website/assets/screens/mp4flow-v161-export-ja-960.webp" alt="書き出し設定 — MP4Flow" width="620" />
 
-デモ映像：[Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。映画の一部を編集して使用。画面写真は端の切り取り・縮小あり。[素材のクレジット](docs/MEDIA-CREDITS.md)。
+デモ映像：[Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。映画の一部を編集して使用。画面写真は端の切り取り・縮小あり。[素材のクレジット](../MEDIA-CREDITS.md)。
 
 ## 困ったときは
 
@@ -84,6 +84,6 @@
 
 ## オープンソースとライセンス
 
-開発者：[ixiehao](https://github.com/ixiehao) · [MIT License](LICENSE)。macOS 標準フォントと [Tabler Icons Outline](https://github.com/tabler/tabler-icons)（[MIT 表記](AppResources/ASSET_NOTICES.md)）を使用。FFmpeg は別途導入し、ライセンスはそのビルドに従います。
+開発者：[ixiehao](https://github.com/ixiehao) · [MIT License](../../LICENSE)。macOS 標準フォントと [Tabler Icons Outline](https://github.com/tabler/tabler-icons)（[MIT 表記](../../AppResources/ASSET_NOTICES.md)）を使用。FFmpeg は別途導入し、ライセンスはそのビルドに従います。
 
-[ソースからビルド](docs/DEVELOPMENT.md) · [開発に参加](CONTRIBUTING.md) · [プライバシー](PRIVACY.ja.md) · [第三者の権利表記](NOTICE.ja.md)
+[ソースからビルド](../DEVELOPMENT.md) · [開発に参加](../CONTRIBUTING.md) · [プライバシー](../legal/PRIVACY.ja.md) · [第三者の権利表記](../legal/NOTICE.ja.md)

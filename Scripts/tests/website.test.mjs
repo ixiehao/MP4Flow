@@ -67,7 +67,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
       const strings = await readFile(new URL(`../../AppResources/${resourceLocale}.lproj/Localizable.strings`, import.meta.url), 'utf8');
       const installerLabel = strings.match(/^"一键安装依赖" = "([^"]+)";$/m)?.[1];
       assert.ok(installerLabel);
-      const readmeName = language.id === 'en' ? 'README.md' : `README.${language.id === 'zh' ? 'zh-CN' : language.id}.md`;
+      const readmeName = language.id === 'en' ? 'README.md' : `docs/readme/README.${language.id === 'zh' ? 'zh-CN' : language.id}.md`;
       const readme = await readFile(new URL(`../../${readmeName}`, import.meta.url), 'utf8');
       for (const guide of [setup, fallback, readme]) {
         assert.ok(guide?.includes(copy.installWithHomebrew));
@@ -159,7 +159,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
     assert.ok(legacyEnglish.includes('id="hero-app-screen" src="../assets/screens/mp4flow-v150-queue-en-720.webp"'));
     assert.ok(legacyEnglish.includes('href="../zh/" lang="zh-CN"'));
     const readme = await readFile(new URL('../../README.md', import.meta.url), 'utf8');
-    const chineseReadme = await readFile(new URL('../../README.zh-CN.md', import.meta.url), 'utf8');
+    const chineseReadme = await readFile(new URL('../../docs/readme/README.zh-CN.md', import.meta.url), 'utf8');
     assert.ok(readme.includes('[Website](https://ixiehao.github.io/MP4Flow/)'));
     assert.ok(chineseReadme.includes('[官方网站](https://ixiehao.github.io/MP4Flow/zh/)'));
   });
@@ -305,7 +305,8 @@ test('seven READMEs cover all ten features and use current App action names', as
   const catalogs = await readCatalogs();
   for (const language of languages) {
     const suffix = language.id === 'en' ? '' : `.${language.id === 'zh' ? 'zh-CN' : language.id}`;
-    const readme = await readFile(new URL(`../../README${suffix}.md`, import.meta.url), 'utf8');
+    const readmeURL = new URL(language.id === 'en' ? '../../README.md' : `../../docs/readme/README${suffix}.md`, import.meta.url);
+    const readme = await readFile(readmeURL, 'utf8');
     const resource = language.id === 'zh' ? 'zh-Hans' : language.id;
     const app = await readFile(new URL(`../../AppResources/${resource}.lproj/Localizable.strings`, import.meta.url), 'utf8');
     const label = key => app.match(new RegExp(`"${key}"\\s*=\\s*"([^"]+)";`))[1];
@@ -320,12 +321,12 @@ test('seven READMEs cover all ten features and use current App action names', as
     assert.match(readme, /HDR/);
     assert.ok((readme.match(/https:\/\/github\.com\/ixiehao\/MP4Flow\/releases\/latest/g) ?? []).length >= 2, language.id);
     assert.doesNotMatch(readme, /releases\/download\/v\d/);
-    const paths = [...readme.matchAll(/<img src="(website\/assets\/screens\/[^"]+)" alt="[^"]+" width="(\d+)"/g)];
+    const paths = [...readme.matchAll(/<img src="([^"]*website\/assets\/screens\/[^"]+)" alt="[^"]+" width="(\d+)"/g)];
     assert.equal(paths.length, 6);
     for (const [, image, width] of paths) {
       assert.match(image, new RegExp(`-${language.id}-\\d+\\.webp$`));
       assert.ok(Number(width) <= 790);
-      assert.ok(await stat(new URL('../../' + image, import.meta.url)));
+      assert.ok(await stat(new URL(image, readmeURL)));
     }
     assert.match(readme, /https:\/\/mango\.blender\.org\//);
     assert.match(readme, /https:\/\/creativecommons\.org\/licenses\/by\/3\.0\//);

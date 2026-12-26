@@ -17,4 +17,4 @@
 
 ## リリース要件
 
-公開配布の前に、Developer ID Application 証明書でビルドし、ネストしたコードをすべて署名し、DMG を公証し、公証チケットをステープルし、クリーンな Mac で Gatekeeper の動作を確認してください。完全なリリースゲートは [docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md) を参照してください。
+公開配布の前に、Developer ID Application 証明書でビルドし、ネストしたコードをすべて署名し、DMG を公証し、公証チケットをステープルし、クリーンな Mac で Gatekeeper の動作を確認してください。完全なリリースゲートは [docs/RELEASE-CHECKLIST.md](../RELEASE-CHECKLIST.md) を参照してください。

@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: Installation, FFmpeg, and usage help / インストール、FFmpeg、使い方 / 安装、依赖与使用帮助
-    url: https://github.com/ixiehao/MP4Flow/blob/main/SUPPORT.md
+    url: https://github.com/ixiehao/MP4Flow/blob/main/docs/SUPPORT.md
     about: Check supported macOS versions, FFmpeg setup, and safe diagnostic details before opening an issue. / Issue を作成する前に、対応 macOS、FFmpeg の設定、安全な診断情報を確認してください。
   - name: Security vulnerability / セキュリティ脆弱性 / 安全漏洞
     url: https://github.com/ixiehao/MP4Flow/security/policy

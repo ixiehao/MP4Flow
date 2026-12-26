@@ -6,11 +6,11 @@ MP4Flow は、ユーザーが用意した FFmpeg インストールを呼び出�
 
 ## MediaPlayback
 
-MP4Flow は動画の再生位置を操作するために MediaPlayback を使用しています。MIT ライセンスは、アプリのライセンスと謝辞、および[ソース](Vendor/MediaPlayback/LICENSE)に含まれています。
+MP4Flow は動画の再生位置を操作するために MediaPlayback を使用しています。MIT ライセンスは、アプリのライセンスと謝辞、および[ソース](../../Vendor/MediaPlayback/LICENSE)に含まれています。
 
 ## Tabler Icons Outline
 
-MP4Flow は、MIT License の下で提供される [`tabler/tabler-icons` v3.49.0](https://github.com/tabler/tabler-icons/tree/v3.49.0) の Tabler Icons Outline SVG から、選択した一部を使用しています。同梱するソースファイルと完全な帰属表示は [AppResources/ASSET_NOTICES.md](AppResources/ASSET_NOTICES.md) にあります。
+MP4Flow は、MIT License の下で提供される [`tabler/tabler-icons` v3.49.0](https://github.com/tabler/tabler-icons/tree/v3.49.0) の Tabler Icons Outline SVG から、選択した一部を使用しています。同梱するソースファイルと完全な帰属表示は [AppResources/ASSET_NOTICES.md](../../AppResources/ASSET_NOTICES.md) にあります。
 
 ## メディアの権利とブランド
 
@@ -22,4 +22,4 @@ Apple、macOS、Homebrew、FFmpeg、GitHub などの名称は、各所有者の�
 
 公開スクリーンショットとソーシャル画像には *Tears of Steel* (2012) を使用しています。
 (CC) Blender Foundation | [mango.blender.org](https://mango.blender.org/) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。
-映画の一部を編集し、画面写真は端の切り取り・縮小をしています。[素材と撮影記録](docs/MEDIA-CREDITS.md)。
+映画の一部を編集し、画面写真は端の切り取り・縮小をしています。[素材と撮影記録](../MEDIA-CREDITS.md)。

@@ -1,6 +1,6 @@
 # MP4Flow
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](README.md) · [简体中文](docs/readme/README.zh-CN.md) · [Français](docs/readme/README.fr.md) · [Русский](docs/readme/README.ru.md) · [Español](docs/readme/README.es.md) · [日本語](docs/readme/README.ja.md) · [한국어](docs/readme/README.ko.md)
 
 <p align="center"><img src="docs/promotion/mp4flow-overview-en.webp" width="790" alt="MP4Flow — Convert videos to MP4, trim, crop and merge clips."></p>
 
@@ -86,4 +86,4 @@ Experimental enhancement requires Apple silicon, macOS 27+, and a scale supporte
 
 By [ixiehao](https://github.com/ixiehao) · [MIT License](LICENSE). Uses native macOS fonts and [Tabler Icons Outline](https://github.com/tabler/tabler-icons) ([MIT notice](AppResources/ASSET_NOTICES.md)). FFmpeg is installed separately; its license depends on the build.
 
-[Build from source](docs/DEVELOPMENT.md) · [Contribute](CONTRIBUTING.md) · [Privacy](PRIVACY.md) · [Third-party notices](NOTICE.md)
+[Build from source](docs/DEVELOPMENT.md) · [Contribute](docs/CONTRIBUTING.md) · [Privacy](docs/legal/PRIVACY.md) · [Third-party notices](docs/legal/NOTICE.md)

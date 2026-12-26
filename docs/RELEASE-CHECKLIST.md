@@ -5,7 +5,7 @@ Use this checklist for each public MP4Flow release. It is a release gate, not a 
 ## Repository and disclosure
 
 - [x] Create the canonical GitHub repository and replace the clone URL in all seven README files.
-- [ ] Enable GitHub Private Vulnerability Reporting and replace the reporting instruction in [SECURITY.md](../SECURITY.md) with the repository's private reporting link.
+- [ ] Enable GitHub Private Vulnerability Reporting and replace the reporting instruction in [SECURITY.md](SECURITY.md) with the repository's private reporting link.
 - [ ] Confirm the repository description, topics, licence, default branch protection, and release notes follow [GITHUB_METADATA.md](GITHUB_METADATA.md).
 - [ ] Confirm the repository homepage, seven-language README download links, issue chooser, and social preview still point to the current official project surfaces.
 - [ ] Confirm the latest Release has a human-readable title, concise English, Simplified Chinese, Japanese and Korean user-facing notes, a DMG with its actual signing/notarization status disclosed, and a matching SHA-256 file.
@@ -14,7 +14,7 @@ Use this checklist for each public MP4Flow release. It is a release gate, not a 
 
 ## Privacy and security
 
-- [ ] Re-read [PRIVACY.md](../PRIVACY.md) against the release code. Update it before adding telemetry, updates, account features, a network client, persistence, or bundled tools.
+- [ ] Re-read [PRIVACY.md](legal/PRIVACY.md) against the release code. Update it before adding telemetry, updates, account features, a network client, persistence, or bundled tools.
 - [ ] Verify all FFmpeg and ffprobe invocations use argument arrays, `-nostdin`, and the documented executable locations. Do not add shell interpolation for file paths.
 - [ ] Test conversion, cancellation, lossless merge, compatible merge, and a denied output folder. Confirm source files remain unchanged and ordinary failures remove `.partial.mp4` files.
 - [ ] Test files with spaces, quotes, Unicode, long names, and line breaks. Lossless Merge must reject line-break filenames; normal conversion must not use a shell.
@@ -27,7 +27,7 @@ Use this checklist for each public MP4Flow release. It is a release gate, not a 
 
 ## Licences, copyright, and content
 
-- [ ] Review [LICENSE](../LICENSE), [NOTICE.md](../NOTICE.md), and [AppResources/ASSET_NOTICES.md](../AppResources/ASSET_NOTICES.md) for the assets included in the app bundle.
+- [ ] Review [LICENSE](../LICENSE), [NOTICE.md](legal/NOTICE.md), and [AppResources/ASSET_NOTICES.md](../AppResources/ASSET_NOTICES.md) for the assets included in the app bundle.
 - [ ] Confirm the shipped release does not contain FFmpeg or another binary that changes the project's dependency or licence obligations. If a tool is later bundled, perform a separate licence and source-offer review.
 - [ ] Keep dated provenance records for `AppIcon.icns`, screenshots, the DMG background, the social preview, and every new asset. Obtain permission before using third-party names, logos, screenshots, audio, or video.
 - [ ] Do not present the app as granting rights to convert or distribute copyrighted content. Test only with media you are authorised to use.
@@ -43,7 +43,7 @@ Use this checklist for each public MP4Flow release. It is a release gate, not a 
 
 ## Release notes and support
 
-- [ ] Add an accurate dated section to [CHANGELOG.md](../CHANGELOG.md), including known limitations and upgrade notes.
+- [ ] Add an accurate dated section to [CHANGELOG.md](CHANGELOG.md), including known limitations and upgrade notes.
 - [ ] Attach the verified final DMG and matching checksum to the GitHub release, with accurate ad-hoc or Developer ID/notarization details.
 - [ ] Verify all README links, localized screenshots, support guidance, privacy policy, notices, and security reporting link after publishing.
 - [ ] Keep a private release record with macOS version, Xcode/Swift version, FFmpeg version used for tests, signing identity, notarization submission ID, checksum, and validation results. Do not publish sensitive identifiers.

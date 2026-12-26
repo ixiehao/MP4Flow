@@ -1,8 +1,8 @@
 # MP4Flow
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
+[English](../../README.md) · [简体中文](README.zh-CN.md) · [Français](README.fr.md) · [Русский](README.ru.md) · [Español](README.es.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-<p align="center"><img src="docs/promotion/mp4flow-overview-ru.webp" width="790" alt="MP4Flow — Конвертация в MP4. Простой монтаж. Пакетная конвертация, обрезка, кадрирование и объединение."></p>
+<p align="center"><img src="../promotion/mp4flow-overview-ru.webp" width="790" alt="MP4Flow — Конвертация в MP4. Простой монтаж. Пакетная конвертация, обрезка, кадрирование и объединение."></p>
 
 **Лёгкое и удобное приложение для монтажа и конвертации видео на macOS.** Вырезайте несколько отрезков, объединяйте видео и настраивайте изображение на своём Mac. Бесплатное нативное приложение с открытым кодом. Каждый установщик занимает менее 4 МБ. FFmpeg и ffprobe устанавливаются отдельно.
 
@@ -10,7 +10,7 @@
 
 **Требования:** macOS 13+ · Mac с Apple Silicon или Intel · FFmpeg и ffprobe (установка ниже).
 
-<img src="website/assets/screens/mp4flow-v150-queue-ru-1120.webp" alt="MP4Flow на русском: фрагменты Tears of Steel в очереди конвертации" width="790" />
+<img src="../../website/assets/screens/mp4flow-v150-queue-ru-1120.webp" alt="MP4Flow на русском: фрагменты Tears of Steel в очереди конвертации" width="790" />
 
 ## Основные возможности
 
@@ -53,15 +53,15 @@
 
 | **Обрезка** | **Кадрирование** |
 | :---: | :---: |
-| <img src="website/assets/screens/mp4flow-v150-trim-ru-840.webp" alt="Обрезка — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-crop-ru-840.webp" alt="Кадрирование — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v150-trim-ru-840.webp" alt="Обрезка — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-crop-ru-840.webp" alt="Кадрирование — MP4Flow · Tears of Steel" width="405" /> |
 | **Коррекция пропорций** | **Яркость и шумоподавление** |
-| <img src="website/assets/screens/mp4flow-v150-aspect-ru-840.webp" alt="Коррекция пропорций — MP4Flow · Tears of Steel" width="405" /> | <img src="website/assets/screens/mp4flow-v150-adjust-ru-840.webp" alt="Яркость и шумоподавление — MP4Flow · Tears of Steel" width="405" /> |
+| <img src="../../website/assets/screens/mp4flow-v150-aspect-ru-840.webp" alt="Коррекция пропорций — MP4Flow · Tears of Steel" width="405" /> | <img src="../../website/assets/screens/mp4flow-v150-adjust-ru-840.webp" alt="Яркость и шумоподавление — MP4Flow · Tears of Steel" width="405" /> |
 
 **Настройки экспорта**
 
-<img src="website/assets/screens/mp4flow-v161-export-ru-960.webp" alt="Настройки экспорта — MP4Flow" width="620" />
+<img src="../../website/assets/screens/mp4flow-v161-export-ru-960.webp" alt="Настройки экспорта — MP4Flow" width="620" />
 
-Демонстрационный материал: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Фрагменты изменены; скриншоты обрезаны и уменьшены. [Об источниках](docs/MEDIA-CREDITS.md).
+Демонстрационный материал: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Foundation | mango.blender.org · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Фрагменты изменены; скриншоты обрезаны и уменьшены. [Об источниках](../MEDIA-CREDITS.md).
 
 ## Нужна помощь?
 
@@ -84,6 +84,6 @@ MP4Flow пропускает обложки и по умолчанию сохр�
 
 ## Открытый код и лицензии
 
-Разработчик: [ixiehao](https://github.com/ixiehao) · [Лицензия MIT](LICENSE). Используются системные шрифты macOS и [Tabler Icons Outline](https://github.com/tabler/tabler-icons) ([условия MIT](AppResources/ASSET_NOTICES.md)). FFmpeg устанавливается отдельно; его лицензия зависит от сборки.
+Разработчик: [ixiehao](https://github.com/ixiehao) · [Лицензия MIT](../../LICENSE). Используются системные шрифты macOS и [Tabler Icons Outline](https://github.com/tabler/tabler-icons) ([условия MIT](../../AppResources/ASSET_NOTICES.md)). FFmpeg устанавливается отдельно; его лицензия зависит от сборки.
 
-[Сборка из исходников](docs/DEVELOPMENT.md) · [Участие в разработке](CONTRIBUTING.md) · [Конфиденциальность](PRIVACY.md) · [Сторонние компоненты](NOTICE.md)
+[Сборка из исходников](../DEVELOPMENT.md) · [Участие в разработке](../CONTRIBUTING.md) · [Конфиденциальность](../legal/PRIVACY.md) · [Сторонние компоненты](../legal/NOTICE.md)
