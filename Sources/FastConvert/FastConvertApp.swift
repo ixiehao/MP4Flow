@@ -1578,7 +1578,9 @@ private struct TrimEditor: View {
     @State private var endText = "00:00:00.000"
     @StateObject private var playback = TrimPlayback()
     @State private var loadError: String?
-    @State private var isApplyingFrameStep = false
+    /// Set while the code (not the user) rewrites the range, so the text fields
+    /// do not bounce the new value back through their live parser.
+    @State private var isApplyingProgrammaticRange = false
     @State private var inspectionTask: Task<Void, Never>?
 
     @State private var showsSegments = false
@@ -1612,7 +1614,7 @@ private struct TrimEditor: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 220)
 
-                    trimTransport()
+                    trimTransport(boundary: rangeBoundaryActions)
                     singleRangeControls
                 }
             } else if let loadError {
@@ -1713,10 +1715,12 @@ private struct TrimEditor: View {
             .help(enablesWheel ? L10n.text("在预览画面上滚动以定位，按住 Option 可微调。") : "")
     }
 
-    private func trimTransport(timeline: SegmentedClip? = nil) -> some View {
+    private func trimTransport(timeline: SegmentedClip? = nil,
+                               boundary: TrimBoundaryActions? = nil) -> some View {
         CropPlaybackControls(player: playback.player, duration: playback.duration, timeline: timeline,
                              trim: TrimTransport(position: playback.position, isPlaying: playback.isPlaying,
-                                                 seek: seekTransport, toggle: playback.togglePlayback))
+                                                 seek: seekTransport, toggle: playback.togglePlayback,
+                                                 boundary: boundary))
     }
 
     private func multipleSegmentControls(_ draft: SegmentedClip) -> some View {
@@ -1811,7 +1815,7 @@ private struct TrimEditor: View {
                 .background(BrandColor.surface, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 .overlay { RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(BrandColor.selectStroke, lineWidth: 1) }
                 .onChange(of: text.wrappedValue) { _ in
-                    if !isApplyingFrameStep { submit(true) }
+                    if !isApplyingProgrammaticRange { submit(true) }
                 }
                 .onSubmit { submit(false) }
             EditorFrameStepButton(title: "+5", label: "前进 5 帧", isEnabled: canStepForward, action: stepForward)
@@ -1892,6 +1896,30 @@ private struct TrimEditor: View {
     private func stepEndBack() { applyFrameStep(toStart: false, frameOffset: -frameStepCount) }
     private func stepEndForward() { applyFrameStep(toStart: false, frameOffset: frameStepCount) }
 
+    /// Single-range mode: the playhead is the source of truth for both edges, so
+    /// the transport offers “设为段首 / 设为段尾” and the range follows the frame
+    /// the user is looking at.
+    private var rangeBoundaryActions: TrimBoundaryActions {
+        let range = ClipRange(start: start, end: end)
+        return TrimBoundaryActions(
+            canSetStart: range.canMoveBoundary(.start, to: playhead, duration: duration, minimumLength: minimumClipDuration),
+            canSetEnd: range.canMoveBoundary(.end, to: playhead, duration: duration, minimumLength: minimumClipDuration),
+            setStart: { moveRangeBoundary(.start) },
+            setEnd: { moveRangeBoundary(.end) })
+    }
+
+    private func moveRangeBoundary(_ edge: TrimBoundaryEdge) {
+        let range = ClipRange(start: start, end: end)
+        guard let moved = range.movingBoundary(edge, to: playhead, duration: duration,
+                                               minimumLength: minimumClipDuration) else { return }
+        isApplyingProgrammaticRange = true
+        start = moved.start
+        end = moved.end
+        startText = trimTimeText(moved.start)
+        endText = trimTimeText(moved.end)
+        DispatchQueue.main.async { isApplyingProgrammaticRange = false }
+    }
+
     private func applyFrameStep(toStart: Bool, frameOffset: Int) {
         let value = toStart ? start : end
         let lower = toStart ? 0 : min(duration, start + minimumClipDuration)
@@ -1899,7 +1927,7 @@ private struct TrimEditor: View {
         let stepped = steppedFrameTime(from: value, frameOffset: frameOffset, lower: lower, upper: upper)
         guard abs(stepped - value) > frameDuration / 1_000 else { return }
 
-        isApplyingFrameStep = true
+        isApplyingProgrammaticRange = true
         if toStart {
             start = stepped
             startText = trimTimeText(stepped)
@@ -1908,7 +1936,7 @@ private struct TrimEditor: View {
             endText = trimTimeText(stepped)
         }
         seek(to: stepped)
-        DispatchQueue.main.async { isApplyingFrameStep = false }
+        DispatchQueue.main.async { isApplyingProgrammaticRange = false }
     }
 
     private func canStep(_ value: Double, frameOffset: Int, lower: Double, upper: Double) -> Bool {
@@ -2614,6 +2642,16 @@ private struct TrimTransport {
     let isPlaying: Bool
     let seek: (Double) -> Void
     let toggle: () -> Void
+    /// Present only in single-range editing, where the playhead can be pushed
+    /// onto either edge of the kept range.
+    var boundary: TrimBoundaryActions? = nil
+}
+
+struct TrimBoundaryActions {
+    let canSetStart: Bool
+    let canSetEnd: Bool
+    let setStart: () -> Void
+    let setEnd: () -> Void
 }
 
 private struct CropPlaybackControls: View {
@@ -2634,7 +2672,7 @@ private struct CropPlaybackControls: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: trim?.boundary == nil ? 12 : 8) {
             transportButton(icon: .playerSkipBack, title: "后退 5 秒") { move(by: -5) }
             transportButton(icon: isPlaying ? .playerPause : .playerPlay, title: isPlaying ? "暂停" : "播放") { togglePlayback() }
             transportButton(icon: .playerSkipForward, title: "前进 5 秒") { move(by: 5) }
@@ -2643,6 +2681,12 @@ private struct CropPlaybackControls: View {
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(BrandColor.textSecondary)
                 .frame(width: duration >= 3_600 ? 60 : 48, alignment: .trailing)
+            if let boundary = trim?.boundary {
+                // The pair sits against the playhead timecode: scrub, then push
+                // that exact frame onto either edge of the kept range.
+                boundaryButton(.start, isEnabled: boundary.canSetStart, action: boundary.setStart)
+                boundaryButton(.end, isEnabled: boundary.canSetEnd, action: boundary.setEnd)
+            }
             if trim != nil {
                 TrimPlayheadSlider(selection: timeline, value: currentTime, duration: duration, seek: seek)
                     .frame(maxWidth: .infinity)
@@ -2696,6 +2740,18 @@ private struct CropPlaybackControls: View {
         .buttonStyle(.plain)
         .help(L10n.text(title))
         .accessibilityLabel(L10n.text(title))
+    }
+
+    private func boundaryButton(_ edge: TrimBoundaryEdge, isEnabled: Bool,
+                               action: @escaping () -> Void) -> some View {
+        Button(edge.title, action: action)
+            .buttonStyle(EditorActionButtonStyle(primary: false, height: 24, horizontalPadding: 8,
+                                                 font: AppFont.captionMedium))
+            .fixedSize()
+            .disabled(!isEnabled)
+            .help(edge.actionLabel)
+            .accessibilityLabel(edge.actionLabel)
+            .accessibilityIdentifier("trim.boundary.\(edge == .start ? "start" : "end")")
     }
 
     private func attachPlayback(to player: AVPlayer?) {

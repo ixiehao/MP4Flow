@@ -539,6 +539,10 @@
 "切点时间" = "Cut time";
 "添加切点" = "Add Cut";
 "预览保留片段" = "Preview Kept Segments";
+"设为段首" = "Set Start";
+"设为段尾" = "Set End";
+"把播放点设为段首" = "Set the playhead as the start";
+"把播放点设为段尾" = "Set the playhead as the end";
 "返回编辑" = "Back to Editing";
 "应用剪辑" = "Apply Edits";
 "正在预览保留片段。" = "Previewing kept segments.";
