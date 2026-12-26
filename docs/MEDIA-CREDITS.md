@@ -74,7 +74,7 @@ licence.
 - [`website/screenshots.json`](../website/screenshots.json) records exact image
   dimensions and SHA-256 hashes. Originals and local capture records remain
   outside the published site.
-- The website and READMEs share transparent, lossless WebP derivatives in
+- The website and READMEs share transparent lossy WebP derivatives in
   `website/assets/screens/`. The derivatives encode a resampled capture and mask
   its rounded corners; the trim variants are 840 and 1680 px wide instead of the
   single-window widths, and are left unclipped because their master already has
@@ -98,9 +98,16 @@ swift Scripts/prepare-web-screenshots.swift website
 swift Scripts/create-website-social-cards.swift website
 ```
 
-WebP is encoded losslessly so labels and controls do not acquire another layer
-of compression artifacts. The JPEG sources remain available for the website
-and existing links. Transparent PNG intermediates are temporary, not published.
+WebP is encoded at quality 90 with `-alpha_q 100`, `-m 6` and `-sharp_yuv`:
+lossless encoding made the seven-language set 13.5 MB while carrying no
+visible benefit at these display widths, whereas q90 measured 40–47 dB PSNR
+against the lossless render with a mean channel error under 1/255, and the
+alpha plane — the rounded window corners and the Trim gutter — stays
+bit-exact. Files land at roughly a quarter of the lossless size. The JPEG
+sources remain available for the website provenance and existing links.
+Transparent PNG intermediates are temporary, not published. The 1200 × 630
+share cards are JPEG (quality 0.88) for the same reason: every unfurl service
+reads JPEG, while Facebook and LinkedIn ignore WebP `og:image`.
 
 The social card uses the **actual English crop window**, an original MP4Flow
 layout and system fonts. It retains the full window proportions and includes

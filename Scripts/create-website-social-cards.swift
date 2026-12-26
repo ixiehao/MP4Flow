@@ -65,8 +65,13 @@ for locale in locales {
          bounds: CGRect(x: 64, y: 39, width: 1072, height: 23), size: 15, weight: .medium, color: detailColor)
 
     NSGraphicsContext.restoreGraphicsState()
-    let file = assets.appendingPathComponent("share-\(id).png")
-    let destination = CGImageDestinationCreateWithURL(file as CFURL, UTType.png.identifier as CFString, 1, nil)!
-    CGImageDestinationAddImage(destination, context.makeImage()!, nil)
+    // JPEG rather than PNG: the card is an opaque 1200 × 630 gradient with a
+    // screenshot inset, so PNG-24 cost ~380 KB while the same pixels fit in
+    // ~80 KB at quality 0.88. Every unfurl service reads JPEG, whereas several
+    // (Facebook, LinkedIn) ignore WebP.
+    let file = assets.appendingPathComponent("share-\(id).jpg")
+    let destination = CGImageDestinationCreateWithURL(file as CFURL, UTType.jpeg.identifier as CFString, 1, nil)!
+    CGImageDestinationAddImage(destination, context.makeImage()!,
+        [kCGImageDestinationLossyCompressionQuality: 0.88] as CFDictionary)
     guard CGImageDestinationFinalize(destination) else { fatalError("Could not write \(file.lastPathComponent)") }
 }

@@ -91,7 +91,7 @@ test('seven canonical pages are complete, crawlable and use matching real screen
       assert.match(copy.downloadNote, /FFmpeg.*ffprobe/);
       assert.equal(schema.mainEntityOfPage, schema.url);
       assert.equal(schema.softwareRequirements, 'FFmpeg; ffprobe');
-      assert.equal(schema.image, `${siteURL}assets/mp4flow-app-icon.png`);
+      assert.equal(schema.image, `${siteURL}assets/mp4flow-app-icon.webp`);
       assert.equal(schema.screenshot.contentUrl, `${siteURL}assets/screens/mp4flow-v150-queue-${language.id}-1120.webp`);
       assert.equal(schema.screenshot.isBasedOn.license, 'https://creativecommons.org/licenses/by/3.0/');
       assert.equal(schema.screenshot.inLanguage, language.locale);
@@ -267,23 +267,31 @@ test('builder refuses output paths outside its dedicated build directories', asy
 
 async function checkShareImage(output, html, id) {
   const image = shareImagePath(id);
-  const png = await readFile(path.join(output, image));
-  assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-  assert.equal(png.readUInt32BE(16), 1200);
-  assert.equal(png.readUInt32BE(20), 630);
-  assert.ok(png.length < 500 * 1024, 'allow detailed PNG share cards within a bounded size');
+  const jpeg = await readFile(path.join(output, image));
+  assert.equal(jpeg.subarray(0, 3).toString('hex'), 'ffd8ff', 'share cards are JPEG so every unfurler reads them');
+  let frame = null;
+  for (let offset = 2; offset + 8 < jpeg.length;) {
+    assert.equal(jpeg[offset++], 0xff);
+    const marker = jpeg[offset++];
+    const length = jpeg.readUInt16BE(offset);
+    if ([0xc0, 0xc1, 0xc2].includes(marker)) { frame = { height: jpeg.readUInt16BE(offset + 3), width: jpeg.readUInt16BE(offset + 5) }; break; }
+    offset += length;
+  }
+  assert.deepEqual(frame, { width: 1200, height: 630 });
+  assert.ok(jpeg.length < 160 * 1024, 'keep the share card inside a single-fetch budget');
   for (const [attribute, name] of [['property', 'og:image'], ['name', 'twitter:image']]) {
     assert.ok(html.includes(`<meta ${attribute}="${name}" content="${siteURL}${image}"`));
   }
-  assert.ok(html.includes('property="og:image:type" content="image/png"'));
+  assert.ok(html.includes('property="og:image:type" content="image/jpeg"'));
   assert.ok(html.includes('property="og:image:width" content="1200"'));
   assert.ok(html.includes('property="og:image:height" content="630"'));
 }
 
-test('shared responsive screenshots are lossless transparent WebP assets with verified provenance', async () => {
+test('shared responsive screenshots are compact lossy WebP assets with verified provenance', async () => {
   const optimized = JSON.parse(await readFile(new URL('../../website/web-images.json', import.meta.url)));
   const originals = JSON.parse(await readFile(new URL('../../website/screenshots.json', import.meta.url))).screenshots;
   assert.deepEqual(Object.keys(optimized).sort(), Object.keys(originals).sort());
+  let total = 0;
   for (const [kind, localized] of Object.entries(optimized)) {
     assert.deepEqual(Object.keys(localized).sort(), languages.map(x => x.id).sort());
     for (const { id } of languages) {
@@ -293,20 +301,26 @@ test('shared responsive screenshots are lossless transparent WebP assets with ve
       assert.ok(shot.standard.width < shot.large.width && shot.large.width < original.width);
       for (const variant of [shot.standard, shot.large]) {
         const bytes = await readFile(new URL('../../website/' + variant.src, import.meta.url));
+        total += bytes.length;
         assert.equal(bytes.length, variant.bytes);
         assert.equal(createHash('sha256').update(bytes).digest('hex'), variant.sha256);
         assert.equal(bytes.toString('ascii', 0, 4), 'RIFF');
         assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
-        assert.equal(bytes.toString('ascii', 12, 16), 'VP8L');
-        assert.equal(bytes[20], 0x2f);
-        const frame = bytes.readUInt32LE(21);
-        assert.equal((frame & 0x3fff) + 1, variant.width);
-        assert.equal(((frame >>> 14) & 0x3fff) + 1, variant.height);
-        assert.equal((frame >>> 28) & 1, 1, 'corners must use transparency');
+        // Lossy WebP keeps a VP8X header so it can carry the VP8L/VP8 payload
+        // plus the ALPH chunk that holds the rounded window mask and the Trim
+        // gutter. A plain VP8L here would mean someone re-encoded losslessly.
+        assert.equal(bytes.toString('ascii', 12, 16), 'VP8X');
+        assert.equal(bytes.subarray(30, 34).toString(), 'ALPH', 'corners must use transparency');
+        assert.equal(Boolean(bytes[20] & 0x10), true, 'alpha flag must be set');
+        assert.equal(bytes.readUIntLE(24, 3) + 1, variant.width);
+        assert.equal(bytes.readUIntLE(27, 3) + 1, variant.height);
         assert.equal(variant.height, Math.round(original.height * variant.width / original.width));
+        assert.ok(bytes.length < 120 * 1024, 'keep each responsive variant lightweight');
       }
     }
   }
+  // The whole seven-language, two-variant set must stay inside one mobile budget.
+  assert.ok(total < 3.6 * 1024 * 1024, `screenshot payload grew to ${Math.round(total / 1024)} KB`);
 });
 
 test('web navigation uses lightweight, unchanged icons embedded in the App artwork', async () => {
