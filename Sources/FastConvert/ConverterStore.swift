@@ -307,16 +307,18 @@ final class ConverterStore: ObservableObject {
         queueRecovery?.schedule()
     }
 
-    func start() {
-        guard !isBusy else { return }
+    @discardableResult
+    func start() -> Bool {
+        guard !isBusy else { return false }
         let pendingIDs = items.compactMap { if case .waiting = $0.state { return $0.id }; return nil }
-        guard !pendingIDs.isEmpty, let binary = requireMediaTools() else { return }
+        guard !pendingIDs.isEmpty, let binary = requireMediaTools() else { return false }
         if case .restored? = recoveryNotice { recoveryNotice = nil }
         ffmpegURL = binary; cancellationRequested = false; isVerifyingMerge = false; queueIDs = Set(pendingIDs); isRunning = true; overallProgress = 0
         // Thumbnail extraction is useful for review, but it decodes video and
         // competes with FFmpeg for CPU, I/O, and hardware-decoder resources.
         presentationQueue.isSuspended = true
         Task { await convertQueue(ids: pendingIDs) }
+        return true
     }
 
 

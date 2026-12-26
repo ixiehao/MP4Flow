@@ -55,12 +55,57 @@ enum DependencyToolResolver {
 final class DependencyHealthMonitor: ObservableObject {
     @Published private(set) var report = DependencyHealthReport.checking
     @Published private(set) var isChecking = false
+    @Published private(set) var isInstalling = false
+    @Published private(set) var installOutcome: DependencyInstaller.Outcome?
 
+    private let toolDirectories: [URL]
+    private let brewCandidates: [URL]
+    private var latestRequest = DependencyHealthRequest(outputDirectory: nil, sourceDirectories: [])
     private var refreshTask: Task<Void, Never>?
     private var cachedTools: DependencyHealthReport?
     private var toolProbeTask: Task<DependencyHealthReport, Never>?
 
+    init(toolDirectories: [URL] = DependencyToolResolver.defaultDirectories,
+         brewCandidates: [URL] = DependencyInstaller.brewCandidates) {
+        self.toolDirectories = toolDirectories
+        self.brewCandidates = brewCandidates
+    }
+
+    /// Folder checks may reuse validated executables. A forced tool check
+    /// invalidates them immediately, even while the previous report is visible.
+    var hasVerifiedTools: Bool {
+        !isInstalling && cachedTools?.toolsReady == true
+    }
+
+    var canContinueConversion: Bool {
+        !isChecking && hasVerifiedTools
+    }
+
+    func install() {
+        guard !isInstalling, !isChecking, report.needsFFmpegInstall else { return }
+        installOutcome = nil
+        isInstalling = true
+        let damagedFFmpeg = report.ffmpeg.path
+        let candidates = brewCandidates
+        Task { [weak self] in
+            let outcome = await DependencyInstaller.install(damagedFFmpeg: damagedFFmpeg, candidates: candidates)
+            guard let self else { return }
+            installOutcome = outcome
+            isInstalling = false
+            refresh(outputDirectory: latestRequest.outputDirectory,
+                    sourceDirectories: latestRequest.sourceDirectories, forceToolCheck: true)
+        }
+    }
+
+    func clearInstallOutcome() {
+        installOutcome = nil
+    }
+
     func refresh(outputDirectory: URL?, sourceDirectories: [URL], forceToolCheck: Bool = false) {
+        let request = DependencyHealthRequest(outputDirectory: outputDirectory, sourceDirectories: sourceDirectories)
+        latestRequest = request
+        // Queue edits during installation are applied to the post-install check.
+        guard !isInstalling else { return }
         refreshTask?.cancel()
         isChecking = true
         if forceToolCheck {
@@ -69,10 +114,7 @@ final class DependencyHealthMonitor: ObservableObject {
             toolProbeTask = nil
         }
 
-        let request = DependencyHealthRequest(
-            outputDirectory: outputDirectory,
-            sourceDirectories: sourceDirectories
-        )
+        let directories = toolDirectories
         let previous = cachedTools
         if previous == nil && toolProbeTask == nil {
             // A shared in-flight probe prevents rapid queue edits from starting
@@ -80,7 +122,7 @@ final class DependencyHealthMonitor: ObservableObject {
             toolProbeTask = Task {
                 await DependencyHealthProbe.inspect(
                     DependencyHealthRequest(outputDirectory: nil, sourceDirectories: []),
-                    previous: nil
+                    previous: nil, directories: directories
                 )
             }
         }
@@ -99,9 +141,14 @@ final class DependencyHealthMonitor: ObservableObject {
                 return
             }
             guard !Task.isCancelled else { return }
-            let report = await DependencyHealthProbe.inspect(request, previous: tools)
+            let report = await DependencyHealthProbe.inspect(request, previous: tools, directories: directories)
             guard !Task.isCancelled else { return }
             self?.report = report
+            // A manual installation may have repaired both tools after an
+            // earlier failed attempt; do not present the old error as current.
+            if report.toolsReady, self?.installOutcome != .installed {
+                self?.installOutcome = nil
+            }
             self?.cachedTools = report
             self?.toolProbeTask = nil
             self?.isChecking = false
@@ -165,12 +212,13 @@ struct DependencyHealthReport: Sendable {
         return .ready
     }
 
+    var toolsReady: Bool { ffmpeg.level == .ready && ffprobe.level == .ready }
     var needsFFmpegInstall: Bool { ffmpeg.level == .failed || ffprobe.level == .failed }
 }
 
 private enum DependencyHealthProbe {
 
-    static func inspect(_ request: DependencyHealthRequest, previous: DependencyHealthReport?) async -> DependencyHealthReport {
+    static func inspect(_ request: DependencyHealthRequest, previous: DependencyHealthReport?, directories: [URL]) async -> DependencyHealthReport {
         let inspection = Task.detached(priority: .utility) {
             guard !Task.isCancelled else { return DependencyHealthReport.checking }
             let ffmpeg: ExecutableHealth
@@ -181,7 +229,7 @@ private enum DependencyHealthProbe {
                 ffprobe = previous.ffprobe
                 hardware = previous.videoToolbox
             } else {
-                let tools = DependencyToolResolver.resolve()
+                let tools = DependencyToolResolver.resolve(in: directories)
                 ffmpeg = await inspectExecutable(named: "ffmpeg", at: tools.ffmpeg)
                 guard !Task.isCancelled else { return DependencyHealthReport.checking }
                 ffprobe = await inspectExecutable(named: "ffprobe", at: tools.ffprobe)
@@ -389,6 +437,7 @@ struct DependencyHealthStatusBar: View {
     let openDetails: () -> Void
     let copyFFmpegInstallCommand: () -> Void
     let openHomebrewWebsite: () -> Void
+    let startConversion: (() -> Bool)?
     @Binding var isShowingDetails: Bool
 
     var body: some View {
@@ -416,7 +465,7 @@ struct DependencyHealthStatusBar: View {
                     .opacity(monitor.isChecking ? 0.45 : 1)
             }
             .buttonStyle(.plain)
-            .disabled(monitor.isChecking)
+            .disabled(monitor.isChecking || monitor.isInstalling)
             .help(L10n.text("重新检查"))
             .accessibilityLabel(L10n.text("重新检查"))
         }
@@ -432,13 +481,15 @@ struct DependencyHealthStatusBar: View {
                 monitor: monitor,
                 refresh: refresh,
                 copyFFmpegInstallCommand: copyFFmpegInstallCommand,
-                openHomebrewWebsite: openHomebrewWebsite
+                openHomebrewWebsite: openHomebrewWebsite,
+                startConversion: startConversion
             )
         }
     }
 
     private var compactSummary: String {
         let report = monitor.report
+        if monitor.isInstalling { return L10n.text("正在安装依赖…") }
         if monitor.isChecking { return L10n.text("正在检查转换环境…") }
         if report.ffmpeg.level == .failed { return L10n.text(report.ffmpeg.path == nil ? "需要安装 FFmpeg" : "FFmpeg 无法运行") }
         if report.ffprobe.level == .failed { return L10n.text(report.ffprobe.path == nil ? "FFprobe 不可用" : "FFprobe 无法运行") }
@@ -449,7 +500,7 @@ struct DependencyHealthStatusBar: View {
     }
 
     private var displayedLevel: DependencyHealthLevel {
-        monitor.isChecking ? .checking : monitor.report.overallLevel
+        monitor.isChecking || monitor.isInstalling ? .checking : monitor.report.overallLevel
     }
 
     private var backgroundColor: Color {
@@ -475,9 +526,10 @@ private struct DependencyHealthSheet: View {
     let refresh: () -> Void
     let copyFFmpegInstallCommand: () -> Void
     let openHomebrewWebsite: () -> Void
+    let startConversion: (() -> Bool)?
     @Environment(\.dismiss) private var dismiss
-    @State private var installing = false
-    @State private var installOutcome: DependencyInstaller.Outcome?
+    private var installing: Bool { monitor.isInstalling }
+    private var installOutcome: DependencyInstaller.Outcome? { monitor.installOutcome }
 
     private var installMessage: String? {
         switch installOutcome {
@@ -511,7 +563,7 @@ private struct DependencyHealthSheet: View {
                 }
                 Spacer()
                 Button {
-                    installOutcome = nil
+                    monitor.clearInstallOutcome()
                     refresh()
                 } label: {
                     HStack(spacing: 6) {
@@ -577,14 +629,7 @@ private struct DependencyHealthSheet: View {
             if monitor.report.needsFFmpegInstall {
                 HStack(spacing: 8) {
                     Button {
-                        installOutcome = nil
-                        installing = true
-                        Task {
-                            let outcome = await DependencyInstaller.install(damagedFFmpeg: monitor.report.ffmpeg.path)
-                            installOutcome = outcome
-                            if outcome == .installed { refresh() }
-                            installing = false
-                        }
+                        monitor.install()
                     } label: {
                         HStack(spacing: 8) {
                             if installing { ProgressView().controlSize(.small) }
@@ -627,14 +672,19 @@ private struct DependencyHealthSheet: View {
                         .buttonStyle(HealthSheetActionButtonStyle(primary: false))
                 }
                 Spacer()
-                Button(L10n.text("完成")) { dismiss() }
+                let canContinue = startConversion != nil && monitor.canContinueConversion
+                Button(L10n.text(installing ? "稍后再说" : "完成")) { dismiss() }
+                    .buttonStyle(HealthSheetActionButtonStyle(primary: !canContinue))
+                if let startConversion, canContinue {
+                    Button(L10n.text("开始转换")) {
+                        if startConversion() { dismiss() }
+                    }
                     .buttonStyle(HealthSheetActionButtonStyle(primary: true))
-                    .disabled(installing)
+                }
             }
         }
         .padding(22)
         .frame(width: 540)
-        .interactiveDismissDisabled(installing)
     }
 
     @ViewBuilder

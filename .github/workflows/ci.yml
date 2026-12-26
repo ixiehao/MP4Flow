@@ -52,7 +52,7 @@ jobs:
       - name: Install Intel synthetic-media test dependency
         if: matrix.arch == 'x86_64'
         run: |
-          # Use signed Intel archives with VideoToolbox support. /opt/local/bin
+          # Use MacPorts Intel packages with VideoToolbox support. /opt/local/bin
           # is already part of the App's normal dependency lookup.
           cd "$RUNNER_TEMP"
           package=MacPorts-2.12.7-26-Tahoe.pkg
@@ -64,7 +64,9 @@ jobs:
           sudo installer -pkg "$package" -target /
           mp4flow_media_bin=/opt/local/bin
           "$mp4flow_media_bin/port" info ffmpeg >/dev/null 2>&1 || sudo "$mp4flow_media_bin/port" -N sync
-          sudo "$mp4flow_media_bin/port" -N -b install ffmpeg
+          # Prefer signed binary archives, but allow MacPorts to build a
+          # dependency from source when its archive has not been published yet.
+          sudo "$mp4flow_media_bin/port" -N install ffmpeg
           "$mp4flow_media_bin/ffmpeg" -hide_banner -filters | grep -E '[[:space:]]transpose_vt[[:space:]]'
           "$mp4flow_media_bin/ffprobe" -version
           echo "$mp4flow_media_bin" >> "$GITHUB_PATH"
