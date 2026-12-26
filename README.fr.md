@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/promotion/mp4flow-overview-fr.webp" width="790" alt="MP4Flow — Convertissez en MP4. Montez facilement. Conversion par lots, découpe, recadrage et assemblage."></p>
 
-**Un outil de montage et de conversion vidéo léger et simple à utiliser sur macOS.** Découpez plusieurs passages, assemblez des vidéos et ajustez l’image sur votre Mac. App native, gratuite et open source. Chaque installateur pèse environ 3 Mo. FFmpeg et ffprobe s’installent séparément.
+**Un outil de montage et de conversion vidéo léger et simple à utiliser sur macOS.** Découpez plusieurs passages, assemblez des vidéos et ajustez l’image sur votre Mac. App native, gratuite et open source. Chaque installateur pèse moins de 4 Mo. FFmpeg et ffprobe s’installent séparément.
 
 [**Télécharger pour Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Site officiel](https://ixiehao.github.io/MP4Flow/fr/) · [Signaler un problème](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -26,6 +26,8 @@
 | **Correction du ratio** | Corrigez une image étirée avec aperçu en direct, ratios prédéfinis ou personnalisés. |
 | **Éclaircir l’image** | Réglez la luminosité et éclaircissez les ombres en douceur, avec aperçu en direct. |
 | **Réduire le bruit** | Atténuez le grain dans les scènes sombres. Activez une réduction légère du bruit au besoin. |
+
+[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) est un lecteur vidéo natif pour macOS, conçu pour parcourir les images avec précision. Son NextFramePlayerKit 0.2.2 alimente l’aperçu de découpe de MP4Flow.
 
 Dans la file, ouvrez **Modifier la vidéo** pour recadrer ou corriger le ratio. La luminosité et le bruit se règlent dans **Réglage de l’image**. Cliquez sur **Appliquer**, puis **Démarrer** pour exporter.
 

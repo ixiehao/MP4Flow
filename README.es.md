@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/promotion/mp4flow-overview-es.webp" width="790" alt="MP4Flow — Convierte a MP4. Edita con facilidad. Convierte por lotes, corta, recorta y une vídeos."></p>
 
-**Un editor y conversor de video ligero y fácil de usar para macOS.** Corta varios tramos, une videos y ajusta la imagen en tu Mac. App nativa, gratis y de código abierto. Cada instalador ocupa unos 3 MB. FFmpeg y ffprobe se instalan aparte.
+**Un editor y conversor de video ligero y fácil de usar para macOS.** Corta varios tramos, une videos y ajusta la imagen en tu Mac. App nativa, gratis y de código abierto. Cada instalador ocupa menos de 4 MB. FFmpeg y ffprobe se instalan aparte.
 
 [**Descargar para Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Sitio oficial](https://ixiehao.github.io/MP4Flow/es/) · [Informar de un problema](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -26,6 +26,8 @@
 | **Corregir proporción** | Corrige imágenes estiradas con vista previa en tiempo real y proporciones predefinidas o personalizadas. |
 | **Aclarar imagen** | Ajusta el brillo y aclara las sombras con suavidad. Mira el resultado mientras editas. |
 | **Reducir ruido** | Reduce el grano en escenas oscuras. Activa una reducción ligera de ruido cuando la necesites. |
+
+[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) es un reproductor de video nativo para macOS con navegación precisa por fotogramas. Su NextFramePlayerKit 0.2.2 proporciona la vista previa de corte de MP4Flow.
 
 En la cola, abre **Editar video** para recortar o corregir la proporción. El brillo y el ruido se ajustan en **Ajustes de imagen**. Pulsa **Aplicar** y luego **Iniciar** para exportar.
 

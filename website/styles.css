@@ -79,6 +79,7 @@ h2 { margin-bottom: 0; font-size: clamp(2rem, 3.4vw, 3.1rem); font-weight: 740; 
 /* Size the window from its card and aspect ratio, independent of the chosen download. */
 .feature-media img { display: block; width: auto; width: min(100%, calc(100cqh * var(--capture-ratio))); height: auto; max-width: 100%; max-height: 100%; border-radius: 2.6% / 3.2%; box-shadow: 0 8px 25px #1731541a; }
 .feature-copy > .feature-note, .feature-note { margin-top: 12px; color: #748096; font-size: .75rem; line-height: 1.75; }
+.player-project-link { color: var(--blue); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .export-feature { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: 40px; margin-top: 24px; padding: 34px 38px; border: 1px solid var(--line); border-radius: 22px; background: #f8faff; }
 .export-copy { min-width: 0; max-width: 420px; }
 .feature-icon { width: 30px; height: 30px; margin-bottom: 21px; color: var(--blue); }
