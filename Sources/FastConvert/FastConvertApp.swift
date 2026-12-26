@@ -1594,7 +1594,7 @@ private struct TrimEditor: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Text(source.lastPathComponent).font(AppFont.section)
-                    .foregroundStyle(BrandColor.textPrimary).lineLimit(1).truncationMode(.middle)
+                    .foregroundStyle(.primary).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 6)
                 Picker(L10n.text("剪辑方式"), selection: $showsSegments) {
                     Text(L10n.text("单段剪辑")).tag(false)
@@ -1673,7 +1673,7 @@ private struct TrimEditor: View {
     private var singleRangeControls: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(L10n.text("保留范围")).font(AppFont.section)
+                Text(L10n.text("保留范围")).font(AppFont.section).foregroundStyle(BrandColor.textPrimary)
                 Spacer()
                 Text(L10n.format("原始时长 %@", trimTimeText(duration))).font(AppFont.captionMedium).foregroundStyle(BrandColor.textSecondary)
             }
