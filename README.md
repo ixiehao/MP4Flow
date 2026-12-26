@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/promotion/mp4flow-overview-en.webp" width="790" alt="MP4Flow — Convert videos to MP4, trim, crop and merge clips."></p>
 
-**A lightweight, easy-to-use macOS video editor and converter.** Trim multiple segments, merge clips and adjust the picture on your Mac. Free and open source. Each installer is about 3 MB. FFmpeg and ffprobe are installed separately.
+**A lightweight, easy-to-use macOS video editor and converter.** Trim multiple segments, merge clips and adjust the picture on your Mac. Free and open source. Each installer is under 4 MB. FFmpeg and ffprobe are installed separately.
 
 [**Download for Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Website](https://ixiehao.github.io/MP4Flow/) · [Report an issue](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -26,6 +26,8 @@
 | **Aspect Correction** | Fix stretched video with live preview, presets and custom ratios. |
 | **Brighten Video** | Adjust brightness and gently lift shadows. Preview the result as you edit. |
 | **Light Denoise** | Reduce visible grain in dark scenes. Enable a light touch of noise reduction when needed. |
+
+[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) is a native macOS video player designed for frame-accurate browsing. Its NextFramePlayerKit 0.2.2 powers MP4Flow’s trim preview.
 
 In the queue, open **Edit Video** to crop or fix proportions. Use **Image Adjustments** for brightness and denoise. Click **Apply**, then **Start** to export.
 

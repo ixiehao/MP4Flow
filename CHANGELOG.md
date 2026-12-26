@@ -1,14 +1,16 @@
 # Changelog
 
-## Unreleased
+## 1.6.2 — 2026-12-26
 
-**English** — Single-segment Trim now links the playhead to the kept range: Set Start and Set End sit next to the playhead, so you stop on the frame you want and push it onto either edge. The buttons disable themselves when the move would change nothing or leave less than one frame. Existing trims and queue records are unaffected.
+**English** — Integrated [NextFramePlayerKit 0.2.2](https://github.com/ixiehao/NextFramePlayer) for native trim playback and precise seeking. Set trim boundaries from the playhead, and resume pending exports after dependency setup.
 
-**简体中文** — 单段剪辑把播放点与保留范围连了起来：播放点旁边新增「设为段首」「设为段尾」，停在目标画面上一键推到保留范围的任一边。当操作不会改变结果或只剩不到一帧时，按钮自动禁用。已有剪辑与队列记录不受影响。
+**简体中文** — 接入 [NextFramePlayerKit 0.2.2](https://github.com/ixiehao/NextFramePlayer)，支持原生剪辑预览与精确定位。单段剪辑可用播放点设置起止位置，依赖修复后可继续未完成的导出。
 
-**日本語** — 単一区間のトリミングで再生位置と残す範囲が連動します。再生位置の隣に「開始位置に設定」「終了位置に設定」を追加し、目標のフレームで止めてそのまま範囲の端に反映できます。変化がない場合や 1 フレーム未満になる場合はボタンが無効になります。既存のトリミングとキューは影響を受けません。
+**日本語** — [NextFramePlayerKit 0.2.2](https://github.com/ixiehao/NextFramePlayer) を統合し、ネイティブのトリミングプレビューと正確な位置指定に対応。再生位置から開始・終了点を設定でき、依存ツールの準備後に未完了の書き出しを再開できます。
 
-**한국어** — 단일 구간 자르기에서 재생 지점과 남길 구간이 연동됩니다. 재생 지점 옆에 "시작 지점 설정"과 "끝 지점 설정"을 추가해, 원하는 프레임에서 멈춘 뒤 구간의 양 끝으로 바로 옮길 수 있습니다. 변화가 없거나 1프레임 미만이 되는 경우 버튼이 비활성화됩니다. 기존 자르기와 대기열 기록은 영향을 받지 않습니다.
+**한국어** — [NextFramePlayerKit 0.2.2](https://github.com/ixiehao/NextFramePlayer)를 통합해 네이티브 구간 자르기 미리 보기와 정밀한 위치 이동을 지원합니다. 재생 지점에서 시작·끝 위치를 설정하고 의존성 설정 후 대기 중인 내보내기를 이어갈 수 있습니다.
+
+macOS 13+ · Apple Silicon / Intel · FFmpeg and ffprobe installed separately · Ad-hoc signed, not notarized（未公证）
 
 ## 1.6.1 — 2026-12-24
 

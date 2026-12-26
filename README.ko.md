@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/promotion/mp4flow-overview-ko.webp" width="790" alt="MP4Flow — MP4로 변환하고 간편하게 편집하세요. 동영상 일괄 변환, 자르기, 크롭, 병합."></p>
 
-**가볍고 쓰기 쉬운 macOS용 동영상 편집 및 변환 앱입니다.** 여러 구간을 자르고, 영상을 합치고, 화면을 조정하는 작업을 Mac에서 처리합니다. 무료 오픈 소스 네이티브 앱입니다. 설치 파일은 각각 약 3 MB이며 FFmpeg와 ffprobe는 별도로 설치합니다.
+**가볍고 쓰기 쉬운 macOS용 동영상 편집 및 변환 앱입니다.** 여러 구간을 자르고, 영상을 합치고, 화면을 조정하는 작업을 Mac에서 처리합니다. 무료 오픈 소스 네이티브 앱입니다. 설치 파일은 각각 4 MB 미만이며 FFmpeg와 ffprobe는 별도로 설치합니다.
 
 [**Mac용 다운로드**](https://github.com/ixiehao/MP4Flow/releases/latest) · [공식 사이트](https://ixiehao.github.io/MP4Flow/ko/) · [문제 신고](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -26,6 +26,8 @@
 | **화면 비율 보정** | 늘어난 영상을 보정해요. 실시간 미리보기와 기본·사용자 지정 비율을 지원해요. |
 | **영상 밝게** | 밝기와 어두운 영역을 부드럽게 조정해요. 편집하며 결과를 바로 확인하세요. |
 | **약한 노이즈 제거** | 어두운 장면의 거친 노이즈를 줄여요. 필요할 때만 약한 노이즈 제거를 켜세요. |
+
+[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer)는 프레임 단위로 정밀하게 탐색할 수 있는 macOS 네이티브 동영상 플레이어입니다. NextFramePlayerKit 0.2.2가 MP4Flow의 구간 자르기 미리 보기를 지원합니다.
 
 대기열의 **영상 편집**에서 화면을 자르거나 비율을 보정하세요. 밝기와 노이즈 제거는 **화면 조정**에 있어요. **적용**한 뒤 **시작**을 눌러 내보내세요.
 
