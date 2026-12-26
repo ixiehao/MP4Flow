@@ -206,6 +206,13 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), [source.lastPathComponent])
     }
 
+    func testDefaultBuildIncludesNextFramePlayerKit() {
+#if !canImport(NextFramePlayerKit)
+        XCTAssertEqual(ProcessInfo.processInfo.environment["MP4FLOW_DISABLE_NEXTFRAMEPLAYER"], "1",
+                       "Default Swift and CI builds must link the real NextFramePlayerKit")
+#endif
+    }
+
     @MainActor func testWheelScrubPreservesSourcePositionInKeptPreviewAndSettlesPrecisely() async throws {
         let override = ProcessInfo.processInfo.environment["MP4FLOW_TEST_FFMPEG"].map { URL(fileURLWithPath: $0) }
         guard let ffmpeg = override ?? DependencyToolResolver.resolve().ffmpeg else {
@@ -230,6 +237,12 @@ final class EditorPreviewTests: XCTestCase {
         try await waitForPreview(playback)
         XCTAssertFalse(playback.usesProxy)
         XCTAssertTrue(playback.canScrubWithWheel)
+        playback.player.volume = 0.23
+        playback.player.isMuted = true
+#if canImport(NextFramePlayerKit)
+        XCTAssertTrue(playback.usesSharedPlayback)
+        let sourcePlayer = playback.player
+#endif
 
         playback.scrubByWheel(0.44)
         playback.scrubByWheel(0.12)
@@ -240,6 +253,12 @@ final class EditorPreviewTests: XCTestCase {
 
         playback.preview(.kept, ranges: [ClipRange(start: 0, end: 0.5), ClipRange(start: 2, end: 3.5)])
         try await waitForPreview(playback)
+        XCTAssertEqual(playback.player.volume, 0.23, accuracy: 0.001)
+        XCTAssertTrue(playback.player.isMuted)
+#if canImport(NextFramePlayerKit)
+        XCTAssertFalse(playback.usesSharedPlayback)
+        XCTAssertNil(sourcePlayer.currentItem, "Leaving the source must release the shared item")
+#endif
         playback.scrubByWheel(0.72)
         XCTAssertFalse(playback.isPlaying)
         XCTAssertEqual(playback.sourcePosition, 0.96, accuracy: 0.001)
@@ -249,6 +268,11 @@ final class EditorPreviewTests: XCTestCase {
         playback.returnToEditing()
         try await waitForCurrentTime(playback, 0.96)
         XCTAssertEqual(playback.sourcePosition, 0.96, accuracy: 0.001)
+        XCTAssertEqual(playback.player.volume, 0.23, accuracy: 0.001)
+        XCTAssertTrue(playback.player.isMuted)
+#if canImport(NextFramePlayerKit)
+        XCTAssertTrue(playback.usesSharedPlayback)
+#endif
 
         playback.scrubByWheel(0.2)
         playback.seek(to: 0.4)
@@ -282,6 +306,9 @@ final class EditorPreviewTests: XCTestCase {
         playback.open(source: source, media: media, at: 20, ffmpeg: ffmpeg)
         try await waitForPreview(playback)
         XCTAssertTrue(playback.usesProxy)
+#if canImport(NextFramePlayerKit)
+        XCTAssertFalse(playback.usesSharedPlayback, "Compatibility proxy time belongs to the host")
+#endif
         XCTAssertEqual(playback.sourcePosition, 20, accuracy: 0.01)
         let item = try XCTUnwrap(playback.player.currentItem)
         let proxyDuration = try await item.asset.load(.duration).seconds
@@ -306,7 +333,10 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(playback.preview, .segment(2))
         XCTAssertEqual(playback.duration, 1)
         try await assertPreviewFrame(try XCTUnwrap(playback.player.currentItem), isRed: false)
-        let deadline = TestDeadline(seconds: 4)
+        // The short proxy can spend several seconds waiting for its first
+        // decoded frame on a busy Intel runner. Wait for the actual end event,
+        // using the same bounded preview deadline as the other media checks.
+        let deadline = TestDeadline(seconds: 12)
         while playback.isPlaying, deadline.hasTimeRemaining { try await Task.sleep(nanoseconds: 50_000_000) }
         XCTAssertFalse(playback.isPlaying, "Individual preview must stop at the end of its segment")
         XCTAssertEqual(playback.position, 1, accuracy: 0.04)

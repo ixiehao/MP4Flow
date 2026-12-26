@@ -40,3 +40,14 @@ If Developer ID signing is adopted later, sign nested executable code first, sig
 ## Compatibility evidence
 
 Cross-compiling Intel on Apple Silicon proves the binary can be built, not that it ran on physical Intel hardware. Rosetta execution, native hardware tests and old/new macOS acceptance are separate results. See [platform support and future macOS readiness](PLATFORMS.md). Preserve each matching dSYM outside disposable caches. `python3 -m unittest discover -s Scripts/tests -v` covers failure and concurrent-publication boundaries without touching installed apps.
+## NextFramePlayerKit and installer licenses
+
+The default SwiftPM build resolves the pinned public NextFramePlayerKit commit.
+A local checkout override for an installer must be a clean Git checkout of the
+same commit. The app builder copies the three frozen licenses (Kit,
+MediaPlayback, and Tabler) and records the Kit version, revision, and license
+hashes in `NextFramePlayerKit-build.json`. The app and final mounted DMG are
+checked for the linked playback session, Kit resource bundle, and license
+integrity. Build provenance includes the same Kit record. Installer builds
+require the Kit; the explicit legacy comparison switch is only for SwiftPM
+development tests.

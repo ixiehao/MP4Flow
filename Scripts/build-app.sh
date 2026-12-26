@@ -7,6 +7,9 @@ ARCHITECTURE="${MP4FLOW_ARCH:-${MP4FLOW_ARCHS:-$(uname -m)}}"
   printf 'MP4FLOW_ARCH must be arm64 or x86_64; build each native app separately.\n' >&2
   exit 2
 }
+[[ "${MP4FLOW_DISABLE_NEXTFRAMEPLAYER:-0}" != 1 ]] || {
+  printf 'App installers require the linked NextFramePlayerKit.\n' >&2; exit 2
+}
 python3 "$PROJECT_DIR/Scripts/build_contract.py" metadata "$PROJECT_DIR" LSMinimumSystemVersion >/dev/null
 APP_PATH="$(python3 "$PROJECT_DIR/Scripts/build_contract.py" app-destination "$PROJECT_DIR" "${APP_OUTPUT_PATH:-$PROJECT_DIR/MP4Flow.app}")"
 APP_PARENT="$(dirname "$APP_PATH")"
@@ -45,6 +48,8 @@ cp AppResources/Info.plist "$STAGED_APP/Contents/Info.plist"
 cp AppResources/AppIcon.icns AppResources/ASSET_NOTICES.md AppResources/Tabler-Icons-LICENSE.txt "$STAGED_APP/Contents/Resources/"
 cp LICENSE "$STAGED_APP/Contents/Resources/MP4Flow-LICENSE.txt"
 cp Vendor/MediaPlayback/LICENSE "$STAGED_APP/Contents/Resources/MediaPlayback-LICENSE.txt"
+KIT_SOURCE="${MP4FLOW_NEXTFRAMEPLAYER_PATH:-$SCRATCH_PATH/checkouts/NextFramePlayer}"
+python3 "$PROJECT_DIR/Scripts/build_contract.py" stage-kit "$PROJECT_DIR" "$KIT_SOURCE" "$STAGED_APP/Contents/Resources"
 for localization in AppResources/*.lproj; do
   cp -R "$localization" "$STAGED_APP/Contents/Resources/"
 done
@@ -55,7 +60,7 @@ done
 xattr -cr "$STAGED_APP"
 codesign --force --sign - --timestamp=none "$STAGED_APP"
 codesign --verify --deep --strict --verbose=2 "$STAGED_APP"
-python3 Scripts/verify_native_binary.py --arch "$ARCHITECTURE" --bundle "$STAGED_APP"
+python3 Scripts/verify_native_binary.py --arch "$ARCHITECTURE" --bundle --require-kit "$STAGED_APP"
 # Unlike mv, exclusive rename cannot merge into a destination created after preflight.
 python3 Scripts/build_contract.py publish "$STAGED_APP" "$APP_PATH"
 printf 'Built %s (%s)\n' "$APP_PATH" "$ARCHITECTURE"

@@ -101,7 +101,7 @@ for target in "${ARCHITECTURES[@]}"; do
   xcrun strip -S -x "$APP_PATH/Contents/MacOS/MP4Flow"
   codesign --force --sign - --timestamp=none "$APP_PATH"
   codesign --verify --deep --strict --verbose=2 "$APP_PATH"
-  python3 Scripts/verify_native_binary.py --arch "$target" --symbols "$SYMBOLS_PATH" --bundle "$APP_PATH"
+  python3 Scripts/verify_native_binary.py --arch "$target" --symbols "$SYMBOLS_PATH" --bundle --require-kit "$APP_PATH"
   if [[ ! -x "$TOOLS_DIR/bin/python3" ]]; then "$PACKAGING_PYTHON_PATH" -m venv "$TOOLS_DIR"; fi
   "$TOOLS_DIR/bin/python3" -m pip install --disable-pip-version-check --quiet -r Scripts/dmg-requirements.txt
   swift Scripts/create-dmg-background.swift "$STAGE_DIR/background.png" "$target"
@@ -119,7 +119,7 @@ for target in "${ARCHITECTURES[@]}"; do
   MOUNTED=true
   "$TOOLS_DIR/bin/python3" Scripts/verify-dmg-layout.py "$VALIDATION_MOUNT" MP4Flow.app
   codesign --verify --deep --strict --verbose=2 "$VALIDATION_MOUNT/MP4Flow.app"
-  python3 Scripts/verify_native_binary.py --arch "$target" --symbols "$SYMBOLS_PATH" --bundle "$VALIDATION_MOUNT/MP4Flow.app"
+  python3 Scripts/verify_native_binary.py --arch "$target" --symbols "$SYMBOLS_PATH" --bundle --require-kit "$VALIDATION_MOUNT/MP4Flow.app"
   hdiutil detach "$VALIDATION_MOUNT" -quiet
   MOUNTED=false
   rmdir "$VALIDATION_MOUNT"
@@ -128,7 +128,7 @@ for target in "${ARCHITECTURES[@]}"; do
   [[ "$SOURCE_IDENTITY" == "$(python3 Scripts/build_contract.py source-identity "$PROJECT_DIR")" ]] || {
     printf 'Source changed during packaging; refusing publication.\n' >&2; exit 1
   }
-  python3 Scripts/build_contract.py provenance "$PROJECT_DIR" "$target" "$STAGE_DIR/build-provenance.json"
+  python3 Scripts/build_contract.py provenance "$PROJECT_DIR" "$target" "$STAGE_DIR/build-provenance.json" --bundle "$APP_PATH"
   rm "$STAGE_DIR/background.png"
   python3 Scripts/build_contract.py publish "$STAGE_DIR" "$DESTINATION"
   STAGE_DIR=""

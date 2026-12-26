@@ -2,6 +2,9 @@ import AVFoundation
 import Combine
 import Foundation
 import MediaPlayback
+#if canImport(NextFramePlayerKit)
+import NextFramePlayerKit
+#endif
 
 @MainActor
 final class TrimPlayback: ObservableObject {
@@ -10,7 +13,22 @@ final class TrimPlayback: ObservableObject {
         case kept
     }
 
+#if canImport(NextFramePlayerKit)
+    private let legacyPlayer: AVPlayer
+    @Published private(set) var player: AVPlayer
+    private var sharedSession: PlaybackSession?
+    private var sharedStateObserver: AnyCancellable?
+    private var sharedSourceUnavailable = false
+    var usesSharedPlayback: Bool { sharedSession?.isReady == true }
+
+    init() {
+        let original = AVPlayer()
+        legacyPlayer = original
+        player = original
+    }
+#else
     let player = AVPlayer()
+#endif
     @Published private(set) var position = 0.0
     @Published private(set) var duration = 0.0
     @Published private(set) var isPlaying = false
@@ -144,6 +162,22 @@ final class TrimPlayback: ObservableObject {
         guard !Task.isCancelled, let item = player.currentItem, !unavailable else { return false }
         guard count < 0 ? item.canStepBackward : item.canStepForward else { return false }
 
+#if canImport(NextFramePlayerKit)
+        if let session = sharedSession, session.player.currentItem === item {
+            let previous = session.lastCommit
+            session.step(by: count)
+            while session.isSeeking {
+                do { try await Task.sleep(for: .milliseconds(10)) }
+                catch { return false }
+                guard sharedSession === session, session.player.currentItem === item else { return false }
+            }
+            guard !Task.isCancelled, session.notice == nil, let moment = session.lastCommit,
+                  moment != previous, moment.requestedTime == nil else { return false }
+            position = bounded(moment.confirmedTime)
+            return true
+        }
+#endif
+
         let before = item.currentTime().seconds
         item.step(byCount: count)
         // The player may report the new time a tick after the step returns.
@@ -184,11 +218,11 @@ final class TrimPlayback: ObservableObject {
         wheelScrub = nil
         awaitingSeek = false
         determiningCompatibility = false
-        if let timeObserver { player.removeTimeObserver(timeObserver) }
-        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
-        timeObserver = nil
-        endObserver = nil
+        detachObservers()
         clearItem()
+#if canImport(NextFramePlayerKit)
+        sharedSourceUnavailable = false
+#endif
         if let workspace { try? FileManager.default.removeItem(at: workspace) }
         workspace = nil
         nativeAsset = nil
@@ -251,7 +285,14 @@ final class TrimPlayback: ObservableObject {
             }
         }
         do {
-            if needsItem {
+#if canImport(NextFramePlayerKit)
+            // Only the direct source has the same clock as the editor. The
+            // existing composition and short proxy paths retain their own mapping.
+            if preview == nil, nativeAsset != nil, !sharedSourceUnavailable,
+               try await loadSharedSource(at: target, tolerance: tolerance) { return }
+            try Task.checkCancellation()
+#endif
+            if needsItem || player.currentItem == nil {
                 if let asset = nativeAsset {
                     do {
                         let item = preview == nil ? AVPlayerItem(asset: asset) : try await SegmentPreview.makeItem(asset: asset, ranges: ranges)
@@ -284,6 +325,70 @@ final class TrimPlayback: ObservableObject {
             unavailable = true
         }
     }
+
+#if canImport(NextFramePlayerKit)
+    private func loadSharedSource(at target: Double, tolerance: TimeInterval) async throws -> Bool {
+        guard let source else { return false }
+        let session: PlaybackSession
+        if let existing = sharedSession {
+            session = existing
+        } else {
+            session = PlaybackSession(openTimeout: 3, automaticallyLoadsExternalSubtitles: false)
+            sharedSession = session
+            usePlayer(session.player)
+            session.open(source)
+        }
+        while session.state == .loading { try await Task.sleep(for: .milliseconds(10)) }
+        try Task.checkCancellation()
+        guard sharedSession === session, preview == nil else { throw CancellationError() }
+        guard session.isReady else {
+            sharedSourceUnavailable = true
+            clearItem()
+            return false
+        }
+        if sharedStateObserver == nil {
+            session.setExternalTransportActive(true)
+            sharedStateObserver = session.$state.sink { [weak self, weak session] state in
+                guard case .failed = state else { return }
+                Task { @MainActor in
+                    guard let self, let session, self.sharedSession === session else { return }
+                    self.nativeAsset = nil
+                    self.usesProxy = true
+                    self.move(to: self.position, play: self.isPlaying, replace: true)
+                }
+            }
+        }
+        let atEnd = target >= duration - 0.000_001
+        let seekTime = max(0, target - (atEnd ? (media?.frameDuration ?? 0.04) / 2 : 0))
+        let reached = await session.seekAndWait(to: seekTime, tolerance: tolerance)
+        try Task.checkCancellation()
+        guard sharedSession === session, preview == nil else { throw CancellationError() }
+        guard reached != nil else {
+            sharedSourceUnavailable = true
+            clearItem()
+            return false
+        }
+        if isPlaying { player.play() }
+        return true
+    }
+
+    private func usePlayer(_ next: AVPlayer) {
+        guard player !== next else { return }
+        let volume = player.volume
+        let muted = player.isMuted
+        let wasObserving = timeObserver != nil
+        detachObservers()
+        if let session = sharedSession, session.player === next {
+            session.setVolume(volume)
+            session.setMuted(muted)
+        } else {
+            next.volume = volume
+            next.isMuted = muted
+        }
+        player = next
+        if wasObserving { attachObservers() }
+    }
+#endif
 
     private func installProxy(at target: Double) async throws {
         guard let source, let media, let ffmpeg else { throw TrimPreviewMedia.PreviewError.unavailable }
@@ -341,6 +446,15 @@ final class TrimPlayback: ObservableObject {
         displayDeadline = nil
         itemStatus?.invalidate()
         itemStatus = nil
+#if canImport(NextFramePlayerKit)
+        sharedStateObserver?.cancel()
+        sharedStateObserver = nil
+        if let session = sharedSession {
+            sharedSession = nil
+            session.close()
+            usePlayer(legacyPlayer)
+        }
+#endif
         player.pause()
         player.replaceCurrentItem(with: nil)
         if let proxyFile { try? FileManager.default.removeItem(at: proxyFile) }
@@ -349,9 +463,11 @@ final class TrimPlayback: ObservableObject {
     }
 
     private func attachObservers() {
-        timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.08, preferredTimescale: 600), queue: .main) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                guard let self, !self.awaitingSeek, self.wheelScrub == nil, self.player.currentItem != nil else { return }
+        let observedPlayer = player
+        timeObserver = observedPlayer.addPeriodicTimeObserver(forInterval: CMTime(seconds: 0.08, preferredTimescale: 600), queue: .main) { [weak self, weak observedPlayer] _ in
+            Task { @MainActor [weak self, weak observedPlayer] in
+                guard let self, self.player === observedPlayer, !self.awaitingSeek,
+                      self.wheelScrub == nil, self.player.currentItem != nil else { return }
                 let time = self.player.currentTime().seconds
                 if time.isFinite { self.position = self.bounded(time + (self.window?.offset ?? 0)) }
             }
@@ -369,5 +485,12 @@ final class TrimPlayback: ObservableObject {
                 }
             }
         }
+    }
+
+    private func detachObservers() {
+        if let timeObserver { player.removeTimeObserver(timeObserver) }
+        if let endObserver { NotificationCenter.default.removeObserver(endObserver) }
+        timeObserver = nil
+        endObserver = nil
     }
 }
