@@ -31,6 +31,7 @@
   "viewSource": "소스 코드",
   "downloadNote": "macOS 13 이상 · 설치 파일마다 4 MB 미만. FFmpeg와 ffprobe는 별도 설치가 필요합니다.",
   "footerTagline": "간단한 영상 도구. 모두 내 Mac에서.",
+  "starAsk": "MP4Flow가 유용하다면 GitHub에서 스타를 눌러 주세요.",
   "footerPrivacy": "개인정보 보호",
   "footerLicense": "MIT 라이선스",
   "pageTitle": "MP4Flow — Mac용 무료 동영상 편집 및 MP4 변환",

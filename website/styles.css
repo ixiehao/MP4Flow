@@ -150,6 +150,10 @@ h2 { margin-bottom: 0; font-size: clamp(2rem, 3.4vw, 3.1rem); font-weight: 740; 
 footer { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; padding: 26px 0 32px; border-top: 1px solid var(--line); color: var(--muted); }
 footer > p { flex: 1 1 180px; margin: 0; font-size: var(--text-2xs); line-height: 1.75; }
 .footer-links { display: flex; flex-wrap: wrap; gap: 18px; margin-left: auto; font-size: var(--text-2xs); line-height: 1.75; }
+footer .star-ask { flex: 1 0 100%; margin: 0; font-size: var(--text-2xs); line-height: 1.75; }
+footer .star-ask a { display: inline-flex; gap: 7px; color: var(--blue); font-weight: 600; }
+footer .star-ask a:hover { text-decoration: underline; text-underline-offset: 3px; }
+footer .star-ask svg { width: 13px; height: 13px; flex: none; margin-top: .18em; fill: currentColor; }
 footer .media-credit { flex: 0 0 100%; margin-top: 5px; color: var(--note); font-size: var(--text-2xs); line-height: 1.75; }
 .media-credit a { text-decoration: underline; text-underline-offset: 2px; }
 
