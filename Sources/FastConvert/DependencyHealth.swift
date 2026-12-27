@@ -556,33 +556,58 @@ private struct DependencyHealthSheet: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            HStack(alignment: .top, spacing: 10) {
-                Mark(kind: .healthCheck, color: color(for: monitor.isChecking ? .checking : monitor.report.overallLevel))
-                    .frame(width: 22, height: 22)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(L10n.text("环境体检"))
-                        .font(.system(size: 18, weight: .bold))
-                    Text(L10n.text("检查本机转换依赖与硬件编码；输出位置在添加视频后检查。"))
-                        .font(AppFont.caption)
-                        .foregroundStyle(BrandColor.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer()
-                Button {
-                    monitor.clearInstallOutcome()
-                    refresh()
-                } label: {
-                    HStack(spacing: 6) {
-                        Mark(kind: .refresh, color: BrandColor.blue).frame(width: 13, height: 13)
-                        Text(L10n.text("重新检查"))
-                    }
-                }
-                    .buttonStyle(HealthSheetActionButtonStyle(primary: false))
-                    .disabled(installing || monitor.isChecking)
-                    .fixedSize()
+        VStack(alignment: .leading, spacing: 12) {
+            header.fixedSize(horizontal: false, vertical: true)
+            ViewThatFits(in: .vertical) {
+                details.fixedSize(horizontal: false, vertical: true)
+                ScrollView { details }
             }
+            if let installMessage {
+                Text(L10n.text(installMessage))
+                    .font(AppFont.caption)
+                    .foregroundStyle(BrandColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if monitor.report.needsFFmpegInstall {
+                installActions.fixedSize(horizontal: false, vertical: true)
+            }
+            footer.fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(22)
+        .frame(width: 540)
+        .frame(maxHeight: 600)
+    }
 
+    private var header: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Mark(kind: .healthCheck, color: color(for: monitor.isChecking ? .checking : monitor.report.overallLevel))
+                .frame(width: 22, height: 22)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(L10n.text("环境体检"))
+                    .font(.system(size: 18, weight: .bold))
+                Text(L10n.text("检查本机转换依赖与硬件编码；输出位置在添加视频后检查。"))
+                    .font(AppFont.caption)
+                    .foregroundStyle(BrandColor.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer()
+            Button {
+                monitor.clearInstallOutcome()
+                refresh()
+            } label: {
+                HStack(spacing: 6) {
+                    Mark(kind: .refresh, color: BrandColor.blue).frame(width: 13, height: 13)
+                    Text(L10n.text("重新检查"))
+                }
+            }
+                .buttonStyle(HealthSheetActionButtonStyle(primary: false))
+                .disabled(installing || monitor.isChecking)
+                .fixedSize()
+        }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 12) {
             if monitor.isChecking {
                 HStack(spacing: 9) {
                     ProgressView()
@@ -621,6 +646,15 @@ private struct DependencyHealthSheet: View {
                 )
             }
 
+            if case .failed(let detail) = installOutcome, !detail.isEmpty {
+                Text(detail)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(BrandColor.textSecondary)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
             Divider()
             VStack(alignment: .leading, spacing: 4) {
                 Text(L10n.text("处理策略"))
@@ -632,75 +666,62 @@ private struct DependencyHealthSheet: View {
             }
             .padding(10)
             .background(BrandColor.selectSurface, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        }
+    }
 
-            if monitor.report.needsFFmpegInstall {
-                if canChooseFullFormula {
-                    Toggle(isOn: $monitor.prefersFullFormula) {
-                        Text(L10n.text("安装 ffmpeg-full（支持烧录文字字幕）"))
-                            .font(AppFont.caption)
-                            .foregroundStyle(BrandColor.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .toggleStyle(.checkbox)
-                    .disabled(installing || monitor.isChecking)
-                }
-                HStack(spacing: 8) {
-                    Button {
-                        monitor.install()
-                    } label: {
-                        HStack(spacing: 8) {
-                            if installing { ProgressView().controlSize(.small) }
-                            Text(L10n.text(installButtonTitle))
-                        }
-                    }
-                    .buttonStyle(HealthSheetActionButtonStyle(primary: true))
-                    .disabled(installing || monitor.isChecking)
-                    Spacer(minLength: 0)
-                }
-            }
-            if let installMessage {
-                Text(L10n.text(installMessage))
-                    .font(AppFont.caption)
-                    .foregroundStyle(BrandColor.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if case .failed(let detail) = installOutcome, !detail.isEmpty {
-                ScrollView {
-                    Text(detail)
-                        .font(.system(size: 11, design: .monospaced))
+    private var installActions: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if canChooseFullFormula {
+                Toggle(isOn: $monitor.prefersFullFormula) {
+                    Text(L10n.text("安装 ffmpeg-full（支持烧录文字字幕）"))
+                        .font(AppFont.caption)
                         .foregroundStyle(BrandColor.textSecondary)
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(height: 70)
+                .toggleStyle(.checkbox)
+                .disabled(installing || monitor.isChecking)
             }
             HStack(spacing: 8) {
-                if monitor.report.needsFFmpegInstall {
-                    Button(L10n.text("复制安装命令")) {
-                        let path = monitor.report.ffmpeg.path
-                        let command = path == nil ? "brew install " : "brew reinstall "
-                        let formula = DependencyInstaller.formula(for: path, preferFull: monitor.prefersFullFormula)
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(command + formula, forType: .string)
+                Button {
+                    monitor.install()
+                } label: {
+                    HStack(spacing: 8) {
+                        if installing { ProgressView().controlSize(.small) }
+                        Text(L10n.text(installButtonTitle))
                     }
-                        .buttonStyle(HealthSheetActionButtonStyle(primary: false))
-                    Button(L10n.text("打开 Homebrew 官网")) { openHomebrewWebsite() }
-                        .buttonStyle(HealthSheetActionButtonStyle(primary: false))
                 }
-                Spacer()
-                let canContinue = startConversion != nil && monitor.canContinueConversion
-                Button(L10n.text(installing ? "稍后再说" : "完成")) { dismiss() }
-                    .buttonStyle(HealthSheetActionButtonStyle(primary: !canContinue))
-                if let startConversion, canContinue {
-                    Button(L10n.text("开始转换")) {
-                        if startConversion() { dismiss() }
-                    }
-                    .buttonStyle(HealthSheetActionButtonStyle(primary: true))
-                }
+                .buttonStyle(HealthSheetActionButtonStyle(primary: true))
+                .disabled(installing || monitor.isChecking)
+                Spacer(minLength: 0)
             }
         }
-        .padding(22)
-        .frame(width: 540)
+    }
+
+    private var footer: some View {
+        HStack(spacing: 8) {
+            if monitor.report.needsFFmpegInstall {
+                Button(L10n.text("复制安装命令")) {
+                    let path = monitor.report.ffmpeg.path
+                    let command = path == nil ? "brew install " : "brew reinstall "
+                    let formula = DependencyInstaller.formula(for: path, preferFull: monitor.prefersFullFormula)
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString(command + formula, forType: .string)
+                }
+                    .buttonStyle(HealthSheetActionButtonStyle(primary: false))
+                Button(L10n.text("打开 Homebrew 官网")) { openHomebrewWebsite() }
+                    .buttonStyle(HealthSheetActionButtonStyle(primary: false))
+            }
+            Spacer()
+            let canContinue = startConversion != nil && monitor.canContinueConversion
+            Button(L10n.text(installing ? "稍后再说" : "完成")) { dismiss() }
+                .buttonStyle(HealthSheetActionButtonStyle(primary: !canContinue))
+            if let startConversion, canContinue {
+                Button(L10n.text("开始转换")) {
+                    if startConversion() { dismiss() }
+                }
+                .buttonStyle(HealthSheetActionButtonStyle(primary: true))
+            }
+        }
     }
 
     @ViewBuilder
