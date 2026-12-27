@@ -527,10 +527,13 @@ private struct DependencyHealthSheet: View {
     let openHomebrewWebsite: () -> Void
     let startConversion: (() -> Bool)?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
     private var installing: Bool { monitor.isInstalling }
     private var installOutcome: DependencyInstaller.Outcome? { monitor.installOutcome }
 
     private var canChooseFullFormula: Bool { monitor.report.ffmpeg.path == nil }
+    private var secondaryText: Color { colorScheme == .dark ? .secondary : BrandColor.textSecondary }
+    private var darkCardSurface: Color { .primary.opacity(0.08) }
 
     private var installButtonTitle: String {
         if installing { return "正在安装依赖…" }
@@ -565,7 +568,7 @@ private struct DependencyHealthSheet: View {
             if let installMessage {
                 Text(L10n.text(installMessage))
                     .font(AppFont.caption)
-                    .foregroundStyle(BrandColor.textSecondary)
+                    .foregroundStyle(secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if monitor.report.needsFFmpegInstall {
@@ -587,7 +590,7 @@ private struct DependencyHealthSheet: View {
                     .font(.system(size: 18, weight: .bold))
                 Text(L10n.text("检查本机转换依赖与硬件编码；输出位置在添加视频后检查。"))
                     .font(AppFont.caption)
-                    .foregroundStyle(BrandColor.textSecondary)
+                    .foregroundStyle(secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
@@ -614,7 +617,7 @@ private struct DependencyHealthSheet: View {
                         .controlSize(.small)
                     Text(L10n.text("正在检查…"))
                         .font(AppFont.captionMedium)
-                        .foregroundStyle(BrandColor.textSecondary)
+                        .foregroundStyle(secondaryText)
                 }
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .center)
             }
@@ -649,7 +652,7 @@ private struct DependencyHealthSheet: View {
             if case .failed(let detail) = installOutcome, !detail.isEmpty {
                 Text(detail)
                     .font(.system(size: 11, design: .monospaced))
-                    .foregroundStyle(BrandColor.textSecondary)
+                    .foregroundStyle(secondaryText)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -661,11 +664,12 @@ private struct DependencyHealthSheet: View {
                     .font(AppFont.captionMedium)
                 Text(L10n.text("智能转换优先直封装。默认保留全部音轨；音轨、字幕以及元数据与章节可在导出设置中选择。仅输出第一路实际视频，HDR 转码会提示。"))
                     .font(AppFont.caption)
-                    .foregroundStyle(BrandColor.textSecondary)
+                    .foregroundStyle(secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(10)
-            .background(BrandColor.selectSurface, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(colorScheme == .dark ? darkCardSurface : BrandColor.selectSurface,
+                        in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
     }
 
@@ -675,7 +679,7 @@ private struct DependencyHealthSheet: View {
                 Toggle(isOn: $monitor.prefersFullFormula) {
                     Text(L10n.text("安装 ffmpeg-full（支持烧录文字字幕）"))
                         .font(AppFont.caption)
-                        .foregroundStyle(BrandColor.textSecondary)
+                        .foregroundStyle(secondaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .toggleStyle(.checkbox)
@@ -734,7 +738,7 @@ private struct DependencyHealthSheet: View {
                 Text(title).font(AppFont.captionMedium)
                 Text(detail)
                     .font(AppFont.caption)
-                    .foregroundStyle(BrandColor.textSecondary)
+                    .foregroundStyle(secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 if let fix {
                     Text(fix)
@@ -747,8 +751,12 @@ private struct DependencyHealthSheet: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(BrandColor.canvas, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-        .overlay { RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(BrandColor.stroke.opacity(0.72), lineWidth: 1) }
+        .background(colorScheme == .dark ? darkCardSurface : BrandColor.canvas,
+                    in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .stroke(colorScheme == .dark ? Color.primary.opacity(0.15) : BrandColor.stroke.opacity(0.72), lineWidth: 1)
+        }
     }
 
     private func executableDetail(_ executable: ExecutableHealth) -> String {
