@@ -100,7 +100,10 @@ MP4FLOW_TEST_FFMPEG=/absolute/path/to/ffmpeg swift test --filter ExportMediaTest
 For end-user subtitle burning, Homebrew's optional
 [`ffmpeg-full`](https://formulae.brew.sh/formula/ffmpeg-full) includes libass:
 `brew install ffmpeg-full`. It has additional dependencies and is not required
-for ordinary conversion or subtitle-track preservation. The shared tool resolver
+for ordinary conversion or subtitle-track preservation. When FFmpeg is missing,
+Environment Check offers the full formula as an optional first-install choice,
+and the retry button and copied Terminal command use that choice. Repairs keep
+the existing formula. The shared tool resolver
 detects its Apple-silicon/Intel keg-only paths without force-linking; health
 checks and conversion always use the same installation and sibling ffprobe.
 Reopen Export Settings after installation to recheck actual filter support.

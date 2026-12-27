@@ -31,6 +31,17 @@ final class ConversionPlanningTests: XCTestCase {
 
     @MainActor
     func testFirstExportSurvivesMissingDependenciesAndFailedInstallation() async throws {
+        try await exerciseFirstExportAfterSetup(preferFull: false)
+    }
+
+    @MainActor
+    func testFirstExportWithFullFormulaSurvivesFailedInstallation() async throws {
+        try await exerciseFirstExportAfterSetup(preferFull: true)
+    }
+
+    @MainActor
+    private func exerciseFirstExportAfterSetup(preferFull: Bool) async throws {
+        let formula = preferFull ? "ffmpeg-full" : "ffmpeg"
         let tools = try mediaTools()
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -45,6 +56,7 @@ final class ConversionPlanningTests: XCTestCase {
 
         let store = ConverterStore(ffmpegOverride: ffmpeg)
         let monitor = DependencyHealthMonitor(toolDirectories: [bin], brewCandidates: [brew])
+        monitor.prefersFullFormula = preferFull
         func waitForHealth() async throws {
             let deadline = TestDeadline(seconds: 15)
             while (monitor.isInstalling || monitor.isChecking) && deadline.hasTimeRemaining {
@@ -107,8 +119,8 @@ final class ConversionPlanningTests: XCTestCase {
         #!/bin/sh
         bin="$(/usr/bin/dirname "$0")"
         case "$*" in
-          'list --versions ffmpeg') exit 1 ;;
-          'install ffmpeg')
+          'list --versions \(formula)') exit 1 ;;
+          'install \(formula)')
             if [ ! -e "$bin/attempted" ]; then
               /usr/bin/touch "$bin/attempted"
               echo "Simulated download failure" >&2
@@ -128,6 +140,7 @@ final class ConversionPlanningTests: XCTestCase {
         monitor.install()
         try await waitForHealth()
         XCTAssertEqual(monitor.installOutcome, .failed("Simulated download failure"))
+        XCTAssertEqual(monitor.prefersFullFormula, preferFull, "Retry must retain the user's formula selection")
         XCTAssertFalse(monitor.canContinueConversion)
         XCTAssertEqual(store.items.map(\.id), [firstID])
         print("First export simulated failure and recheck: \(Date().timeIntervalSince(failureStart))s")

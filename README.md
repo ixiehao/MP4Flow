@@ -47,7 +47,7 @@ You can also change output resolution. All video processing stays on your Mac.
 
 3. **Convert your first video.** Open MP4Flow, add a video, keep **Smart Convert** selected, choose quality, and click **Start**.
 
-By default, results go beside the original file, without overwriting existing files. Use **Open Folder** to find them. Switch the app language from **Language** in the Mac menu bar.
+By default, results go beside the original file, without overwriting existing files. Use **Open Folder** to find them. Switch the app language from **Language** in the Mac menu bar, or choose **Follow System**.
 
 ## Feature previews
 

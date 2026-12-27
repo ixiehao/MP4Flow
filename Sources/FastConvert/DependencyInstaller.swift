@@ -1,6 +1,6 @@
 import Foundation
 
-/// Installs only the Homebrew FFmpeg formula. Never invokes a shell or sudo.
+/// Installs one of the supported Homebrew FFmpeg formulas. Never invokes a shell or sudo.
 enum DependencyInstaller {
     enum Outcome: Equatable {
         case homebrewMissing
@@ -21,12 +21,15 @@ enum DependencyInstaller {
 #endif
     }
 
-    static func formula(for path: String?) -> String {
-        path?.split(separator: "/").contains("ffmpeg-full") == true ? "ffmpeg-full" : "ffmpeg"
+    /// The full formula is an optional fresh-install choice. Repairs retain the existing formula.
+    static func formula(for path: String?, preferFull: Bool = false) -> String {
+        if path == nil && preferFull { return "ffmpeg-full" }
+        return path?.split(separator: "/").contains("ffmpeg-full") == true ? "ffmpeg-full" : "ffmpeg"
     }
 
     static func install(
         damagedFFmpeg: String? = nil,
+        preferFull: Bool = false,
         candidates: [URL] = brewCandidates,
         run: @Sendable (URL, [String]) async -> CommandResult = { await runBrew($0, $1) }
     ) async -> Outcome {
@@ -39,7 +42,7 @@ enum DependencyInstaller {
         guard let brew = matchingBrew ?? candidates.first(where: DependencyToolResolver.isExecutable) else {
             return .homebrewMissing
         }
-        let package = formula(for: damagedFFmpeg)
+        let package = formula(for: damagedFFmpeg, preferFull: preferFull)
         // A damaged or partially unlinked formula needs reinstall, not install.
         let installed = await run(brew, ["list", "--versions", package])
         guard !Task.isCancelled else { return .failed("") }
