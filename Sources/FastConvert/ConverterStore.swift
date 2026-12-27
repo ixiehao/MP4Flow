@@ -363,11 +363,6 @@ final class ConverterStore: ObservableObject {
         compatibleMergeIDs.removeAll()
     }
 
-    func copyFFmpegInstallCommand() {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString("brew install ffmpeg", forType: .string)
-    }
-
     func openHomebrewWebsite() {
         guard let url = URL(string: "https://brew.sh/zh-cn/") else { return }
         NSWorkspace.shared.open(url)

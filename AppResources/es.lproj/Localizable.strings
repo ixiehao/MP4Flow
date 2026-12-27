@@ -501,6 +501,8 @@
 "未保留 %d 个分段书签（章节），不影响视频播放。" = "Se omitieron %d marcadores de capítulo. La reproducción no cambia.";
 
 "一键安装依赖" = "Instalar dependencias";
+"安装 ffmpeg-full（支持烧录文字字幕）" = "Instalar ffmpeg-full (permite incrustar subtítulos de texto)";
+"重试安装" = "Reintentar instalación";
 "正在安装依赖…" = "Instalando dependencias…";
 "未找到 Homebrew。请先从官网下载并安装，然后回来重试。" = "No se encontró Homebrew. Instálalo desde su web oficial y vuelve a intentarlo.";
 "安装命令已完成，正在重新检查。" = "Instalación terminada. Comprobando…";

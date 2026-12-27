@@ -57,6 +57,7 @@ final class DependencyHealthMonitor: ObservableObject {
     @Published private(set) var isChecking = false
     @Published private(set) var isInstalling = false
     @Published private(set) var installOutcome: DependencyInstaller.Outcome?
+    @Published var prefersFullFormula = false
 
     private let toolDirectories: [URL]
     private let brewCandidates: [URL]
@@ -86,9 +87,10 @@ final class DependencyHealthMonitor: ObservableObject {
         installOutcome = nil
         isInstalling = true
         let damagedFFmpeg = report.ffmpeg.path
+        let preferFull = prefersFullFormula
         let candidates = brewCandidates
         Task { [weak self] in
-            let outcome = await DependencyInstaller.install(damagedFFmpeg: damagedFFmpeg, candidates: candidates)
+            let outcome = await DependencyInstaller.install(damagedFFmpeg: damagedFFmpeg, preferFull: preferFull, candidates: candidates)
             guard let self else { return }
             installOutcome = outcome
             isInstalling = false
@@ -435,7 +437,6 @@ struct DependencyHealthStatusBar: View {
     @ObservedObject var monitor: DependencyHealthMonitor
     let refresh: () -> Void
     let openDetails: () -> Void
-    let copyFFmpegInstallCommand: () -> Void
     let openHomebrewWebsite: () -> Void
     let startConversion: (() -> Bool)?
     @Binding var isShowingDetails: Bool
@@ -480,7 +481,6 @@ struct DependencyHealthStatusBar: View {
             DependencyHealthSheet(
                 monitor: monitor,
                 refresh: refresh,
-                copyFFmpegInstallCommand: copyFFmpegInstallCommand,
                 openHomebrewWebsite: openHomebrewWebsite,
                 startConversion: startConversion
             )
@@ -524,12 +524,19 @@ struct DependencyHealthStatusBar: View {
 private struct DependencyHealthSheet: View {
     @ObservedObject var monitor: DependencyHealthMonitor
     let refresh: () -> Void
-    let copyFFmpegInstallCommand: () -> Void
     let openHomebrewWebsite: () -> Void
     let startConversion: (() -> Bool)?
     @Environment(\.dismiss) private var dismiss
     private var installing: Bool { monitor.isInstalling }
     private var installOutcome: DependencyInstaller.Outcome? { monitor.installOutcome }
+
+    private var canChooseFullFormula: Bool { monitor.report.ffmpeg.path == nil }
+
+    private var installButtonTitle: String {
+        if installing { return "正在安装依赖…" }
+        if case .failed = installOutcome { return "重试安装" }
+        return "一键安装依赖"
+    }
 
     private var installMessage: String? {
         switch installOutcome {
@@ -627,13 +634,23 @@ private struct DependencyHealthSheet: View {
             .background(BrandColor.selectSurface, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
 
             if monitor.report.needsFFmpegInstall {
+                if canChooseFullFormula {
+                    Toggle(isOn: $monitor.prefersFullFormula) {
+                        Text(L10n.text("安装 ffmpeg-full（支持烧录文字字幕）"))
+                            .font(AppFont.caption)
+                            .foregroundStyle(BrandColor.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .toggleStyle(.checkbox)
+                    .disabled(installing || monitor.isChecking)
+                }
                 HStack(spacing: 8) {
                     Button {
                         monitor.install()
                     } label: {
                         HStack(spacing: 8) {
                             if installing { ProgressView().controlSize(.small) }
-                            Text(L10n.text(installing ? "正在安装依赖…" : "一键安装依赖"))
+                            Text(L10n.text(installButtonTitle))
                         }
                     }
                     .buttonStyle(HealthSheetActionButtonStyle(primary: true))
@@ -660,12 +677,11 @@ private struct DependencyHealthSheet: View {
             HStack(spacing: 8) {
                 if monitor.report.needsFFmpegInstall {
                     Button(L10n.text("复制安装命令")) {
-                        if let path = monitor.report.ffmpeg.path {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString("brew reinstall " + DependencyInstaller.formula(for: path), forType: .string)
-                        } else {
-                            copyFFmpegInstallCommand()
-                        }
+                        let path = monitor.report.ffmpeg.path
+                        let command = path == nil ? "brew install " : "brew reinstall "
+                        let formula = DependencyInstaller.formula(for: path, preferFull: monitor.prefersFullFormula)
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(command + formula, forType: .string)
                     }
                         .buttonStyle(HealthSheetActionButtonStyle(primary: false))
                     Button(L10n.text("打开 Homebrew 官网")) { openHomebrewWebsite() }

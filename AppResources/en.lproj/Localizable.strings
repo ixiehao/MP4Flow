@@ -500,6 +500,8 @@
 "未保留 %d 个分段书签（章节），不影响视频播放。" = "Chapter bookmarks omitted: %d. Video playback is unaffected.";
 
 "一键安装依赖" = "Install dependencies";
+"安装 ffmpeg-full（支持烧录文字字幕）" = "Install ffmpeg-full (supports burning text subtitles)";
+"重试安装" = "Retry installation";
 "正在安装依赖…" = "Installing dependencies…";
 "未找到 Homebrew。请先从官网下载并安装，然后回来重试。" = "Homebrew not found. Install it from the official website, then retry.";
 "安装命令已完成，正在重新检查。" = "Installation finished. Checking again…";

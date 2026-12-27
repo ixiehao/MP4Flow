@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+**English** — Environment Check can install ffmpeg-full on first setup for text-subtitle burning and shows an explicit retry action after a failed installation.
+
+**简体中文** — 环境体检首次安装时可选支持烧录文字字幕的 ffmpeg-full，安装失败后提供明确的重试入口。
+
+**日本語** — 初回の環境チェックで文字字幕の焼き込みに対応する ffmpeg-full を選択でき、インストール失敗後に再試行できます。
+
+**한국어** — 최초 환경 점검에서 텍스트 자막 입히기를 지원하는 ffmpeg-full을 선택할 수 있으며, 설치 실패 후 재시도할 수 있습니다.
+
 ## 1.6.2 — 2026-12-26
 
 **English** — Integrated [NextFramePlayerKit 0.2.2](https://github.com/ixiehao/NextFramePlayer) for native trim playback and precise seeking. Set trim boundaries from the playhead, and resume pending exports after dependency setup.

@@ -666,7 +666,6 @@ struct ContentView: View {
             monitor: dependencyHealth,
             refresh: { refreshDependencyHealth(forceToolCheck: true) },
             openDetails: openDependencyHealth,
-            copyFFmpegInstallCommand: store.copyFFmpegInstallCommand,
             openHomebrewWebsite: store.openHomebrewWebsite,
             startConversion: conversionRequestedFromHealth && store.hasWaiting && !store.isBusy
                 ? { startAfterDependencyCheck() } : nil,
