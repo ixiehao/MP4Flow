@@ -51,6 +51,7 @@ jobs:
     outputs:
       shards: ${{ steps.matrix.outputs.shards }}
       playwright_image: ${{ steps.matrix.outputs.playwright_image }}
+      site_artifact_id: ${{ steps.site.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -58,6 +59,15 @@ jobs:
           node-version: '24'
       - name: Validate and build the website once before browser testing
         run: npm run check:website
+      - name: Upload validated site for browser tests
+        id: site
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-test-site-${{ github.run_id }}-${{ github.run_attempt }}
+          path: _site/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
       - id: matrix
         run: node Scripts/website-test-matrix.mjs
   validate:
@@ -74,6 +84,7 @@ jobs:
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
     env:
       SITE_TEST_LANGUAGE: ""
+      SITE_TEST_PREBUILT: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -81,6 +92,12 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Download validated site from this run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.plan.outputs.site_artifact_id }}
+          path: _site
+          merge-multiple: true
       - name: Run Playwright shard
         run: npm run test:website -- --project=${{ matrix.browser }} --shard=${{ matrix.shard.index }}/${{ matrix.shard.total }} --workers=4
       - name: Save layout reports and failure screenshots
