@@ -28,14 +28,8 @@ jobs:
         env:
           EXPECTED_ARCH: ${{ matrix.arch }}
         run: test "$(uname -m)" = "$EXPECTED_ARCH"
-      - name: Validate website
-        run: |
-          node --check website/app.js
-          node --test Scripts/tests/website.test.mjs
-      - name: Validate localizations and packaging failure boundaries
-        run: |
-          ./Scripts/validate-localizations.sh
-          python3 -m unittest discover -s Scripts/tests -v
+      - name: Run maintenance checks (website, localization and packaging)
+        run: ./Scripts/check-maintenance.sh quick
       - name: Build and verify native release app
         env:
           MP4FLOW_ARCH: ${{ matrix.arch }}

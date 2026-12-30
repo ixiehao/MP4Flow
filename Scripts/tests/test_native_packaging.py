@@ -363,7 +363,8 @@ os.execv('/bin/' + name, [name] + sys.argv[1:])
         env = dict(self.env, QA_HOLD=str(marker))
         process = subprocess.Popen(["/bin/zsh", str(self.project / "Scripts/build-app.sh")], cwd=self.root, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
         try:
-            deadline = time.monotonic() + 5
+            # Wait for readiness on busy runners; exit immediately if the build exits.
+            deadline = time.monotonic() + 30
             while not marker.exists() and process.poll() is None and time.monotonic() < deadline:
                 time.sleep(0.02)
             self.assertTrue(marker.exists(), "The owned fake build must start before sending TERM")
@@ -415,7 +416,8 @@ os.execv('/bin/' + name, [name] + sys.argv[1:])
         env = dict(self.env, QA_HOLD=str(marker), PACKAGING_PYTHON=str(packaging_python), QA_EXPECT_TMP=self.env["TMPDIR"])
         process = subprocess.Popen(["/bin/zsh", str(self.project / "Scripts/package-dmg.sh"), "--arch", "arm64", "--output-dir", str(output)], cwd=self.root, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
         try:
-            deadline = time.monotonic() + 5
+            # Wait for readiness on busy runners; exit immediately if the build exits.
+            deadline = time.monotonic() + 30
             while not marker.exists() and process.poll() is None and time.monotonic() < deadline:
                 time.sleep(0.02)
             self.assertTrue(marker.exists(), "The nested app build must preserve compiler TMPDIR before cancelling")
