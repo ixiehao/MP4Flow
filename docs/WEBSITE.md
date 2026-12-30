@@ -104,7 +104,7 @@ Check all seven languages in a browser at phone, tablet and desktop sizes, inclu
 
 ## Automated responsive checks
 
-Website changes and pull requests run Playwright before Pages deployment. CI reads the actual language list from `website-test.config.mjs`, distributes all language tests across four Playwright shards per browser (Chromium and WebKit), and publishes only when every matrix job passes. Pull requests never deploy; a failure keeps the existing public site.
+Website changes and pull requests run Playwright before Pages deployment. CI reads the actual language list from `website-test.config.mjs`, distributes all language tests across four Playwright shards per browser (Chromium and WebKit), and publishes only when every matrix job passes. CI uses the official Ubuntu 24.04 Playwright image matching the locked browser version. Pull requests never deploy; a failure keeps the existing public site.
 
 From the repository root:
 
