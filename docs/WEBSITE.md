@@ -104,7 +104,7 @@ Check all seven languages in a browser at phone, tablet and desktop sizes, inclu
 
 ## Automated responsive checks
 
-Website changes and pull requests run Playwright before Pages deployment. CI reads the actual language list from `website-test.config.mjs`, distributes all language tests across four Playwright shards per browser (Chromium and WebKit), and publishes only when every matrix job passes. CI uses the official Ubuntu 24.04 Playwright image matching the locked browser version and downloads the validated site artifact from the same workflow run. Pull requests never deploy; a failure keeps the existing public site.
+Website changes and pull requests run Playwright before Pages deployment. CI reads the actual language list from `website-test.config.mjs`, distributes all language tests across four Chromium shards and six WebKit shards with three workers per shard, and publishes only when every matrix job passes. CI uses the official Ubuntu 24.04 Playwright image matching the locked browser version and downloads the validated site artifact from the same workflow run. Pull requests never deploy; a failure keeps the existing public site.
 
 From the repository root:
 
@@ -114,7 +114,7 @@ npx playwright install chromium webkit
 npm run check:website
 npm run test:website
 # Reproduce one CI shard:
-npm run test:website -- --project=webkit --shard=1/4 --workers=4
+npm run test:website -- --project=webkit --shard=1/6 --workers=3
 # Focus on one language locally:
 SITE_TEST_LANGUAGE=en npm run test:website -- --project=webkit
 npm run test:website:report
