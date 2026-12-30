@@ -11,6 +11,7 @@ on:
       - 'search-content.config.json'
       - 'Scripts/serve-website-tests.mjs'
       - 'Scripts/website-test-matrix.mjs'
+      - 'Scripts/run-website-shard.mjs'
       - 'website-test.config.mjs'
       - 'playwright.config.mjs'
       - 'package.json'
@@ -28,6 +29,7 @@ on:
       - 'search-content.config.json'
       - 'Scripts/serve-website-tests.mjs'
       - 'Scripts/website-test-matrix.mjs'
+      - 'Scripts/run-website-shard.mjs'
       - 'website-test.config.mjs'
       - 'playwright.config.mjs'
       - 'package.json'
@@ -98,7 +100,7 @@ jobs:
           path: _site
           merge-multiple: true
       - name: Run Playwright shard
-        run: npm run test:website -- --project=${{ matrix.browser }} --shard=${{ matrix.shard.index }}/${{ matrix.shard.total }} --workers=${{ matrix.workers }}
+        run: node Scripts/run-website-shard.mjs ${{ matrix.browser }} ${{ matrix.shard.index }}/${{ matrix.shard.total }} ${{ matrix.workers }}
       - name: Save layout reports and failure screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

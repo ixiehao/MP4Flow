@@ -5,7 +5,7 @@ const json = JSON.stringify(site.languages);
 if (process.env.GITHUB_OUTPUT) {
   const partitions = [
     { browser: 'chromium', total: 4, workers: 3 },
-    { browser: 'webkit', total: 6, workers: 3 },
+    { browser: 'webkit', total: 5, workers: 3 },
   ];
   const shards = partitions.flatMap(({ browser, total, workers }) =>
     Array.from({ length: total }, (_, index) => ({ browser, shard: { index: index + 1, total }, workers }))
