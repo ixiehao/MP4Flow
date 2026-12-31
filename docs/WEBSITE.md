@@ -104,7 +104,7 @@ Check all seven languages in a browser at phone, tablet and desktop sizes, inclu
 
 ## Automated responsive checks
 
-Website changes and pull requests run Playwright before Pages deployment. CI reads the actual language list from `website-test.config.mjs`, runs Chromium and WebKit for each language, and publishes only when every matrix job passes. Pull requests never deploy; a failure keeps the existing public site.
+Website changes and pull requests run Playwright before Pages deployment. CI reads the actual language list from `website-test.config.mjs`, distributes all discovered language tests round-robin across four Chromium and five WebKit shards with three workers per shard, and publishes only when every matrix job passes. CI uses the official Ubuntu 24.04 Playwright image matching the locked browser version and downloads the validated site artifact from the same workflow run. Pull requests never deploy; a failure keeps the existing public site.
 
 From the repository root:
 
@@ -113,7 +113,9 @@ npm ci --ignore-scripts
 npx playwright install chromium webkit
 npm run check:website
 npm run test:website
-# Reproduce one CI job (choose a language supported by this website):
+# Reproduce one CI shard:
+node Scripts/run-website-shard.mjs webkit 1/5 3
+# Focus on one language locally:
 SITE_TEST_LANGUAGE=en npm run test:website -- --project=webkit
 npm run test:website:report
 ```
@@ -122,7 +124,7 @@ The checks cover phone portrait/landscape, tablet and desktop sizes, both sides 
 
 MP4Flow builds and tests the generated `_site/` output, including all expanded FAQ answers. The test server uses the public URL prefix and starts/stops with Playwright. Set `SITE_TEST_PORT` if port 4173 is occupied. External requests are blocked for deterministic layout checks; upstream download availability still needs separate verification. Mobile browser emulation does not replace real-device review.
 
-Download `website-report-*` from the workflow run's **Artifacts**; each browser/language report is retained for 7 days. The HTML report includes failure screenshots, traces and geometry attachments; `test-results/report.json` provides counts. Run `npx playwright show-report <downloaded-playwright-report-directory>` to inspect a downloaded report. Test dependencies and reports are excluded from the published site. Local shared maintenance documents stay outside this repository.
+Download `website-report-*` from the workflow run's **Artifacts**; each browser/shard report is retained for 7 days. The HTML report includes failure screenshots, traces and geometry attachments; `test-results/report.json` provides counts. Run `npx playwright show-report <downloaded-playwright-report-directory>` to inspect a downloaded report. Test dependencies and reports are excluded from the published site. Local shared maintenance documents stay outside this repository.
 
 ## SEO and AI reading files
 

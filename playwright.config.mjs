@@ -1,7 +1,12 @@
 import { defineConfig } from '@playwright/test';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import site from './website-test.config.mjs';
 
 const port = Number(process.env.SITE_TEST_PORT || 4173);
+const prebuilt = process.env.SITE_TEST_PREBUILT === '1';
+if (prebuilt && !existsSync(resolve(site.directory, 'index.html'))) throw Error('Prebuilt website is missing; download or build the site first');
+const build = prebuilt ? '' : site.build;
 export default defineConfig({
   testDir: './website-tests',
   fullyParallel: true,
@@ -25,7 +30,7 @@ export default defineConfig({
     { name: 'webkit', use: { browserName: 'webkit' } }
   ],
   webServer: {
-    command: `${site.build ? site.build + ' && ' : ''}node ${site.scriptsDirectory || 'scripts'}/serve-website-tests.mjs`,
+    command: `${build ? build + ' && ' : ''}node ${site.scriptsDirectory || 'scripts'}/serve-website-tests.mjs`,
     url: `http://127.0.0.1:${port}${site.prefix}`,
     reuseExistingServer: false,
     timeout: 30_000

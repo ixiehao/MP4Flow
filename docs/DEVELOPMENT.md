@@ -25,6 +25,8 @@ swift test
 ./Scripts/run-media-regression.sh
 ```
 
+`./Scripts/check-maintenance.sh quick` runs the website source checks, localization validation and Python tests used by the native CI jobs. `./Scripts/check-maintenance.sh native` also runs the strict Swift release build, strict Swift tests and synthetic media regression. Both commands exit on the first failed check.
+
 Run media regression after its documented dependencies are available. To create the local app bundle:
 
 ```sh

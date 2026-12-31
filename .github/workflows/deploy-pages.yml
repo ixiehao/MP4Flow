@@ -11,6 +11,7 @@ on:
       - 'search-content.config.json'
       - 'Scripts/serve-website-tests.mjs'
       - 'Scripts/website-test-matrix.mjs'
+      - 'Scripts/run-website-shard.mjs'
       - 'website-test.config.mjs'
       - 'playwright.config.mjs'
       - 'package.json'
@@ -28,6 +29,7 @@ on:
       - 'search-content.config.json'
       - 'Scripts/serve-website-tests.mjs'
       - 'Scripts/website-test-matrix.mjs'
+      - 'Scripts/run-website-shard.mjs'
       - 'website-test.config.mjs'
       - 'playwright.config.mjs'
       - 'package.json'
@@ -46,29 +48,44 @@ concurrency:
 
 jobs:
   plan:
-    name: Discover website languages
+    name: Validate website source and discover languages
     runs-on: ubuntu-24.04
     outputs:
-      languages: ${{ steps.languages.outputs.languages }}
+      shards: ${{ steps.matrix.outputs.shards }}
+      playwright_image: ${{ steps.matrix.outputs.playwright_image }}
+      site_artifact_id: ${{ steps.site.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
-      - id: languages
+      - name: Validate and build the website once before browser testing
+        run: npm run check:website
+      - name: Upload validated site for browser tests
+        id: site
+        uses: actions/upload-artifact@v7
+        with:
+          name: website-test-site-${{ github.run_id }}-${{ github.run_attempt }}
+          path: _site/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+      - id: matrix
         run: node Scripts/website-test-matrix.mjs
   validate:
-    name: Website (${{ matrix.browser }}, ${{ matrix.language }})
+    name: Website (${{ matrix.browser }}, shard ${{ matrix.shard.index }}/${{ matrix.shard.total }})
     needs: plan
     runs-on: ubuntu-24.04
+    container:
+      image: ${{ needs.plan.outputs.playwright_image }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
-        language: ${{ fromJSON(needs.plan.outputs.languages) }}
+        include: ${{ fromJSON(needs.plan.outputs.shards) }}
     env:
-      SITE_TEST_LANGUAGE: ${{ matrix.language }}
+      SITE_TEST_LANGUAGE: ""
+      SITE_TEST_PREBUILT: "1"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -76,14 +93,19 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run check:website
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run test:website -- --project=${{ matrix.browser }}
+      - name: Download validated site from this run
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.plan.outputs.site_artifact_id }}
+          path: _site
+          merge-multiple: true
+      - name: Run Playwright shard
+        run: node Scripts/run-website-shard.mjs ${{ matrix.browser }} ${{ matrix.shard.index }}/${{ matrix.shard.total }} ${{ matrix.workers }}
       - name: Save layout reports and failure screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: website-report-${{ matrix.browser }}-${{ matrix.language }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: website-report-${{ matrix.browser }}-shard-${{ matrix.shard.index }}-of-${{ matrix.shard.total }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             playwright-report/
             test-results/report.json
@@ -103,11 +125,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Validate and build all language pages
-        run: |
-          node --check website/app.js
-          node --test Scripts/tests/website.test.mjs
-          node Scripts/build-website.mjs
       - name: Set up website build runtime
         uses: actions/setup-node@v7
         with:
