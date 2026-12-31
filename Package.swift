@@ -5,10 +5,13 @@ import Foundation
 let playerPath = ProcessInfo.processInfo.environment["MP4FLOW_NEXTFRAMEPLAYER_PATH"].flatMap { $0.isEmpty ? nil : $0 }
 let disablePlayer = ProcessInfo.processInfo.environment["MP4FLOW_DISABLE_NEXTFRAMEPLAYER"] == "1"
 let playerDependency: Package.Dependency = playerPath.map { .package(path: $0) }
-    ?? .package(url: "https://github.com/ixiehao/NextFramePlayer.git", revision: "07faf3ae5a20dd6d3c6cf2af4698e2e7e53428ed")
+    ?? .package(url: "https://github.com/ixiehao/NextFramePlayer.git", revision: "02d21d35ad30b232ad9f635de3ba6a5cdeaa71f9")
 let playerPackage = playerPath.map { URL(fileURLWithPath: $0).standardizedFileURL.lastPathComponent } ?? "NextFramePlayer"
 let playerDependencies = disablePlayer ? [] : [playerDependency]
 let playerTargets: [Target.Dependency] = disablePlayer ? [] : [.product(name: "NextFramePlayerKit", package: playerPackage)]
+
+let compatibilitySettings: [SwiftSetting] = !disablePlayer && ProcessInfo.processInfo.environment["NFP_ENABLE_LIBMPV"] == "1"
+    ? [.define("NFP_LIBMPV_COMPATIBILITY")] : []
 
 let package = Package(
     name: "MP4Flow",
@@ -20,11 +23,13 @@ let package = Package(
         .executableTarget(
             name: "FastConvert",
             dependencies: ["MediaPlayback"] + playerTargets,
-            resources: [.copy("Resources/TablerOutline")]
+            resources: [.copy("Resources/TablerOutline")],
+            swiftSettings: compatibilitySettings
         ),
         .testTarget(
             name: "FastConvertTests",
-            dependencies: ["FastConvert"] + playerTargets
+            dependencies: ["FastConvert"] + playerTargets,
+            swiftSettings: compatibilitySettings
         )
     ]
 )
