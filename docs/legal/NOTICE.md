@@ -27,3 +27,7 @@ See [media credits and capture provenance](../MEDIA-CREDITS.md).
 You are responsible for having the rights and permissions needed to convert, edit, merge, store, or share media with MP4Flow. MP4Flow does not grant rights in third-party video, audio, subtitles, trademarks, or other content.
 
 Names such as Apple, macOS, Homebrew, FFmpeg, and GitHub may be trademarks of their respective owners. Their use here is descriptive only and does not imply affiliation, sponsorship, or endorsement.
+
+## Acknowledgements and optional compatibility backend
+
+Thanks to Paweł Kuna and Tabler Icons, MediaPlayback, FFmpeg and mpv contributors. The optional playback runtime is dynamically linked and includes related LGPL source, licenses and replacement instructions: [LGPL distribution notice](https://github.com/ixiehao/NextFramePlayer/releases/download/v0.2.0/LGPL-NOTICE.txt). The 32 bundled MP4Flow Tabler outline SVGs were byte-identical to both v3.49.0 and v3.57.0.

@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-ko.webp" width="790" alt="MP4Flow — MP4로 변환하고 간편하게 편집하세요. 동영상 일괄 변환, 자르기, 크롭, 병합."></p>
 
-**가볍고 쓰기 쉬운 macOS용 동영상 편집 및 변환 앱입니다.** 여러 구간을 자르고, 영상을 합치고, 화면을 조정하는 작업을 Mac에서 처리합니다. 무료 오픈 소스 네이티브 앱입니다. 설치 파일은 각각 4 MB 미만이며 FFmpeg와 ffprobe는 별도로 설치합니다.
+**가볍고 쓰기 쉬운 macOS용 동영상 편집 및 변환 앱입니다.** 무료 오픈 소스, 로컬 처리. 호환 재생 런타임이 포함되어 있습니다. 변환에는 별도의 FFmpeg 및 ffprobe 설치가 필요할 수 있습니다.
 
 [**Mac용 다운로드**](https://github.com/ixiehao/MP4Flow/releases/latest) · [공식 사이트](https://ixiehao.github.io/MP4Flow/ko/) · [문제 신고](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -27,7 +27,7 @@
 | **영상 밝게** | 밝기와 어두운 영역을 부드럽게 조정해요. 편집하며 결과를 바로 확인하세요. |
 | **약한 노이즈 제거** | 어두운 장면의 거친 노이즈를 줄여요. 필요할 때만 약한 노이즈 제거를 켜세요. |
 
-[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer)는 프레임 단위로 정밀하게 탐색할 수 있는 macOS 네이티브 동영상 플레이어입니다. NextFramePlayerKit 0.2.2가 MP4Flow의 구간 자르기 미리 보기를 지원합니다.
+[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer)는 프레임 단위로 정밀하게 탐색할 수 있는 macOS 네이티브 동영상 플레이어입니다. NextFramePlayerKit 0.3.1가 MP4Flow의 구간 자르기 미리 보기를 지원합니다.
 
 대기열의 **영상 편집**에서 화면을 자르거나 비율을 보정하세요. 밝기와 노이즈 제거는 **화면 조정**에 있어요. **적용**한 뒤 **시작**을 눌러 내보내세요.
 
@@ -37,7 +37,10 @@
 
 ## 다운로드와 설치
 
-1. **앱을 설치하세요.** [최신 버전 페이지](https://github.com/ixiehao/MP4Flow/releases/latest)에서 **Assets**를 펼쳐 칩에 맞는 **MP4Flow `.dmg` 설치 파일**: **arm64(Apple Silicon)** 또는 **x86_64(Intel)**을 다운로드하세요. 파일을 열고 **MP4Flow**를 **Applications(응용 프로그램)**로 드래그하세요.
+1. **앱을 설치하세요.** [최신 버전 페이지](https://github.com/ixiehao/MP4Flow/releases/latest). Mac 칩에 맞는 ZIP을 선택하고 압축을 풀어 앱을 응용 프로그램으로 옮기세요. 두 버전 모두 Developer ID 서명과 Apple 공증을 완료했습니다. Intel 버전은 Rosetta에서 검증했으며 Intel 실기기 및 이전 지원 macOS 검증은 남아 있습니다.
+
+선택형 호환 백엔드는 LGPL 2.1 이상인 FFmpeg와 libmpv를 사용합니다. 대응 소스, 라이선스, 패치 및 로컬 교체 안내가 앱에 포함됩니다. [소스 및 런타임](https://github.com/ixiehao/NextFramePlayer/releases/tag/v0.2.0).
+
 2. **FFmpeg와 ffprobe를 설정하세요.** MP4Flow를 열고 메뉴 막대에서 ‘도움말 → 의존성 확인…’를 선택하세요.
 
    - **Homebrew가 이미 있나요?** 도구가 없으면 ‘의존성 설치’를 누르세요.
@@ -66,7 +69,7 @@
 ## 도움이 필요하세요?
 
 - **FFmpeg나 ffprobe를 찾지 못하나요?** 설치 후 **환경 점검 → 다시 확인**을 누르세요. MP4Flow에는 이 도구들이 포함되어 있지 않아요.
-- **macOS가 실행을 막나요?** GitHub 배포본은 Apple 공증을 받지 않았어요. 다운로드 출처를 확인하고 [Apple의 실행 안내](https://support.apple.com/ko-kr/102445)를 따라 주세요.
+- Developer ID 서명 및 Apple 공증 완료.
 - **변환에 실패했나요?** **재시도**를 눌러 보세요. 편집이나 스마트 확대에 실패하면 먼저 **스마트 변환**으로 새 MP4를 만든 뒤 그 파일을 추가해 다시 시도하세요. 계속 실패하면 macOS와 앱 버전, 오류 내용을 함께 [알려 주세요](https://github.com/ixiehao/MP4Flow/issues/new/choose). 비공개 영상은 첨부하지 마세요.
 
 ## 변환 전에 알아두세요

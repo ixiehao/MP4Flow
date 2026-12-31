@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-zh.webp" width="790" alt="MP4Flow — 轻松转成 MP4 视频编辑更简单 批量转换、裁剪、截取与合并视频。"></p>
 
-**轻量、顺手的 macOS 视频剪辑与转换工具。** 支持多段剪辑、视频合并和画面调整，视频在本机处理。 免费开源，原生运行。每个安装包不到 4 MB，FFmpeg 和 ffprobe 需单独安装。
+**轻量、顺手的 macOS 视频剪辑与转换工具。** 免费开源，本机处理。 兼容播放运行时已内置；视频转换仍可能需要本机安装 FFmpeg 与 ffprobe。
 
 [**下载 Mac 版**](https://github.com/ixiehao/MP4Flow/releases/latest) · [官方网站](https://ixiehao.github.io/MP4Flow/zh/) · [反馈问题](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -27,7 +27,7 @@
 | **画面提亮** | 调节亮度，温和提亮暗部。边调整边预览，让偏暗画面更易看清。 |
 | **轻度降噪** | 减轻暗部画面中的噪点。按需开启，让提亮后的画面更干净。 |
 
-[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) 是一款支持精确帧定位的原生 macOS 视频播放器，其 NextFramePlayerKit 0.2.2 为 MP4Flow 的剪辑预览提供播放支持。
+[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) 是一款支持精确帧定位的原生 macOS 视频播放器，其 NextFramePlayerKit 0.3.1 为 MP4Flow 的剪辑预览提供播放支持。
 
 在队列中打开 **画面编辑**，裁切或矫正比例；提亮与降噪都在 **画面调整** 中。点击 **应用编辑**，再 **开始转换** 导出。
 
@@ -37,7 +37,10 @@
 
 ## 下载与安装
 
-1. **安装应用。** 打开[最新版本页面](https://github.com/ixiehao/MP4Flow/releases/latest)，展开 **Assets**，下载对应芯片的 **MP4Flow `.dmg` 安装包**：**arm64（Apple 芯片）** 或 **x86_64（Intel）**。打开后，将 **MP4Flow** 拖入 **Applications（应用程序）**。
+1. **安装应用。** [最新版本页面](https://github.com/ixiehao/MP4Flow/releases/latest). 按 Mac 芯片选择 ZIP，解压后将 App 拖入「应用程序」。两版均通过 Developer ID 签名和 Apple 公证。Intel 已在 Rosetta 环境实测，Intel 实机及旧版支持系统仍待验收。
+
+可选兼容后端采用 LGPL 2.1 或更新版本许可的 FFmpeg 与 libmpv。每份应用内均附对应源码、许可证、补丁及本地替换说明。 [对应源码及运行时](https://github.com/ixiehao/NextFramePlayer/releases/tag/v0.2.0).
+
 2. **安装 FFmpeg 和 ffprobe。** 打开 MP4Flow，在菜单栏选择「帮助 → 检查依赖…」。
 
    - **已安装 Homebrew？** 如果缺少转换工具，点击「一键安装依赖」。
@@ -66,7 +69,7 @@
 ## 遇到问题？
 
 - **找不到 FFmpeg 或 ffprobe？** 安装后打开「**环境体检 → 重新检查**」。MP4Flow 不内置这两个工具。
-- **macOS 阻止打开？** GitHub 版本尚未经过 Apple 公证。确认下载来源后，按照 [Apple 官方说明](https://support.apple.com/zh-cn/102445)允许首次打开。
+- Developer ID 签名并通过 Apple 公证.
 - **转换失败？** 先点「**重排失败项**」。若编辑或增强失败，可先用「智能转换」生成新 MP4，再添加新文件重试。仍有问题，请[反馈错误信息](https://github.com/ixiehao/MP4Flow/issues/new/choose)，附上 macOS 和 App 版本，不要公开私密视频。
 
 ## 转换前了解一下

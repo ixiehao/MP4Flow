@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/promotion/mp4flow-overview-en.webp" width="790" alt="MP4Flow — Convert videos to MP4, trim, crop and merge clips."></p>
 
-**A lightweight, easy-to-use macOS video editor and converter.** Trim multiple segments, merge clips and adjust the picture on your Mac. Free and open source. Each installer is under 4 MB. FFmpeg and ffprobe are installed separately.
+**A lightweight, easy-to-use macOS video editor and converter.** Free, open source and local. Compatibility playback is bundled. Video conversion may still require locally installed FFmpeg and ffprobe.
 
 [**Download for Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Website](https://ixiehao.github.io/MP4Flow/) · [Report an issue](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -27,7 +27,7 @@
 | **Brighten Video** | Adjust brightness and gently lift shadows. Preview the result as you edit. |
 | **Light Denoise** | Reduce visible grain in dark scenes. Enable a light touch of noise reduction when needed. |
 
-[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) is a native macOS video player designed for frame-accurate browsing. Its NextFramePlayerKit 0.2.2 powers MP4Flow’s trim preview.
+[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) is a native macOS video player designed for frame-accurate browsing. Its NextFramePlayerKit 0.3.1 powers MP4Flow’s trim preview.
 
 In the queue, open **Edit Video** to crop or fix proportions. Use **Image Adjustments** for brightness and denoise. Click **Apply**, then **Start** to export.
 
@@ -37,7 +37,10 @@ You can also change output resolution. All video processing stays on your Mac.
 
 ## Download and install
 
-1. **Install the app.** Open the [latest release](https://github.com/ixiehao/MP4Flow/releases/latest), expand **Assets**, and download the MP4Flow **`.dmg` installer** for your chip: **arm64 (Apple Silicon)** or **x86_64 (Intel)**. Open it and drag **MP4Flow** to **Applications**.
+1. **Install the app.** [latest release](https://github.com/ixiehao/MP4Flow/releases/latest). Choose the ZIP for your Mac, extract it, and drag the app to Applications. Both apps are Developer ID signed and Apple-notarized. Intel was tested under Rosetta; native Intel hardware and older supported macOS versions await verification.
+
+The optional compatibility backend uses FFmpeg and libmpv under LGPL 2.1 or later. Corresponding source, license texts, patches and local replacement instructions are included in each app. [Corresponding source and runtime](https://github.com/ixiehao/NextFramePlayer/releases/tag/v0.2.0).
+
 2. **Set up FFmpeg and ffprobe.** Open MP4Flow and choose “Help → Check Dependencies…” from the menu bar.
 
    - **Already have Homebrew?** If the tools are missing, click “Install dependencies”.
@@ -66,7 +69,7 @@ Demo footage: [Tears of Steel](https://mango.blender.org/) · (CC) Blender Found
 ## Need help?
 
 - **FFmpeg or ffprobe missing?** After installation, open **Environment Check → Recheck**. MP4Flow does not bundle these tools.
-- **macOS blocks opening?** The GitHub build is not notarized by Apple. Verify the download source, then follow [Apple’s opening instructions](https://support.apple.com/en-us/102445).
+- Developer ID signed and Apple-notarized.
 - **A conversion failed?** Try **Retry Failed**. For an editing or enhancement failure, try **Smart Convert** first, then add the new MP4 and retry. Still stuck? [Report the error](https://github.com/ixiehao/MP4Flow/issues/new/choose) with your macOS and app versions; keep private videos private.
 
 ## Before you convert
