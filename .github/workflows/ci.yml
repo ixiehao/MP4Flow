@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, 'codex/native-ci-experiment-*']
+    branches: [main]
 
 permissions:
   contents: read
