@@ -5,7 +5,7 @@ import Foundation
 let playerPath = ProcessInfo.processInfo.environment["MP4FLOW_NEXTFRAMEPLAYER_PATH"].flatMap { $0.isEmpty ? nil : $0 }
 let disablePlayer = ProcessInfo.processInfo.environment["MP4FLOW_DISABLE_NEXTFRAMEPLAYER"] == "1"
 let playerDependency: Package.Dependency = playerPath.map { .package(path: $0) }
-    ?? .package(url: "https://github.com/ixiehao/NextFramePlayer.git", revision: "02d21d35ad30b232ad9f635de3ba6a5cdeaa71f9")
+    ?? .package(url: "https://github.com/ixiehao/NextFramePlayer.git", revision: "1951fbce7e7502d63e89b4f0ef4404fec0188a58")
 let playerPackage = playerPath.map { URL(fileURLWithPath: $0).standardizedFileURL.lastPathComponent } ?? "NextFramePlayer"
 let playerDependencies = disablePlayer ? [] : [playerDependency]
 let playerTargets: [Target.Dependency] = disablePlayer ? [] : [.product(name: "NextFramePlayerKit", package: playerPackage)]
