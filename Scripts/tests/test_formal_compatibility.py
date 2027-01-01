@@ -3,6 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -21,6 +22,7 @@ class CorrespondingSourceTests(unittest.TestCase):
             for architecture in formal.MANIFEST:
                 archive.writestr(f'source/{architecture}/build-records/INPUTS.sha256', checksums)
                 archive.writestr(f'source/{architecture}/licenses/LICENSE.txt', 'copyright and license')
+                archive.writestr(f'source/{architecture}/README-Release.md', 'rebuild instructions')
         return path
 
     def test_source_archive_keeps_both_architectures_and_exact_inputs(self):
@@ -47,6 +49,36 @@ class CorrespondingSourceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'input mismatch'):
                 formal.prepare_source(prior, formal.digest(prior), final)
             self.assertFalse(final.exists())
+
+    def test_split_updates_nested_macos_bundle_and_retains_license_material(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = self.source_fixture(root)
+            app = root / 'MP4Flow.app'
+            res = formal.resources(app)
+            dist = res / 'G0Distribution'
+            for directory in ('sources', 'build-records', 'licenses'):
+                (dist / directory).mkdir(parents=True)
+            with zipfile.ZipFile(source) as archive:
+                for relative in ('sources/source.tar.xz', 'build-records/INPUTS.sha256', 'licenses/LICENSE.txt', 'README-Release.md'):
+                    prefix = 'source/' if relative.startswith('sources/') else 'source/arm64/'
+                    (dist / relative).write_bytes(archive.read(prefix + relative))
+            (dist / 'LGPL-NOTICE.txt').write_text(
+                "The corresponding source archives, exact dependency hashes, upstream license texts, local patches, and build instructions are included in each application's Contents/Resources/G0Distribution directory. The separate pinned build-tools archive accompanies every release and is available alongside the binary packages."
+            )
+            (res / 'NextFramePlayerKit-build.json').write_text('{}')
+            catalogs = res / 'NextFramePlayer_NextFramePlayerKit.bundle/Contents/Resources'
+            for language in formal.NOTICES:
+                catalog = catalogs / f'{language}.lproj/Localizable.strings'
+                catalog.parent.mkdir(parents=True)
+                catalog.write_text('"Compatibility libraries notice" = "old";\n')
+            with patch.object(formal, 'verify_runtime'):
+                formal.split(app, 'arm64', source, formal.digest(source))
+            self.assertFalse((dist / 'sources').exists())
+            self.assertTrue((dist / 'licenses/LICENSE.txt').exists())
+            self.assertTrue((dist / 'Download Corresponding Source.webloc').exists())
+            for language, notice in formal.NOTICES.items():
+                self.assertIn(notice, (catalogs / f'{language}.lproj/Localizable.strings').read_text())
 
     def test_stage_rejects_wrong_source_before_unpack(self):
         with tempfile.TemporaryDirectory() as temp:
