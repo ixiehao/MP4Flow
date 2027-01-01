@@ -4,5 +4,6 @@
   "kitTag": "Kit-v0.2.2",
   "hostCommit": "02e42d920a9230ba1119caa9590083744bf2b20a",
   "verifiedAt": "2027-01-01",
-  "regression": "macOS 27.3: arm64 234 tests (228 passed, 6 skipped, 0 failures); x86_64 under Rosetta 234 tests (227 passed, 7 skipped, 0 failures). Both passed all 18 trim-format scenarios; 28 media checks passed. Physical Intel and older macOS installations remain unverified."
+  "regression": "macOS 27.3: arm64 234 tests (228 passed, 6 skipped, 0 failures); x86_64 under Rosetta 234 tests (227 passed, 7 skipped, 0 failures). Both passed all 18 trim-format scenarios; 28 media checks passed. Physical Intel and older macOS installations remain unverified.",
+  "updateChannel": "native"
 }
