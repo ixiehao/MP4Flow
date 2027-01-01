@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-ja.webp" width="790" alt="MP4Flow — MP4 に変換。 動画編集も手軽に。 動画の一括変換、トリミング、クロップ、結合。"></p>
 
-**軽くて使いやすい macOS 用の動画編集・変換アプリ。** 無料、オープンソース、ローカル処理。 必要に応じて互換再生エンジンをインストールできます。動画変換には別途 FFmpeg と ffprobe が必要な場合があります。
+**軽くて使いやすい macOS 用の動画編集・変換アプリ。** 複数区間のトリミング、動画の結合、画質調整を Mac 内で行えます。 無料・オープンソースのネイティブアプリです。各インストーラは約4 MB。FFmpeg と ffprobe は別途インストールが必要です。
 
 [**Mac 版をダウンロード**](https://github.com/ixiehao/MP4Flow/releases/latest) · [公式サイト](https://ixiehao.github.io/MP4Flow/ja/) · [不具合を報告](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -27,7 +27,7 @@
 | **映像を明るく** | 明るさと暗部を穏やかに調整。プレビューを見ながら仕上がりを確認。 |
 | **軽いノイズ低減** | 暗い場面のざらつきを軽減。必要なときだけ、軽いノイズ低減をオンに。 |
 
-[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer)は、フレーム単位の正確な位置指定に対応する macOS ネイティブ動画プレーヤーです。NextFramePlayerKit 0.3.1 が MP4Flow のトリミングプレビューを支えます。
+[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer)は、フレーム単位の正確な位置指定に対応する macOS ネイティブ動画プレーヤーです。NextFramePlayerKit 0.2.2 が MP4Flow のトリミングプレビューを支えます。
 
 キューの **映像を編集** でクロップや縦横比を補正。明るさとノイズ低減は **明るさ調整** にあります。**適用** を押してから **変換を開始** で書き出します。
 
@@ -37,11 +37,7 @@
 
 ## ダウンロードと導入
 
-1. **アプリを入れる。** [最新リリース](https://github.com/ixiehao/MP4Flow/releases/latest). Mac のチップに合う DMG を開き、アプリを「アプリケーション」にドラッグしてください。両版とも Developer ID 署名・Apple 公証済みです。Intel 版は Rosetta で検証済みですが、Intel 実機と旧対応 macOS は未検証です。
-
-オプションの互換バックエンドには LGPL 2.1 以降の FFmpeg と libmpv を使用しています。ライセンスとローカル置換手順は各アプリに同梱され、対応するソース、パッチ、ビルドツールは同じリリースから別途入手できます。 [対応するソースとビルドツール](https://github.com/ixiehao/MP4Flow/releases/latest).
-
-必要なときにヘルプメニューまたはトリミング画面から互換エンジンをインストールできます。
+1. **アプリを入れる。** [最新リリース](https://github.com/ixiehao/MP4Flow/releases/latest)の **Assets** を開き、チップに合う **MP4Flow の `.dmg` ファイル**（**arm64：Apple Silicon** ／ **x86_64：Intel**）をダウンロード。開いて **MP4Flow** を **Applications（アプリケーション）** にドラッグします。 両インストーラとも Developer ID 署名済みで、Apple の公証を受けています。
 
 2. **FFmpeg と ffprobe を設定します。** MP4Flow を開き、メニューバーの「ヘルプ → 依存ツールを確認…」を選びます。
 

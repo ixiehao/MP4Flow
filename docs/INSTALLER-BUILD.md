@@ -35,24 +35,22 @@ For an app-only build, set `MP4FLOW_ARCH=arm64` (or `x86_64`) and `APP_OUTPUT_PA
 
 The default local test workflow uses ad-hoc signing and is not notarized; it requires no Developer ID certificate. Verify the final mounted app with `codesign --verify --deep --strict --verbose=2`, verify the exact single architecture in each native build, and test launch, dependency detection and conversion from the packaged app. An ad-hoc signature verifies the bundle's integrity but does not establish an Apple-verified publisher identity. Gatekeeper may require the user to approve the downloaded app in macOS Privacy & Security; describe that limitation accurately without recommending that users disable Gatekeeper globally.
 
-The formal `--formal` workflow preserves the verified nested Developer ID runtime, signs the app, notarizes and staples the app, then signs, notarizes and staples the final DMG. It verifies the mounted app and the final image, and records the submission identities and logs in the specified evidence directory. Verify Gatekeeper and the actual installation on the target environments. Generate the checksum only after the final artifact is complete. Do not label an ad-hoc build as notarized.
+The formal `--formal` workflow signs the native app with Developer ID and hardened runtime, notarizes and staples the app, then signs, notarizes and staples the final DMG. It verifies the mounted app and the final image, and records the submission identities and logs in the specified evidence directory. Verify Gatekeeper and the actual installation on the target environments. Generate the checksum only after the final artifact is complete. Do not label an ad-hoc build as notarized.
 
-## Formal 1.7.0 Build 35 DMG repack
+## Formal native DMG release
 
-Build 35 uses the fixed Kit 0.3.1 and the separately delivered, previously notarized engine archives. The native app is rebuilt from the release source with a matching external dSYM and contains only the engine metadata and offline license material. Runtime installation is initiated by the user; it verifies the exact archive SHA-256 and size and the fixed signed runtime before selection. The complete corresponding source and pinned build tools accompany the installers and engines in the same release.
-
-Use `Scripts/formal_compatibility.py prepare-source INPUT INPUT_SHA256 OUTPUT --external-engine` to prepare `MP4Flow-1.7.0-CompatibilitySource.zip`. With the verified, published engine archive bytes under the corresponding MP4Flow public filename, `Scripts/formal_compatibility.py external-metadata ARCH ENGINE ENGINE_SHA256 SOURCE SOURCE_SHA256 OUTPUT_JSON` creates the architecture-specific pinned metadata. Older engine archive root names are recorded separately so the public filename may be product-specific while the notarized bytes remain identical.
+The formal installer includes the pinned lightweight native Kit. Compatibility trim previews and conversion use the same separately installed FFmpeg and ffprobe. Supply the existing Developer ID identity, notarytool keychain profile, and a durable evidence directory:
 
 ```sh
 DEVELOPER_ID_APPLICATION="Developer ID Application: …" \
 NOTARYTOOL_PROFILE="…" \
-MP4FLOW_ENGINE_METADATA="/path/to/engine-arm64.json" \
-MP4FLOW_CORRESPONDING_SOURCE="/path/to/MP4Flow-1.7.0-CompatibilitySource.zip" \
-MP4FLOW_CORRESPONDING_SOURCE_SHA256="…" \
-./Scripts/package-dmg.sh --formal --external-engine --arch arm64 --output-dir /path/to/new-output
+MP4FLOW_NOTARY_EVIDENCE_DIR="/path/to/notary-evidence" \
+./Scripts/package-dmg.sh --formal --arch all --output-dir /path/to/new-output
 ```
 
-Run separately with `--arch x86_64` and its matching metadata. The final DMG, SHA-256, app, dSYM and provenance are written to the fresh architecture-specific group. The independent engine and source archives are published as separate attachments. The original `--formal` bundled-runtime path is retained for the earlier repackage comparison.
+For a single architecture, use `--arch arm64` or `--arch x86_64`. The final DMG, SHA-256, app, dSYM and provenance are written to the fresh architecture-specific group. The formal workflow verifies the absence of a bundled compatibility runtime.
+
+The historical 1.7.0 Build 35 source, optional engine and corresponding source remain available from the [1.7.0 release](https://github.com/ixiehao/MP4Flow/releases/tag/v1.7.0).
 
 ## Compatibility evidence
 

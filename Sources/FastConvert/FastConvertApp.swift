@@ -1,6 +1,3 @@
-#if NFP_LIBMPV_COMPATIBILITY
-import NextFramePlayerKit
-#endif
 import AppKit
 import AVFoundation
 import AVKit
@@ -64,13 +61,6 @@ struct MP4FlowApp: App {
                     dependencyCheckRequested = true
                     appDelegate.openMainWindow?()
                 }
-                #if NFP_LIBMPV_COMPATIBILITY
-                Button(L10n.text("compat.engine.menu")) {
-                    Task { @MainActor in
-                        _ = await MP4FlowCompatibilityEngine.shared.prepare(language: L10n.language, showInstalledStatus: true)
-                    }
-                }
-                #endif
                 if let update = updateChecker.availableUpdate {
                     Button(L10n.format("发现新版本 v%@", update.version)) {
                         updateChecker.openDownloadPage()
@@ -1586,11 +1576,6 @@ private struct TrimEditor: View {
     @State private var startText = "00:00:00.000"
     @State private var endText = "00:00:00.000"
     @StateObject private var playback = TrimPlayback()
-    #if NFP_LIBMPV_COMPATIBILITY
-    @State private var g0Window: CompatibilityWindow?
-    @ObservedObject private var compatibilityEngine = MP4FlowCompatibilityEngine.shared
-    @State private var compatibilityTask: Task<Void, Never>?
-    #endif
     @State private var loadError: String?
     /// Set while the code (not the user) rewrites the range, so the text fields
     /// do not bounce the new value back through their live parser.
@@ -1610,11 +1595,6 @@ private struct TrimEditor: View {
                 Text(source.lastPathComponent).font(AppFont.section)
                     .foregroundStyle(.primary).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 6)
-                #if NFP_LIBMPV_COMPATIBILITY
-                Button(PlayerText.string("Compatibility Playback", language: PlayerText.systemLanguage(preferences: [L10n.language.rawValue])), action: openG0Compatibility)
-                    .accessibilityIdentifier("mp4flow-g0-compatibility")
-                    .disabled(compatibilityEngine.isPreparing)
-                #endif
                 Picker(L10n.text("剪辑方式"), selection: $showsSegments) {
                     Text(L10n.text("单段剪辑")).tag(false)
                     Text(L10n.text("多段剪辑")).tag(true)
@@ -1667,11 +1647,6 @@ private struct TrimEditor: View {
         .frame(width: 760, height: 553, alignment: .top)
         .onAppear { loadDuration() }
         .onDisappear {
-            #if NFP_LIBMPV_COMPATIBILITY
-            compatibilityTask?.cancel()
-            compatibilityTask=nil
-            g0Window?.close();g0Window=nil
-            #endif
             inspectionTask?.cancel()
             cancelSegmentFrameStep()
             playback.close()
@@ -1868,16 +1843,7 @@ private struct TrimEditor: View {
     private func loadDuration() {
         inspectionTask?.cancel()
         inspectionTask = Task {
-            #if NFP_LIBMPV_COMPATIBILITY
-            let media: EditorMediaInfo?
-            if let compatible = await MP4FlowG0Bridge.inspect(source: source) {
-                media = compatible
-            } else {
-                media = await EditorMediaProbe.inspect(source: source)
-            }
-            #else
             let media = await EditorMediaProbe.inspect(source: source)
-            #endif
             guard !Task.isCancelled else { return }
             guard let media else {
                 loadError = L10n.text("无法加载剪辑预览")
@@ -1940,24 +1906,6 @@ private struct TrimEditor: View {
             setStart: { moveRangeBoundary(.start) },
             setEnd: { moveRangeBoundary(.end) })
     }
-
-    #if NFP_LIBMPV_COMPATIBILITY
-    private func openG0Compatibility() {
-        guard compatibilityTask == nil else { return }
-        let language = L10n.language
-        let preference = PlayerText.systemLanguage(preferences: [language.rawValue])
-        compatibilityTask = Task { @MainActor in
-            defer { compatibilityTask = nil }
-            guard let runtime = await compatibilityEngine.prepare(language: language), !Task.isCancelled else { return }
-            if duration <= 0 { loadDuration() }
-            do {
-                let window = try MP4FlowG0Bridge.open(source: source, playback: playback, runtime: runtime, language: preference)
-                g0Window?.close()
-                g0Window = window
-            } catch { CompatibilityWindow.showError(error, language: preference) }
-        }
-    }
-    #endif
 
     private func moveRangeBoundary(_ edge: TrimBoundaryEdge) {
         let range = ClipRange(start: start, end: end)

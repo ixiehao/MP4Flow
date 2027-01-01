@@ -2,13 +2,17 @@
 
 ## Unreleased
 
-**English** — Environment Check can install ffmpeg-full on first setup for text-subtitle burning and shows an explicit retry action after a failed installation.
+## 1.7.1 — 2027-01-01
 
-**简体中文** — 环境体检首次安装时可选支持烧录文字字幕的 ffmpeg-full，安装失败后提供明确的重试入口。
+**English** — Restored lightweight native NextFramePlayerKit 0.2.2, with automatically generated FFmpeg compatibility previews using the same local toolchain as conversion. Improved initial FLV preview accuracy. MKV and MP4 AV1 work when the installed FFmpeg supports AV1 decoding. Multi-segment trim and frame stepping remain available.
 
-**日本語** — 初回の環境チェックで文字字幕の焼き込みに対応する ffmpeg-full を選択でき、インストール失敗後に再試行できます。
+**简体中文** — 恢复轻量原生 NextFramePlayerKit 0.2.2，兼容剪辑预览自动使用与转换相同的本机 FFmpeg。修复 FLV 首帧预览定位；本机 FFmpeg 支持 AV1 解码时，MKV 和 MP4 的 AV1 视频可正常预览。保留多段剪辑与逐帧定位。
 
-**한국어** — 최초 환경 점검에서 텍스트 자막 입히기를 지원하는 ffmpeg-full을 선택할 수 있으며, 설치 실패 후 재시도할 수 있습니다.
+**日本語** — 軽量なネイティブ NextFramePlayerKit 0.2.2 を復元し、変換と同じローカル FFmpeg による互換プロキシプレビューに対応しました。FLV の初期プレビュー位置を修正。インストール済み FFmpeg が AV1 をデコードできる場合、MKV と MP4 の AV1 をプレビューできます。複数区間のトリミングとコマ送りも引き続き利用できます。
+
+**한국어** — 경량 네이티브 NextFramePlayerKit 0.2.2를 복원하고 변환과 동일한 로컬 FFmpeg의 자동 호환 프록시 미리 보기를 사용합니다. FLV의 처음 미리 보기 위치를 수정했습니다. 설치된 FFmpeg가 AV1 디코딩을 지원하면 MKV 및 MP4 AV1을 미리 볼 수 있습니다. 여러 구간 자르기와 프레임 이동을 계속 지원합니다.
+
+macOS 13+ · Apple Silicon / Intel · Developer ID signed and Apple-notarized · Intel Rosetta tested; physical Intel and older supported macOS installations await verification.
 
 ## 1.7.0 — 2026-12-31 (Build 35, DMG repack 2027-01-01)
 

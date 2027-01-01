@@ -39,11 +39,6 @@ jobs:
         env:
           TEST_ARCH: ${{ matrix.arch }}
         run: swift test --skip-build --arch "$TEST_ARCH" --scratch-path ".build/native-$TEST_ARCH" -Xswiftc -strict-concurrency=complete
-      - name: Run compatibility-enabled installation tests
-        env:
-          TEST_ARCH: ${{ matrix.arch }}
-          NFP_ENABLE_LIBMPV: '1'
-        run: swift test --build-system native --arch "$TEST_ARCH" --scratch-path ".build/compatibility-$TEST_ARCH" -Xswiftc -strict-concurrency=complete --filter CompatibilityEngineInstallationTests
       - name: Run synthetic media regression matrix
         run: ./Scripts/run-media-regression.sh
   # Keep the existing required check named build. It succeeds only when both

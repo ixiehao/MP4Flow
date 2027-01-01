@@ -42,6 +42,15 @@ a silent process that ignores TERM. Notice tests distinguish ordinary media from
 actual track/subtitle/chapter/HDR consequences; tool tests reject mixed FFmpeg
 and ffprobe installations.
 
+`EditorPreviewTests.testTrimPlaybackRepresentativeFormatMatrix` exercises 18
+container/codec combinations, including AV1 in both MP4 and MKV. It checks the
+actual decoded source and proxy images, playback and pause, seeking, segment
+preview, return to editing and source-file preservation. For comparisons between
+builds, set `MP4FLOW_KEEP_TRIM_FORMAT_FIXTURES=1` on the first run, then use the
+printed temporary directory with `MP4FLOW_TRIM_FORMAT_FIXTURES` on subsequent
+runs. This keeps the same generated inputs for both builds; remove the directory
+when the comparison is complete.
+
 Video-stream tests distinguish embedded cover art and timed thumbnails from
 movie tracks, including a cover-first probe response and genuine MJPEG video.
 Real files with embedded JPEG covers exercise stream copy, software/hardware

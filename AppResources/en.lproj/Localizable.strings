@@ -561,14 +561,3 @@
 "正在预览片段 %d。" = "Previewing segment %d.";
 "输入秒数或时间码，画面随之定位。" = "Enter seconds or a timecode to update the preview.";
 "在预览画面上滚动以定位，按住 Option 可微调。" = "Scroll over the preview to seek. Hold Option for finer adjustments.";
-
-"compat.engine.title" = "Compatibility playback engine";
-"compat.engine.menu" = "Install Compatibility Engine…";
-"compat.engine.prompt" = "The optional playback engine is not installed. Download %@ from the official release or select a matching local ZIP. Native playback and conversion continue without it.";
-"compat.engine.installed" = "The compatibility engine is installed and verified.";
-"compat.engine.download" = "Download and Install";
-"compat.engine.local" = "Choose Local ZIP…";
-"compat.engine.failed" = "Compatibility engine installation failed";
-"compat.engine.license" = "The optional engine uses FFmpeg and libmpv under LGPL 2.1 or later. Corresponding source and build tools are available separately.";
-"compat.engine.licenses" = "View compatibility licenses";
-"compat.engine.source" = "Download corresponding source";

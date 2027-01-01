@@ -5,7 +5,7 @@
 ### Get MP4Flow
 
 1. Download the current `.dmg` from [GitHub Releases](https://github.com/ixiehao/MP4Flow/releases/latest). The release also includes a matching `.sha256` file.
-2. Open the DMG and drag **MP4Flow** to **Applications**.
+2. Open the DMG and drag **MP4Flow** to **Applications**. Both installers are Developer ID signed and Apple-notarized.
 3. Install the two local video tools the app needs:
 
    ```sh
@@ -33,7 +33,7 @@ The two SHA-256 values must match. If they do not, delete the DMG and download i
 ### MP4Flow をダウンロード
 
 1. [GitHub Releases](https://github.com/ixiehao/MP4Flow/releases/latest)から現在の `.dmg` をダウンロードします。同じページに対応する `.sha256` ファイルもあります。
-2. DMG を開き、**MP4Flow** を **Applications** にドラッグします。
+2. DMG を開き、**MP4Flow** を **Applications** にドラッグします。両インストーラとも Developer ID 署名済みで、Apple の公証を受けています。
 3. アプリが必要とする2つのローカル動画ツールをインストールします。
 
    ```sh
@@ -61,7 +61,7 @@ cat MP4Flow-<version>-Mac-AppleSilicon.dmg.sha256
 ### 下载 MP4Flow
 
 1. 从 [GitHub Releases](https://github.com/ixiehao/MP4Flow/releases/latest) 下载当前版本的 `.dmg`；同一页还有对应的 `.sha256` 校验文件。
-2. 打开 DMG，把 **MP4Flow** 拖到 **Applications（应用程序）**。
+2. 打开 DMG，把 **MP4Flow** 拖到 **Applications（应用程序）**。两份安装包均通过 Developer ID 签名和 Apple 公证。
 3. 安装应用所需的两个本地视频工具：
 
    ```sh
@@ -83,7 +83,3 @@ cat MP4Flow-<version>-Mac-AppleSilicon.dmg.sha256
 ```
 
 两处 SHA-256 值必须完全一致。如果不一致，请删除该 DMG，并从[官方 Release 页面](https://github.com/ixiehao/MP4Flow/releases/latest)重新下载。
-
-The optional compatibility engine is installed on demand from Help > Install Compatibility Engine or the trim editor. Native playback and conversion do not need the optional engine.
-
-Developer ID signed and Apple-notarized. The optional compatibility backend uses FFmpeg and libmpv under LGPL 2.1 or later. License texts and local replacement instructions are included in each app; complete corresponding source, patches and build tools are available separately from the same release. [Corresponding source and build tools](https://github.com/ixiehao/MP4Flow/releases/latest).

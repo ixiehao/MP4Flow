@@ -50,8 +50,11 @@ enum TrimPreviewMedia {
         // Keep the image covering the cut, even in a long-held VFR frame.
         // The short proxy clock starts at the requested source offset.
         let video = "trim=end=\(duration),fps=fps=\(rate):start_time=0:round=up:eof_action=pass,scale=\(w):\(h):flags=fast_bilinear,setsar=1,tpad=stop_mode=clone:stop=1"
-        let args = ["-hide_banner", "-nostdin", "-v", "error", "-y", "-ss", FFmpegNumber.time(segment.start),
-                    "-noaccurate_seek", "-i", source.path, "-map", "0:\(media.videoStreamSpecifier)", "-map", "0:a:0?",
+        // Some FLV demuxers skip initial frames when asked to seek to zero.
+        // Opening the source at its natural beginning preserves the first GOP.
+        let seek = segment.start > 0 ? ["-ss", FFmpegNumber.time(segment.start), "-noaccurate_seek"] : []
+        let args = ["-hide_banner", "-nostdin", "-v", "error", "-y"] + seek +
+                   ["-i", source.path, "-map", "0:\(media.videoStreamSpecifier)", "-map", "0:a:0?",
                     "-map_metadata", "-1", "-map_chapters", "-1", "-vf", video, "-af", "aresample=async=1:first_pts=0",
                     "-t", duration, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "21", "-pix_fmt", "yuv420p",
                     "-c:a", "aac", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", output.path]

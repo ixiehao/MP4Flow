@@ -1,8 +1,5 @@
 import AppKit
 import SwiftUI
-#if NFP_LIBMPV_COMPATIBILITY
-import NextFramePlayerKit
-#endif
 
 @MainActor
 final class AboutWindow: NSWindow {
@@ -129,16 +126,6 @@ private struct AboutLicensesView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("FFmpeg / ffprobe").font(.headline)
                         Text(language.text("about.ffmpegLicense")).foregroundStyle(.secondary)
-                    #if NFP_LIBMPV_COMPATIBILITY
-                    Text(language.text("compat.engine.license"))
-                        .foregroundStyle(.secondary)
-                    if let directory = Bundle.main.resourceURL?.appendingPathComponent("G0Distribution"),
-                       FileManager.default.fileExists(atPath: directory.path) {
-                        Button(language.text("compat.engine.licenses")) { NSWorkspace.shared.activateFileViewerSelecting([directory]) }
-                            .buttonStyle(.link)
-                    }
-                    Link(language.text("compat.engine.source"), destination: MP4FlowCompatibilityEngine.sourceURL)
-                    #endif
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

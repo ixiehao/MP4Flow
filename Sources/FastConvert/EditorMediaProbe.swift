@@ -53,14 +53,13 @@ enum EditorMediaProbe {
     static func inspect(
         source: URL,
         using probeOverride: URL? = nil,
-        toolDirectories: [URL] = DependencyToolResolver.defaultDirectories,
-        inactivityTimeout: TimeInterval = 5
+        toolDirectories: [URL] = DependencyToolResolver.defaultDirectories
     ) async -> EditorMediaInfo? {
         guard let binary = probeOverride ?? DependencyToolResolver.resolve(in: toolDirectories).ffprobe else { return nil }
         let runner = FFmpegProcessRunner(
             executable: binary,
             arguments: MediaInspector.arguments(for: source),
-            configuration: FFmpegProcessRunner.Configuration(inactivityTimeout: inactivityTimeout, terminationGrace: 0.5, maximumOutputBytes: 1_000_000)
+            configuration: FFmpegProcessRunner.Configuration(inactivityTimeout: 5, terminationGrace: 0.5, maximumOutputBytes: 1_000_000)
         )
         let info = await MediaInspector.inspect(at: source, using: binary, runner: runner)
         guard !Task.isCancelled else { return nil }

@@ -562,14 +562,3 @@
 "正在预览片段 %d。" = "Aperçu du passage %d.";
 "输入秒数或时间码，画面随之定位。" = "Saisissez des secondes ou un code temporel pour actualiser l’aperçu.";
 "在预览画面上滚动以定位，按住 Option 可微调。" = "Faites défiler sur l’aperçu pour vous déplacer. Maintenez Option pour affiner le réglage.";
-
-"compat.engine.title" = "Moteur de lecture compatible";
-"compat.engine.menu" = "Installer le moteur compatible…";
-"compat.engine.prompt" = "Le moteur facultatif est absent. Téléchargez %@ depuis la version officielle ou sélectionnez le ZIP local correspondant. La lecture native et la conversion restent disponibles.";
-"compat.engine.installed" = "Le moteur compatible est installé et vérifié.";
-"compat.engine.download" = "Télécharger et installer";
-"compat.engine.local" = "Choisir un ZIP local…";
-"compat.engine.failed" = "Échec de l’installation du moteur compatible";
-"compat.engine.license" = "Le moteur facultatif utilise FFmpeg et libmpv sous LGPL 2.1 ou ultérieure. Les sources correspondantes et les outils de compilation sont disponibles séparément.";
-"compat.engine.licenses" = "Voir les licences du moteur";
-"compat.engine.source" = "Télécharger les sources correspondantes";

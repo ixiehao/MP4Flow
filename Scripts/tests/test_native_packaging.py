@@ -243,6 +243,10 @@ class NativeBinaryContractTests(unittest.TestCase):
             (resources / "Unlicensed.ttf").write_bytes(b"font")
             with mock.patch.object(verify_native_binary, "verify"), self.assertRaises(ValueError):
                 verify_native_binary.verify_bundle(app, "arm64")
+            (resources / "Unlicensed.ttf").unlink()
+            (resources / "G0Runtime").mkdir()
+            with mock.patch.object(verify_native_binary, "verify"), self.assertRaisesRegex(ValueError, "lightweight native Kit"):
+                verify_native_binary.verify_bundle(app, "arm64")
 
 
 class PackagingScriptFailureTests(unittest.TestCase):
@@ -385,6 +389,16 @@ os.execv('/bin/' + name, [name] + sys.argv[1:])
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((self.root / "relative-output").is_dir())
         self.assertFalse((self.project / "relative-output").exists())
+        self.assertFalse(any(command[0] == "swift" for command in self.commands()))
+
+    def test_formal_native_preflight_needs_no_compatibility_engine(self):
+        result = self.run_script(
+            "package-dmg.sh", ["--formal", "--arch", "all", "--preflight-only"],
+            DEVELOPER_ID_APPLICATION="Developer ID Application: Test Fixture",
+            NOTARYTOOL_PROFILE="test-profile",
+            MP4FLOW_NOTARY_EVIDENCE_DIR=str(self.root / "notary"),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(any(command[0] == "swift" for command in self.commands()))
 
     def test_environment_relative_output_and_all_architecture_preflight_preserve_existing_group(self):

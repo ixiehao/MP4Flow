@@ -69,7 +69,7 @@ def verify_kit_resources(app):
         raise ValueError("NextFramePlayerKit PlaybackSession is not linked")
 
 
-def verify_bundle(app, architecture, symbols=None, require_kit=False, compatibility_runtime=False, external_engine=False):
+def verify_bundle(app, architecture, symbols=None, require_kit=False):
     import plistlib
     app = Path(app)
     with (app / "Contents/Info.plist").open("rb") as file:
@@ -90,19 +90,12 @@ def verify_bundle(app, architecture, symbols=None, require_kit=False, compatibil
         if not (resources / notice).is_file():
             raise ValueError(f"Missing bundled license or notice: {notice}")
     forbidden = {".ttf", ".otf", ".ttc", ".woff", ".woff2"}
-    runtime = resources / "G0Runtime"
-    if external_engine:
-        from formal_compatibility import verify_external
-        verify_external(app, architecture)
-    if compatibility_runtime:
-        from formal_compatibility import verify_runtime
-        verify_runtime(app, architecture)
-        if not (resources / "G0Distribution/Download Corresponding Source.webloc").is_file():
-            raise ValueError("Missing corresponding source download reference")
-    if any(path.suffix.lower() in forbidden or (
-               path.name in {"ffmpeg", "ffprobe"} and not (compatibility_runtime and path.is_relative_to(runtime)))
+    if any(path.suffix.lower() in forbidden or path.name in {"ffmpeg", "ffprobe"}
            for path in app.rglob("*") if path.is_file()):
-        raise ValueError("Do not bundle fonts or an unqualified FFmpeg runtime")
+        raise ValueError("Do not bundle fonts or a separate FFmpeg runtime")
+    if any(path.name in {"G0Runtime", "G0Distribution", "CompatibilityEngine.json"} or path.name.startswith("libmpv.")
+           for path in app.rglob("*")):
+        raise ValueError("MP4Flow installers require the lightweight native Kit without a bundled compatibility engine")
     if require_kit or (resources / KIT_RECORD).is_file():
         verify_kit_resources(app)
     verify(app / "Contents/MacOS/MP4Flow", architecture, symbols)
@@ -114,12 +107,10 @@ if __name__ == "__main__":
     parser.add_argument("--symbols")
     parser.add_argument("--bundle", action="store_true")
     parser.add_argument("--require-kit", action="store_true")
-    parser.add_argument("--compatibility-runtime", action="store_true")
-    parser.add_argument("--external-engine", action="store_true")
     parser.add_argument("path")
     args = parser.parse_args()
     if args.bundle:
-        verify_bundle(args.path, args.arch, args.symbols, args.require_kit, args.compatibility_runtime, args.external_engine)
+        verify_bundle(args.path, args.arch, args.symbols, args.require_kit)
     else:
         verify(args.path, args.arch, args.symbols)
     print(f"Verified {args.arch}, macOS {MINIMUM_MACOS}" + (", matching dSYM" if args.symbols else ""))

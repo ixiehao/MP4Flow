@@ -14,10 +14,6 @@ MP4Flow is designed to process media on the Mac where it is run. This document d
 - Automatic checks are enabled by default and run once about 60 seconds after each launch, including the first launch. You can turn automatic checks off in **Settings** and still use **Help > Check for Updates** at any time.
 - A found update only opens its public GitHub release page when you choose to view it. MP4Flow never downloads, installs, or executes an update automatically.
 
-## Optional compatibility engine
-
-The compatibility playback engine is installed only after you explicitly choose to download it or select a local ZIP. The app downloads the matching architecture's fixed archive from its public GitHub release using an ephemeral connection, then verifies its size, SHA-256 and trusted runtime before selecting it. The transfer does not send media, file paths, or conversion settings. GitHub receives normal connection metadata. The engine and its selected path are stored locally in the app's Application Support directory and user defaults. Native playback and conversion do not require this optional download. Corresponding source is available on the release page.
-
 ## Files created locally
 
 - The queue is stored privately in `~/Library/Application Support/MP4Flow/queue-v1.json`. Completed results remain in the list; unfinished tasks wait for you to press **Start** and then restart from the beginning. **Clear List** removes the current list’s records without deleting media. Damaged-record recovery copies may remain in the same folder. To remove all recovery data, quit the app and delete that folder; this also removes the saved queue and settings.
@@ -37,4 +33,4 @@ Selecting **Open Homebrew** opens `https://brew.sh/zh-cn/` in the default browse
 
 ## Your choices
 
-Keep private media in folders with appropriate macOS permissions. Before sharing an output, review its visible content, audio, subtitles, filenames, and metadata. If a future release adds data collection or a network feature beyond the public release check and optional engine download described above, this policy must be updated before that release.
+Keep private media in folders with appropriate macOS permissions. Before sharing an output, review its visible content, audio, subtitles, filenames, and metadata. If a future release adds data collection or a network feature beyond the public release check described above, this policy must be updated before that release.

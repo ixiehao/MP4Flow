@@ -61,6 +61,11 @@ a composition or proxy and restores a new source session on return. A failed sha
 session falls back to the existing preview path. Compatible Kit updates reuse this
 adapter.
 
+MP4Flow keeps the small native Kit pinned at 0.2.2. The external FFmpeg
+installation selected by Dependency Check also provides the compatibility
+preview; both installer architectures must pass format and trim regression
+before changing the pin.
+
 ## Local build cache
 
 After confirming that no Swift or Xcode build or test is using this checkout, run `swift package clean` from the repository root to remove regenerable build products in `.build/`. The next build recompiles the package. Preserve installers and release records in `dist/` and all user media; these are retained outputs rather than cache. Limit cleanup to this checkout, leaving global caches and other projects untouched.

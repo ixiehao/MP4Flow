@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-fr.webp" width="790" alt="MP4Flow — Convertissez en MP4. Montez facilement. Conversion par lots, découpe, recadrage et assemblage."></p>
 
-**Un outil de montage et de conversion vidéo léger et simple à utiliser sur macOS.** Gratuit, open source et local. La lecture compatible peut être installée à la demande ; la conversion peut nécessiter FFmpeg et ffprobe installés localement.
+**Un outil de montage et de conversion vidéo léger et simple à utiliser sur macOS.** Découpez plusieurs passages, assemblez des vidéos et ajustez l’image sur votre Mac. App native, gratuite et open source. Chaque installateur pèse environ 4 Mo. FFmpeg et ffprobe s’installent séparément.
 
 [**Télécharger pour Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Site officiel](https://ixiehao.github.io/MP4Flow/fr/) · [Signaler un problème](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -27,7 +27,7 @@
 | **Éclaircir l’image** | Réglez la luminosité et éclaircissez les ombres en douceur, avec aperçu en direct. |
 | **Réduire le bruit** | Atténuez le grain dans les scènes sombres. Activez une réduction légère du bruit au besoin. |
 
-[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) est un lecteur vidéo natif pour macOS, conçu pour parcourir les images avec précision. Son NextFramePlayerKit 0.3.1 alimente l’aperçu de découpe de MP4Flow.
+[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) est un lecteur vidéo natif pour macOS, conçu pour parcourir les images avec précision. Son NextFramePlayerKit 0.2.2 alimente l’aperçu de découpe de MP4Flow.
 
 Dans la file, ouvrez **Modifier la vidéo** pour recadrer ou corriger le ratio. La luminosité et le bruit se règlent dans **Réglage de l’image**. Cliquez sur **Appliquer**, puis **Démarrer** pour exporter.
 
@@ -37,11 +37,7 @@ Vous pouvez aussi changer la résolution de sortie. Tout le traitement vidéo se
 
 ## Télécharger et installer
 
-1. **Installez l’app.** [dernière version](https://github.com/ixiehao/MP4Flow/releases/latest). Ouvrez le DMG adapté à votre Mac, puis glissez l’app dans Applications. Les deux versions sont signées Developer ID et notarisées par Apple. Intel a été testé sous Rosetta ; les tests sur matériel Intel et anciennes versions compatibles restent à faire.
-
-Le moteur facultatif utilise FFmpeg et libmpv sous LGPL 2.1 ou ultérieure. Les licences et les instructions de remplacement sont incluses ; le code source correspondant, les correctifs et les outils de compilation sont disponibles séparément dans la même version. [Sources et outils de compilation](https://github.com/ixiehao/MP4Flow/releases/latest).
-
-Installez le moteur compatible à la demande depuis le menu Aide ou l’éditeur de découpage.
+1. **Installez l’app.** Ouvrez la [dernière version](https://github.com/ixiehao/MP4Flow/releases/latest), dépliez **Assets** et téléchargez le **fichier `.dmg` de MP4Flow** adapté : **arm64 (Apple Silicon)** ou **x86_64 (Intel)**. Ouvrez-le, puis glissez **MP4Flow** dans **Applications**. Les deux installateurs sont signés Developer ID et notarisés par Apple.
 
 2. **Configurez FFmpeg et ffprobe.** Ouvrez MP4Flow et choisissez « Aide → Vérifier les dépendances… » dans la barre des menus.
 

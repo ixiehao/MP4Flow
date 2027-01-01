@@ -16,7 +16,6 @@ FORMAT = re.compile(r'%(?:(\d+)\$)?[-+ #0]*(?:\d+)?(?:\.\d+)?(hh|ll|[hljztL])?([
 NAMED_FORMATS = {
     **{key: {1: "@"} for key in ("menu.about", "menu.hide", "menu.quit", "about.version")},
     "about.versionBuild": {1: "@", 2: "@"},
-    "compat.engine.prompt": {1: "@"},
 }
 
 def load_catalog(path):

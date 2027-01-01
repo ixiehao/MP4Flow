@@ -30,27 +30,6 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(media.frameDuration, 1001.0 / 30000.0, accuracy: 0.000001)
     }
 
-    func testExplicitCompatibilityProbeDeadlineAllowsColdStartup() async throws {
-        guard FileManager.default.isExecutableFile(atPath: "/usr/bin/perl") else {
-            throw XCTSkip("System Perl is required for the slow single-process fixture")
-        }
-        let directory = try temporaryDirectory()
-        defer { try? FileManager.default.removeItem(at: directory) }
-        let source = directory.appendingPathComponent("video.json")
-        let probe = directory.appendingPathComponent("cold ffprobe")
-        try #"{"streams":[{"codec_type":"video","width":640,"height":360}],"format":{"duration":"2"}}"#.write(to: source, atomically: true, encoding: .utf8)
-        let fixture = """
-        #!/usr/bin/perl
-        select(undef, undef, undef, 6);
-        open(my $input, '<', $ARGV[-1]) or die "cannot read fixture";
-        print while (<$input>);
-        """
-        try fixture.write(to: probe, atomically: true, encoding: .utf8)
-        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: probe.path)
-        let media = await EditorMediaProbe.inspect(source: source, using: probe, inactivityTimeout: 15)
-        XCTAssertEqual(try XCTUnwrap(media).duration, 2)
-    }
-
     func testEditorProbeRejectsMalformedAndUnusableMediaResponses() async throws {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -300,6 +279,13 @@ final class EditorPreviewTests: XCTestCase {
         playback.finishWheelScrub()
         try await waitForCurrentTime(playback, 0.4)
         XCTAssertEqual(playback.sourcePosition, 0.4, accuracy: 0.001, "A newer explicit seek supersedes a wheel gesture")
+
+        let forward = await playback.step(by: 5, from: 0.4)
+        XCTAssertTrue(forward)
+        XCTAssertEqual(playback.sourcePosition, 0.6, accuracy: 0.001)
+        let backward = await playback.step(by: -5, from: nil)
+        XCTAssertTrue(backward)
+        XCTAssertEqual(playback.sourcePosition, 0.4, accuracy: 0.001)
     }
 
     @MainActor func testTrimPlaybackMakesNearbyVideoPreviewForUnsupportedSource() async throws {
@@ -373,6 +359,99 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: temporary.path))
     }
 
+    @MainActor func testTrimPlaybackRepresentativeFormatMatrix() async throws {
+        let override = ProcessInfo.processInfo.environment["MP4FLOW_TEST_FFMPEG"].map { URL(fileURLWithPath: $0) }
+        guard let ffmpeg = override ?? DependencyToolResolver.resolve().ffmpeg else {
+            throw XCTSkip("FFmpeg is required for the synthetic format matrix")
+        }
+        let environment = ProcessInfo.processInfo.environment
+        let frozenFixtures = environment["MP4FLOW_TRIM_FORMAT_FIXTURES"].map { URL(fileURLWithPath: $0) }
+        let directory = try frozenFixtures ?? temporaryDirectory()
+        let keepFixtures = environment["MP4FLOW_KEEP_TRIM_FORMAT_FIXTURES"] == "1"
+        defer {
+            if frozenFixtures == nil && !keepFixtures { try? FileManager.default.removeItem(at: directory) }
+        }
+        if frozenFixtures == nil && keepFixtures { print("TRIM_FORMAT_FIXTURES \(directory.path)") }
+        let ffprobe = ffmpeg.deletingLastPathComponent().appendingPathComponent("ffprobe")
+        let cases: [(name: String, video: [String], audio: String)] = [
+            ("mp4-h264.mp4", ["-c:v", "libx264"], "aac"),
+            ("mov-h264.mov", ["-c:v", "libx264"], "aac"),
+            ("mp4-hevc.mp4", ["-c:v", "libx265", "-preset", "ultrafast", "-tag:v", "hvc1"], "aac"),
+            ("mkv-h264.mkv", ["-c:v", "libx264"], "aac"),
+            ("mkv-hevc.mkv", ["-c:v", "libx265", "-preset", "ultrafast"], "eac3"),
+            ("mp4-av1.mp4", ["-c:v", "libsvtav1", "-preset", "12"], "aac"),
+            ("mkv-av1.mkv", ["-c:v", "libsvtav1", "-preset", "12"], "aac"),
+            ("webm-vp8.webm", ["-c:v", "libvpx", "-deadline", "realtime"], "libopus"),
+            ("webm-vp9.webm", ["-c:v", "libvpx-vp9", "-deadline", "realtime"], "libopus"),
+            ("avi-mjpeg.avi", ["-c:v", "mjpeg"], "libmp3lame"),
+            ("avi-h264.avi", ["-c:v", "libx264", "-bf", "0"], "libmp3lame"),
+            ("flv-h264.flv", ["-c:v", "libx264"], "aac"),
+            ("flv-h263.flv", ["-c:v", "flv"], "libmp3lame"),
+            ("ts-h264.ts", ["-c:v", "libx264"], "aac"),
+            ("m2ts-h264.m2ts", ["-c:v", "libx264"], "aac"),
+            ("mpg-mpeg2.mpg", ["-c:v", "mpeg2video"], "mp2"),
+            ("ogv-vp8.ogv", ["-c:v", "libvpx", "-deadline", "realtime"], "libopus"),
+            ("mov-ffv1.mov", ["-c:v", "ffv1"], "aac")
+        ]
+        let video = "color=red:s=176x144:r=25:d=2[r];color=blue:s=176x144:r=25:d=2[b];[r][b]concat=n=2:v=1:a=0"
+        for entry in cases {
+            let source = directory.appendingPathComponent(entry.name)
+            if frozenFixtures == nil {
+                let generator = FFmpegProcessRunner(executable: ffmpeg, arguments: ["-v", "error", "-nostdin",
+                    "-f", "lavfi", "-i", video, "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100:duration=4"]
+                    + entry.video + ["-pix_fmt", "yuv420p", "-c:a", entry.audio, "-strict", "experimental", source.path])
+                let generated = await generator.run()
+                guard generated.succeeded else {
+                    XCTFail("\(entry.name): fixture creation failed: \(generated.standardError)")
+                    continue
+                }
+            }
+            let playback = TrimPlayback()
+            defer { playback.close() }
+            do {
+                let original = try Data(contentsOf: source)
+                let inspected = await EditorMediaProbe.inspect(source: source, using: ffprobe)
+                let media = try XCTUnwrap(inspected, entry.name)
+                playback.open(source: source, media: media, at: 0.5, ffmpeg: ffmpeg)
+                try await waitForPreview(playback)
+                XCTAssertEqual(playback.sourcePosition, 0.5, accuracy: 0.01, entry.name)
+                try await assertPreviewFrame(try XCTUnwrap(playback.player.currentItem, entry.name), isRed: true, context: "\(entry.name) open")
+                let route = playback.usesProxy ? "proxy" : "native"
+
+                playback.togglePlayback()
+                let playDeadline = TestDeadline(seconds: 6)
+                while playback.player.currentTime().seconds < 0.7 && playDeadline.hasTimeRemaining {
+                    try await Task.sleep(nanoseconds: 25_000_000)
+                }
+                XCTAssertGreaterThanOrEqual(playback.player.currentTime().seconds, 0.7, entry.name)
+                XCTAssertTrue(playback.isPlaying, entry.name)
+                playback.togglePlayback()
+                XCTAssertFalse(playback.isPlaying, entry.name)
+
+                playback.seek(to: 2.5)
+                try await waitForPreview(playback)
+                try await waitForCurrentTime(playback, 2.5)
+                XCTAssertEqual(playback.sourcePosition, 2.5, accuracy: 0.01, entry.name)
+                try await assertPreviewFrame(try XCTUnwrap(playback.player.currentItem, entry.name), isRed: false, context: "\(entry.name) seek")
+
+                playback.preview(.segment(1), ranges: [ClipRange(start: 2.2, end: 3.5)])
+                try await waitForPreview(playback)
+                XCTAssertEqual(playback.duration, 1.3, accuracy: 0.01, entry.name)
+                try await assertPreviewFrame(try XCTUnwrap(playback.player.currentItem, entry.name), isRed: false, context: "\(entry.name) segment")
+
+                playback.returnToEditing(at: 0.5)
+                try await waitForPreview(playback)
+                XCTAssertNil(playback.preview, entry.name)
+                XCTAssertEqual(playback.sourcePosition, 0.5, accuracy: 0.01, entry.name)
+                try await assertPreviewFrame(try XCTUnwrap(playback.player.currentItem, entry.name), isRed: true, context: "\(entry.name) return")
+                XCTAssertEqual(try Data(contentsOf: source), original, entry.name)
+                print("TRIM_FORMAT \(entry.name) \(route) verified")
+            } catch {
+                XCTFail("\(entry.name): \(error)")
+            }
+        }
+    }
+
     func testCompatibilityWindowsStayInsideEachRetainedInterval() throws {
         let ranges = [ClipRange(start: 20, end: 67), ClipRange(start: 130, end: 160)]
         let second = try XCTUnwrap(TrimPreviewWindow.around(47, in: ranges))
@@ -399,15 +478,15 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(playback.player.currentTime().seconds, target, accuracy: 0.005)
     }
 
-    @MainActor private func assertPreviewFrame(_ item: AVPlayerItem, isRed: Bool) async throws {
+    @MainActor private func assertPreviewFrame(_ item: AVPlayerItem, isRed: Bool, context: String = "") async throws {
         let generator = AVAssetImageGenerator(asset: item.asset)
         generator.requestedTimeToleranceBefore = CMTime(seconds: 0.16, preferredTimescale: 600)
         generator.requestedTimeToleranceAfter = CMTime(seconds: 0.16, preferredTimescale: 600)
         let frame = try await generator.image(at: item.currentTime())
         let bitmap = NSBitmapImageRep(cgImage: frame.image)
         let pixel = try XCTUnwrap(bitmap.colorAt(x: 10, y: 10)?.usingColorSpace(.deviceRGB))
-        XCTAssertGreaterThan(isRed ? pixel.redComponent : pixel.blueComponent, 0.75)
-        XCTAssertLessThan(isRed ? pixel.blueComponent : pixel.redComponent, 0.2)
+        XCTAssertGreaterThan(isRed ? pixel.redComponent : pixel.blueComponent, 0.75, context)
+        XCTAssertLessThan(isRed ? pixel.blueComponent : pixel.redComponent, 0.2, context)
     }
 
     private func temporaryDirectory() throws -> URL {
