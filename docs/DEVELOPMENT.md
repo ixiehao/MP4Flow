@@ -61,7 +61,7 @@ a composition or proxy and restores a new source session on return. A failed sha
 session falls back to the existing preview path. Compatible Kit updates reuse this
 adapter.
 
-MP4Flow keeps the small native Kit pinned at 0.2.2. The external FFmpeg
+MP4Flow 1.7.1 keeps the small native Kit pinned at 0.2.2. The host lock selects the `native` update channel tracked by ClipGlance, so only an approved native release is offered by the update reminder. The external FFmpeg
 installation selected by Dependency Check also provides the compatibility
 preview; both installer architectures must pass format and trim regression
 before changing the pin.
