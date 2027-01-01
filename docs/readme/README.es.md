@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-es.webp" width="790" alt="MP4Flow — Convierte a MP4. Edita con facilidad. Convierte por lotes, corta, recorta y une vídeos."></p>
 
-**Un editor y conversor de video ligero y fácil de usar para macOS.** Corta varios tramos, une videos y ajusta la imagen en tu Mac. App nativa, gratis y de código abierto. Cada instalador ocupa menos de 4 MB. FFmpeg y ffprobe se instalan aparte.
+**Un editor y conversor de video ligero y fácil de usar para macOS.** Corta varios tramos, une videos y ajusta la imagen en tu Mac. App nativa, gratis y de código abierto. Cada instalador ocupa unos 4 MB. FFmpeg y ffprobe se instalan aparte.
 
 [**Descargar para Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Sitio oficial](https://ixiehao.github.io/MP4Flow/es/) · [Informar de un problema](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -37,7 +37,7 @@ También puedes cambiar la resolución de salida. Todo el procesamiento de video
 
 ## Descargar e instalar
 
-1. **Instala la app.** Abre la [última versión](https://github.com/ixiehao/MP4Flow/releases/latest), despliega **Assets** y descarga el **instalador `.dmg` de MP4Flow** para tu chip: **arm64 (Apple Silicon)** o **x86_64 (Intel)**. Ábrelo y arrastra **MP4Flow** a **Applications (Aplicaciones)**.
+1. **Instala la app.** Abre la [última versión](https://github.com/ixiehao/MP4Flow/releases/latest), despliega **Assets** y descarga el **instalador `.dmg` de MP4Flow** para tu chip: **arm64 (Apple Silicon)** o **x86_64 (Intel)**. Ábrelo y arrastra **MP4Flow** a **Applications (Aplicaciones)**. Ambos instaladores tienen firma Developer ID y notarización de Apple.
 
 2. **Configura FFmpeg y ffprobe.** Abre MP4Flow y elige «Ayuda → Comprobar dependencias…» en la barra de menús.
 

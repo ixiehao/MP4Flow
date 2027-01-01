@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/promotion/mp4flow-overview-en.webp" width="790" alt="MP4Flow — Convert videos to MP4, trim, crop and merge clips."></p>
 
-**A lightweight, easy-to-use macOS video editor and converter.** Trim multiple segments, merge clips and adjust the picture on your Mac. Free and open source. Each installer is under 4 MB. FFmpeg and ffprobe are installed separately.
+**A lightweight, easy-to-use macOS video editor and converter.** Trim multiple segments, merge clips and adjust the picture on your Mac. Free and open source. Each installer is about 4 MB. FFmpeg and ffprobe are installed separately.
 
 [**Download for Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Website](https://ixiehao.github.io/MP4Flow/) · [Report an issue](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -37,7 +37,7 @@ You can also change output resolution. All video processing stays on your Mac.
 
 ## Download and install
 
-1. **Install the app.** Open the [latest release](https://github.com/ixiehao/MP4Flow/releases/latest), expand **Assets**, and download the MP4Flow **`.dmg` installer** for your chip: **arm64 (Apple Silicon)** or **x86_64 (Intel)**. Open it and drag **MP4Flow** to **Applications**.
+1. **Install the app.** Open the [latest release](https://github.com/ixiehao/MP4Flow/releases/latest), expand **Assets**, and download the MP4Flow **`.dmg` installer** for your chip: **arm64 (Apple Silicon)** or **x86_64 (Intel)**. Open it and drag **MP4Flow** to **Applications**. Both installers are Developer ID signed and Apple-notarized.
 
 2. **Set up FFmpeg and ffprobe.** Open MP4Flow and choose “Help → Check Dependencies…” from the menu bar.
 

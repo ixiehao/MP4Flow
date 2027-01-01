@@ -89,7 +89,7 @@ export function renderPage(template, language, copy, screenshots, assetVersions,
   const values = { ...copy, head, languageLinks, guideNav, guideCards: renderGuideCards(language.id, prefix),
     segmentsGuideLink: renderGuideLink('remove-middle-from-video', language.id, prefix),
     armDownloadURL: `${releaseDownload}/MP4Flow-${appVersion}-Mac-AppleSilicon.dmg`,
-    intelDownloadURL: `${releaseDownload}/MP4Flow-${appVersion}-Mac-Intel.dmg`, scriptVersion: assetVersions.script, locale: language.locale, language: language.id, languageName: language.name,
+    intelDownloadURL: `${releaseDownload}/MP4Flow-${appVersion}-Mac-Intel.dmg`, releaseChecksumURL: `${releaseDownload}/SHA256SUMS.txt`, scriptVersion: assetVersions.script, locale: language.locale, language: language.id, languageName: language.name,
     privacyURL: `https://github.com/ixiehao/MP4Flow/blob/main/docs/legal/PRIVACY${language.id === 'ja' ? '.ja' : ''}.md` };
   for (const [kind, localized] of Object.entries(screenshots)) {
     const { standard, large } = localized[language.id];

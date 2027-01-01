@@ -35,9 +35,9 @@ Use this checklist for each public MP4Flow release. It is a release gate, not a 
 ## Build, signing, and distribution
 
 - [ ] Run `swift build -c release` and `./Scripts/validate-localizations.sh`.
-- [ ] Build separate Apple Silicon and Intel DMGs with `./Scripts/package-dmg.sh` (or `--arch arm64` / `--arch x86_64`); use a dedicated `OUTPUT_DIR` for a local test build to preserve existing artifacts. The current workflow signs the app ad-hoc and requires no Developer ID certificate.
-- [ ] Verify the mounted final app with `codesign --verify --deep --strict --verbose=2 MP4Flow.app`, confirm the exact single architecture, macOS deployment minimum, matching external dSYM UUIDs and bundled resources, and disclose that the current build is not notarized.
-- [ ] Test the downloaded app's Gatekeeper behaviour on a clean Mac and provide accurate macOS approval instructions. If a future release uses Developer ID, sign nested executable code and the app, notarize and staple the final distribution, and verify the resulting ticket before claiming notarization.
+- [ ] Build separate Apple Silicon and Intel DMGs with `./Scripts/package-dmg.sh --formal` (or `--arch arm64` / `--arch x86_64`); supply the Developer ID identity, notarytool profile and durable evidence directory described in [INSTALLER-BUILD.md](INSTALLER-BUILD.md). Use a fresh `OUTPUT_DIR`.
+- [ ] Verify the mounted final app with `codesign --verify --deep --strict --verbose=2 MP4Flow.app`, confirm the exact single architecture, macOS deployment minimum, matching external dSYM UUIDs and bundled resources, and validate the Apple notarization tickets on the app and DMG.
+- [ ] Test the downloaded app's Gatekeeper behaviour on a clean Mac and provide accurate macOS approval instructions. For Developer ID releases, sign, notarize and staple the app and final distribution, and verify both resulting tickets before claiming notarization.
 - [ ] Generate and publish the SHA-256 file for the exact final DMG. Treat a checksum as integrity information, not as a signing substitute.
 - [ ] Install the final DMG on a clean Intel Mac and Apple-silicon Mac when both architectures are claimed. Test first launch, Gatekeeper, English, Simplified Chinese, French, Russian, Spanish, Japanese, Korean, FFmpeg missing, conversion, trim, crop, rotation, and both merge modes. Confirm Follow System appears first, followed by English and the other supported languages.
 

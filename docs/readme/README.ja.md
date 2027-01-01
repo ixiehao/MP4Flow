@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-ja.webp" width="790" alt="MP4Flow — MP4 に変換。 動画編集も手軽に。 動画の一括変換、トリミング、クロップ、結合。"></p>
 
-**軽くて使いやすい macOS 用の動画編集・変換アプリ。** 複数区間のトリミング、動画の結合、画質調整を Mac 内で行えます。 無料・オープンソースのネイティブアプリです。各インストーラは4 MB 未満。FFmpeg と ffprobe は別途インストールが必要です。
+**軽くて使いやすい macOS 用の動画編集・変換アプリ。** 複数区間のトリミング、動画の結合、画質調整を Mac 内で行えます。 無料・オープンソースのネイティブアプリです。各インストーラは約4 MB。FFmpeg と ffprobe は別途インストールが必要です。
 
 [**Mac 版をダウンロード**](https://github.com/ixiehao/MP4Flow/releases/latest) · [公式サイト](https://ixiehao.github.io/MP4Flow/ja/) · [不具合を報告](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -37,7 +37,7 @@
 
 ## ダウンロードと導入
 
-1. **アプリを入れる。** [最新リリース](https://github.com/ixiehao/MP4Flow/releases/latest)の **Assets** を開き、チップに合う **MP4Flow の `.dmg` ファイル**（**arm64：Apple Silicon** ／ **x86_64：Intel**）をダウンロード。開いて **MP4Flow** を **Applications（アプリケーション）** にドラッグします。
+1. **アプリを入れる。** [最新リリース](https://github.com/ixiehao/MP4Flow/releases/latest)の **Assets** を開き、チップに合う **MP4Flow の `.dmg` ファイル**（**arm64：Apple Silicon** ／ **x86_64：Intel**）をダウンロード。開いて **MP4Flow** を **Applications（アプリケーション）** にドラッグします。 両インストーラとも Developer ID 署名済みで、Apple の公証を受けています。
 
 2. **FFmpeg と ffprobe を設定します。** MP4Flow を開き、メニューバーの「ヘルプ → 依存ツールを確認…」を選びます。
 

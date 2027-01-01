@@ -391,6 +391,16 @@ os.execv('/bin/' + name, [name] + sys.argv[1:])
         self.assertFalse((self.project / "relative-output").exists())
         self.assertFalse(any(command[0] == "swift" for command in self.commands()))
 
+    def test_formal_native_preflight_needs_no_compatibility_engine(self):
+        result = self.run_script(
+            "package-dmg.sh", ["--formal", "--arch", "all", "--preflight-only"],
+            DEVELOPER_ID_APPLICATION="Developer ID Application: Test Fixture",
+            NOTARYTOOL_PROFILE="test-profile",
+            MP4FLOW_NOTARY_EVIDENCE_DIR=str(self.root / "notary"),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse(any(command[0] == "swift" for command in self.commands()))
+
     def test_environment_relative_output_and_all_architecture_preflight_preserve_existing_group(self):
         output = self.root / "environment-output"
         output.mkdir()

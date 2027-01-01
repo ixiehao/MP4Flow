@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-zh.webp" width="790" alt="MP4Flow — 轻松转成 MP4 视频编辑更简单 批量转换、裁剪、截取与合并视频。"></p>
 
-**轻量、顺手的 macOS 视频剪辑与转换工具。** 支持多段剪辑、视频合并和画面调整，视频在本机处理。 免费开源，原生运行。每个安装包不到 4 MB，FFmpeg 和 ffprobe 需单独安装。
+**轻量、顺手的 macOS 视频剪辑与转换工具。** 支持多段剪辑、视频合并和画面调整，视频在本机处理。 免费开源，原生运行。每个安装包约 4 MB，FFmpeg 和 ffprobe 需单独安装。
 
 [**下载 Mac 版**](https://github.com/ixiehao/MP4Flow/releases/latest) · [官方网站](https://ixiehao.github.io/MP4Flow/zh/) · [反馈问题](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -37,7 +37,7 @@
 
 ## 下载与安装
 
-1. **安装应用。** 打开[最新版本页面](https://github.com/ixiehao/MP4Flow/releases/latest)，展开 **Assets**，下载对应芯片的 **MP4Flow `.dmg` 安装包**：**arm64（Apple 芯片）** 或 **x86_64（Intel）**。打开后，将 **MP4Flow** 拖入 **Applications（应用程序）**。
+1. **安装应用。** 打开[最新版本页面](https://github.com/ixiehao/MP4Flow/releases/latest)，展开 **Assets**，下载对应芯片的 **MP4Flow `.dmg` 安装包**：**arm64（Apple 芯片）** 或 **x86_64（Intel）**。打开后，将 **MP4Flow** 拖入 **Applications（应用程序）**。 两份安装包均通过 Developer ID 签名和 Apple 公证。
 
 2. **安装 FFmpeg 和 ffprobe。** 打开 MP4Flow，在菜单栏选择「帮助 → 检查依赖…」。
 

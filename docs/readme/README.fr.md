@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-fr.webp" width="790" alt="MP4Flow — Convertissez en MP4. Montez facilement. Conversion par lots, découpe, recadrage et assemblage."></p>
 
-**Un outil de montage et de conversion vidéo léger et simple à utiliser sur macOS.** Découpez plusieurs passages, assemblez des vidéos et ajustez l’image sur votre Mac. App native, gratuite et open source. Chaque installateur pèse moins de 4 Mo. FFmpeg et ffprobe s’installent séparément.
+**Un outil de montage et de conversion vidéo léger et simple à utiliser sur macOS.** Découpez plusieurs passages, assemblez des vidéos et ajustez l’image sur votre Mac. App native, gratuite et open source. Chaque installateur pèse environ 4 Mo. FFmpeg et ffprobe s’installent séparément.
 
 [**Télécharger pour Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Site officiel](https://ixiehao.github.io/MP4Flow/fr/) · [Signaler un problème](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -37,7 +37,7 @@ Vous pouvez aussi changer la résolution de sortie. Tout le traitement vidéo se
 
 ## Télécharger et installer
 
-1. **Installez l’app.** Ouvrez la [dernière version](https://github.com/ixiehao/MP4Flow/releases/latest), dépliez **Assets** et téléchargez le **fichier `.dmg` de MP4Flow** adapté : **arm64 (Apple Silicon)** ou **x86_64 (Intel)**. Ouvrez-le, puis glissez **MP4Flow** dans **Applications**.
+1. **Installez l’app.** Ouvrez la [dernière version](https://github.com/ixiehao/MP4Flow/releases/latest), dépliez **Assets** et téléchargez le **fichier `.dmg` de MP4Flow** adapté : **arm64 (Apple Silicon)** ou **x86_64 (Intel)**. Ouvrez-le, puis glissez **MP4Flow** dans **Applications**. Les deux installateurs sont signés Developer ID et notarisés par Apple.
 
 2. **Configurez FFmpeg et ffprobe.** Ouvrez MP4Flow et choisissez « Aide → Vérifier les dépendances… » dans la barre des menus.
 

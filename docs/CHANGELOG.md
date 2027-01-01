@@ -2,31 +2,29 @@
 
 ## Unreleased
 
-**English** — Restored the lightweight native NextFramePlayerKit 0.2.2 and the automatic FFmpeg proxy fallback for trim previews. FFmpeg and ffprobe use the same locally installed toolchain as conversion.
+## 1.7.1 — 2027-01-01
 
-**简体中文** — 恢复轻量原生 NextFramePlayerKit 0.2.2 和剪辑预览的自动 FFmpeg 代理回退。FFmpeg 与 ffprobe 沿用转换流程所使用的本机工具。
+**English** — Restored lightweight native NextFramePlayerKit 0.2.2, with automatically generated FFmpeg compatibility previews using the same local toolchain as conversion. Improved initial FLV preview accuracy. MKV and MP4 AV1 work when the installed FFmpeg supports AV1 decoding. Multi-segment trim and frame stepping remain available.
 
-**日本語** — 軽量なネイティブ NextFramePlayerKit 0.2.2 と FFmpeg による自動プロキシプレビューを復元。変換とプレビューで同じローカル FFmpeg・ffprobe を使用します。
+**简体中文** — 恢复轻量原生 NextFramePlayerKit 0.2.2，兼容剪辑预览自动使用与转换相同的本机 FFmpeg。修复 FLV 首帧预览定位；本机 FFmpeg 支持 AV1 解码时，MKV 和 MP4 的 AV1 视频可正常预览。保留多段剪辑与逐帧定位。
 
-**한국어** — 경량 네이티브 NextFramePlayerKit 0.2.2와 자동 FFmpeg 프록시 미리 보기를 복원했습니다. 변환과 미리 보기는 동일한 로컬 FFmpeg 및 ffprobe를 사용합니다.
+**日本語** — 軽量なネイティブ NextFramePlayerKit 0.2.2 を復元し、変換と同じローカル FFmpeg による互換プロキシプレビューに対応しました。FLV の初期プレビュー位置を修正。インストール済み FFmpeg が AV1 をデコードできる場合、MKV と MP4 の AV1 をプレビューできます。複数区間のトリミングとコマ送りも引き続き利用できます。
 
-**English** — Environment Check can install ffmpeg-full on first setup for text-subtitle burning and shows an explicit retry action after a failed installation.
+**한국어** — 경량 네이티브 NextFramePlayerKit 0.2.2를 복원하고 변환과 동일한 로컬 FFmpeg의 자동 호환 프록시 미리 보기를 사용합니다. FLV의 처음 미리 보기 위치를 수정했습니다. 설치된 FFmpeg가 AV1 디코딩을 지원하면 MKV 및 MP4 AV1을 미리 볼 수 있습니다. 여러 구간 자르기와 프레임 이동을 계속 지원합니다.
 
-**简体中文** — 环境体检首次安装时可选支持烧录文字字幕的 ffmpeg-full，安装失败后提供明确的重试入口。
+macOS 13+ · Apple Silicon / Intel · Developer ID signed and Apple-notarized · Intel Rosetta tested; physical Intel and older supported macOS installations await verification.
 
-**日本語** — 初回の環境チェックで文字字幕の焼き込みに対応する ffmpeg-full を選択でき、インストール失敗後に再試行できます。
+## 1.7.0 — 2026-12-31 (Build 35, DMG repack 2027-01-01)
 
-**한국어** — 최초 환경 점검에서 텍스트 자막 입히기를 지원하는 ffmpeg-full을 선택할 수 있으며, 설치 실패 후 재시도할 수 있습니다.
+**English** — Added optional libmpv compatibility playback and a precise trim timeline with NextFramePlayerKit 0.3.1. The repack restores dual-architecture DMG installation, provides the fixed compatibility engine on demand, and offers complete corresponding source and build tools separately.
 
-## 1.7.0 — 2026-12-31
+**简体中文** — 接入 NextFramePlayerKit 0.3.1 的可选 libmpv 兼容播放和精确剪切时间轴。重打包恢复双架构 DMG 安装，固定兼容引擎按需安装，完整对应源码与构建工具可单独下载。
 
-**English** — Added a separate compatibility-playback window powered by NextFramePlayerKit 0.3.1 and libmpv for source-frame selection.
+**日本語** — NextFramePlayerKit 0.3.1 のオプション互換再生と精密なトリミングタイムラインに対応。再パッケージで両アーキテクチャの DMG を復元し、ランタイムを必要に応じてインストールし、対応するソースとビルドツールを別途提供します。
 
-**简体中文** — 接入 NextFramePlayerKit 0.3.1 和 libmpv，在独立兼容播放窗口中支持源帧选取。
+**한국어** — NextFramePlayerKit 0.3.1의 선택형 libmpv 호환 재생과 정밀 자르기 타임라인을 지원합니다. 재패키징으로 두 아키텍처의 DMG를 제공하며, 고정 런타임은 필요할 때 설치하고 대응 소스 및 빌드 도구는 별도로 제공합니다.
 
-**日本語** — NextFramePlayerKit 0.3.1 と libmpv による互換再生ウィンドウを追加し、元動画のフレーム選択に対応しました。
-
-**한국어** — NextFramePlayerKit 0.3.1과 libmpv 기반의 호환 재생 창을 추가해 원본 프레임을 선택할 수 있도록 했습니다.
+macOS 13+ · Apple Silicon / Intel · Developer ID signed and Apple-notarized · Intel Rosetta tested; native Intel hardware and older supported macOS installations await physical-device verification.
 
 ## 1.6.2 — 2026-12-26
 

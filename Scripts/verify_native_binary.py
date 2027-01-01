@@ -93,7 +93,7 @@ def verify_bundle(app, architecture, symbols=None, require_kit=False):
     if any(path.suffix.lower() in forbidden or path.name in {"ffmpeg", "ffprobe"}
            for path in app.rglob("*") if path.is_file()):
         raise ValueError("Do not bundle fonts or a separate FFmpeg runtime")
-    if any(path.name in {"G0Runtime", "G0Distribution"} or path.name.startswith("libmpv.")
+    if any(path.name in {"G0Runtime", "G0Distribution", "CompatibilityEngine.json"} or path.name.startswith("libmpv.")
            for path in app.rglob("*")):
         raise ValueError("MP4Flow installers require the lightweight native Kit without a bundled compatibility engine")
     if require_kit or (resources / KIT_RECORD).is_file():
