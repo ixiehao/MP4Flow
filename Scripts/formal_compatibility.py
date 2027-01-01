@@ -136,7 +136,10 @@ def prepare_source(source, expected, destination, external_engine=False):
             verify_build_inputs(original, root, architecture)
         new_root = destination.stem
         with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as result:
-            runtime_description = ("The optional compatibility engine is delivered separately from the native app." if external_engine
+            runtime_description = ("The optional compatibility engine is delivered separately from the native app. "
+                                   "For Build 35, the selected G0Runtime path is stored in the MP4Flow user default "
+                                   "`mp4flow.compatibilityEngineDirectory`; use that engine's `bin/trusted-launcher` for local replacement. "
+                                   "Its default parent is `~/Library/Application Support/MP4Flow/CompatibilityEngines`." if external_engine
                                    else "The fixed optional compatibility runtime is bundled in the app.")
             for info in original.infolist():
                 relative = PurePosixPath(info.filename).relative_to(root)
@@ -284,7 +287,8 @@ def stage_external(app, architecture, metadata_path, source, expected):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(archive.read(name))
         rebuild = archive.read(f"{root}/{architecture}/README-Release.md").decode()
-        (distribution / "README-Release.md").write_text(f"Corresponding source and build tools are available at {SOURCE_URL}. The optional engine is installed separately; download the full source archive before rebuilding.\n\n" + rebuild)
+        rebuild = rebuild.replace("From an installed app, use its own `Contents/Resources/G0Runtime/bin/trusted-launcher`", "From the installed compatibility engine, use its own `G0Runtime/bin/trusted-launcher`")
+        (distribution / "README-Release.md").write_text(f"Corresponding source and build tools are available at {SOURCE_URL}; download and extract that archive before following these rebuild instructions. The optional engine is installed separately. Its default parent is `~/Library/Application Support/MP4Flow/CompatibilityEngines`; the selected G0Runtime path is stored in the MP4Flow user default `mp4flow.compatibilityEngineDirectory`.\n\n" + rebuild)
     (distribution / "LGPL-NOTICE.txt").write_text(f"""MP4Flow optional compatibility playback — third-party software
 
 FFmpeg (https://ffmpeg.org/) and libmpv (https://mpv.io/) are distributed under the GNU Lesser General Public License, version 2.1 or later. The original copyrights remain with their respective authors. The engine uses dynamically linked libraries. Users may modify these libraries for their own use and reverse engineer the combined work to debug those modifications.
