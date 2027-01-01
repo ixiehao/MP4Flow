@@ -30,6 +30,27 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(media.frameDuration, 1001.0 / 30000.0, accuracy: 0.000001)
     }
 
+    func testExplicitCompatibilityProbeDeadlineAllowsColdStartup() async throws {
+        guard FileManager.default.isExecutableFile(atPath: "/usr/bin/perl") else {
+            throw XCTSkip("System Perl is required for the slow single-process fixture")
+        }
+        let directory = try temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let source = directory.appendingPathComponent("video.json")
+        let probe = directory.appendingPathComponent("cold ffprobe")
+        try #"{"streams":[{"codec_type":"video","width":640,"height":360}],"format":{"duration":"2"}}"#.write(to: source, atomically: true, encoding: .utf8)
+        let fixture = """
+        #!/usr/bin/perl
+        select(undef, undef, undef, 6);
+        open(my $input, '<', $ARGV[-1]) or die "cannot read fixture";
+        print while (<$input>);
+        """
+        try fixture.write(to: probe, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: probe.path)
+        let media = await EditorMediaProbe.inspect(source: source, using: probe, inactivityTimeout: 15)
+        XCTAssertEqual(try XCTUnwrap(media).duration, 2)
+    }
+
     func testEditorProbeRejectsMalformedAndUnusableMediaResponses() async throws {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }

@@ -76,7 +76,7 @@ final class CompatibilityEngineInstallationTests: XCTestCase {
             _ = try await engine.download(remote("missing"), language: .english, showProgress: false)
             XCTFail("Missing download unexpectedly installed")
         } catch { XCTAssertEqual(defaults.string(forKey: MP4FlowCompatibilityEngine.preferenceKey), previous) }
-        let slow = Task { try await engine.download(remote("slow"), language: .english, showProgress: false) }
+        let slow = Task { _ = try await engine.download(remote("slow"), language: .english, showProgress: false) }
         try await Task.sleep(for: .milliseconds(300))
         slow.cancel()
         do { _ = try await slow.value; XCTFail("Cancelled download unexpectedly installed") }

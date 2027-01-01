@@ -7,7 +7,11 @@ enum MP4FlowG0Bridge {
     /// Inspect the editable source using the same verified probe as the compatibility window.
     static func inspect(source: URL, runtime: CompatibilityRuntime? = nil) async -> EditorMediaInfo? {
         guard let trusted = try? (runtime ?? MP4FlowCompatibilityEngine.shared.configured()), trusted.trustedAvailable else { return nil }
-        let media = await EditorMediaProbe.inspect(source: source, using: trusted.ffprobe)
+        // The verified runtime creates a fresh signed snapshot. First execution
+        // on Rosetta can exceed the ordinary five-second probe deadline.
+        // Keep that default for native probes and allow a bounded cold launch
+        // for just this opt-in, verified engine. Closing the editor still cancels it.
+        let media = await EditorMediaProbe.inspect(source: source, using: trusted.ffprobe, inactivityTimeout: 15)
         withExtendedLifetime(trusted) {} // Keep the verified snapshot alive through the subprocess.
         return media
     }
