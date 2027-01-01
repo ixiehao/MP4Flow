@@ -106,7 +106,7 @@ def stage_kit(project, kit_path, resources):
     (resources / KIT_RECORD).write_text(json.dumps(record, indent=2) + "\n")
 
 
-def write_provenance(project, architecture, output, bundle=None):
+def write_provenance(project, architecture, output, bundle=None, formal=False):
     info = metadata(project)
     record = {
         "version": info["CFBundleShortVersionString"], "build": info["CFBundleVersion"],
@@ -119,7 +119,7 @@ def write_provenance(project, architecture, output, bundle=None):
         "host_architecture": command("uname", "-m"), "host_macos": command("sw_vers", "-productVersion"),
         "sdk": command("xcrun", "--sdk", "macosx", "--show-sdk-version"),
         "xcode": command("xcodebuild", "-version"), "swift": command("swift", "--version"),
-        "signing": "ad-hoc", "notarized": False,
+        "signing": "Developer ID Application" if formal else "ad-hoc", "notarized": formal,
     }
     if bundle is not None:
         record["nextframeplayer_kit"] = json.loads((Path(bundle) / "Contents/Resources" / KIT_RECORD).read_text())
@@ -149,6 +149,7 @@ def main():
     provenance.add_argument("architecture", choices=sorted(ARCHITECTURES))
     provenance.add_argument("output")
     provenance.add_argument("--bundle")
+    provenance.add_argument("--formal", action="store_true")
     args = parser.parse_args()
     if args.action == "metadata":
         print(metadata(args.project)[args.field])
@@ -161,7 +162,7 @@ def main():
     elif args.action == "stage-kit":
         stage_kit(args.project, args.kit_path, args.resources)
     else:
-        write_provenance(args.project, args.architecture, args.output, args.bundle)
+        write_provenance(args.project, args.architecture, args.output, args.bundle, args.formal)
 
 
 if __name__ == "__main__":

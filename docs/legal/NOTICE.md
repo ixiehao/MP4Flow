@@ -2,7 +2,7 @@
 
 ## FFmpeg
 
-MP4Flow invokes an FFmpeg installation supplied by the user. FFmpeg is not bundled, downloaded, or redistributed by this repository. The licence of a user-installed FFmpeg build may be LGPL, GPL, or another combination depending on how it was built; the MP4Flow MIT licence does not licence FFmpeg. Review the terms and notices that accompany the FFmpeg build you install.
+For video conversion, MP4Flow invokes an FFmpeg installation supplied by the user. The conversion executable is installed separately. The licence of a user-installed FFmpeg build may be LGPL, GPL, or another combination depending on how it was built; the MP4Flow MIT licence does not licence FFmpeg. Review the terms and notices that accompany the FFmpeg build you install.
 
 ## MediaPlayback
 
@@ -30,4 +30,4 @@ Names such as Apple, macOS, Homebrew, FFmpeg, and GitHub may be trademarks of th
 
 ## Acknowledgements and optional compatibility backend
 
-Thanks to Paweł Kuna and Tabler Icons, MediaPlayback, FFmpeg and mpv contributors. The optional playback runtime is dynamically linked and includes related LGPL source, licenses and replacement instructions: [LGPL distribution notice](https://github.com/ixiehao/NextFramePlayer/releases/download/v0.2.0/LGPL-NOTICE.txt). The 32 bundled MP4Flow Tabler outline SVGs were byte-identical to both v3.49.0 and v3.57.0.
+Thanks to Paweł Kuna and Tabler Icons, MediaPlayback, FFmpeg and mpv contributors. The optional playback engine contains dynamically linked FFmpeg and libmpv under LGPL 2.1 or later. It is available separately from the native app, with complete corresponding source and build tools from the [same MP4Flow release](https://github.com/ixiehao/MP4Flow/releases/latest). Licenses and replacement instructions are available offline. The 32 bundled MP4Flow Tabler outline SVGs were byte-identical to both v3.49.0 and v3.57.0.

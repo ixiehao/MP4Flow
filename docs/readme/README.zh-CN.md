@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-zh.webp" width="790" alt="MP4Flow — 轻松转成 MP4 视频编辑更简单 批量转换、裁剪、截取与合并视频。"></p>
 
-**轻量、顺手的 macOS 视频剪辑与转换工具。** 免费开源，本机处理。 兼容播放运行时已内置；视频转换仍可能需要本机安装 FFmpeg 与 ffprobe。
+**轻量、顺手的 macOS 视频剪辑与转换工具。** 免费开源，本机处理。 可按需下载安装兼容播放引擎；视频转换仍可能需要本机安装 FFmpeg 与 ffprobe。
 
 [**下载 Mac 版**](https://github.com/ixiehao/MP4Flow/releases/latest) · [官方网站](https://ixiehao.github.io/MP4Flow/zh/) · [反馈问题](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -37,9 +37,11 @@
 
 ## 下载与安装
 
-1. **安装应用。** [最新版本页面](https://github.com/ixiehao/MP4Flow/releases/latest). 按 Mac 芯片选择 ZIP，解压后将 App 拖入「应用程序」。两版均通过 Developer ID 签名和 Apple 公证。Intel 已在 Rosetta 环境实测，Intel 实机及旧版支持系统仍待验收。
+1. **安装应用。** [最新版本页面](https://github.com/ixiehao/MP4Flow/releases/latest). 按 Mac 芯片选择 DMG，打开后将 App 拖入「应用程序」。两版均通过 Developer ID 签名和 Apple 公证。Intel 已在 Rosetta 环境实测，Intel 实机及旧版支持系统仍待验收。
 
-可选兼容后端采用 LGPL 2.1 或更新版本许可的 FFmpeg 与 libmpv。每份应用内均附对应源码、许可证、补丁及本地替换说明。 [对应源码及运行时](https://github.com/ixiehao/NextFramePlayer/releases/tag/v0.2.0).
+可选兼容后端采用 LGPL 2.1 或更新版本许可的 FFmpeg 与 libmpv。应用内附许可证及本地替换说明，完整对应源码、补丁与构建工具可在同一发行页面单独下载。 [对应源码及构建工具](https://github.com/ixiehao/MP4Flow/releases/latest).
+
+需要兼容播放时，可在帮助菜单或剪辑窗口下载安装可选引擎。
 
 2. **安装 FFmpeg 和 ffprobe。** 打开 MP4Flow，在菜单栏选择「帮助 → 检查依赖…」。
 
