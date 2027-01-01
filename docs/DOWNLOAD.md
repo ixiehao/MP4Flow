@@ -4,8 +4,8 @@
 
 ### Get MP4Flow
 
-1. Download the current `.zip` from [GitHub Releases](https://github.com/ixiehao/MP4Flow/releases/latest). The release also includes a matching `.sha256` file.
-2. Extract the ZIP and drag **MP4Flow** to **Applications**.
+1. Download the current `.dmg` from [GitHub Releases](https://github.com/ixiehao/MP4Flow/releases/latest). The release also includes a matching `.sha256` file.
+2. Open the DMG and drag **MP4Flow** to **Applications**.
 3. Install the two local video tools the app needs:
 
    ```sh
@@ -22,18 +22,18 @@ Run the following commands in Terminal after downloading a release. Replace the 
 
 ```sh
 cd ~/Downloads
-shasum -a 256 MP4Flow-<version>-Mac-AppleSilicon.zip
-cat MP4Flow-<version>-Mac-AppleSilicon.zip.sha256
+shasum -a 256 MP4Flow-<version>-Mac-AppleSilicon.dmg
+cat MP4Flow-<version>-Mac-AppleSilicon.dmg.sha256
 ```
 
-The two SHA-256 values must match. If they do not, delete the ZIP and download it again from the [official Releases page](https://github.com/ixiehao/MP4Flow/releases/latest).
+The two SHA-256 values must match. If they do not, delete the DMG and download it again from the [official Releases page](https://github.com/ixiehao/MP4Flow/releases/latest).
 
 ## 日本語
 
 ### MP4Flow をダウンロード
 
-1. [GitHub Releases](https://github.com/ixiehao/MP4Flow/releases/latest)から現在の `.zip` をダウンロードします。同じページに対応する `.sha256` ファイルもあります。
-2. ZIP を展開し、**MP4Flow** を **Applications** にドラッグします。
+1. [GitHub Releases](https://github.com/ixiehao/MP4Flow/releases/latest)から現在の `.dmg` をダウンロードします。同じページに対応する `.sha256` ファイルもあります。
+2. DMG を開き、**MP4Flow** を **Applications** にドラッグします。
 3. アプリが必要とする2つのローカル動画ツールをインストールします。
 
    ```sh
@@ -50,18 +50,18 @@ MP4Flow は、Appleシリコンと Intel Mac の macOS 13 Ventura 以降に対�
 
 ```sh
 cd ~/Downloads
-shasum -a 256 MP4Flow-<version>-Mac-AppleSilicon.zip
-cat MP4Flow-<version>-Mac-AppleSilicon.zip.sha256
+shasum -a 256 MP4Flow-<version>-Mac-AppleSilicon.dmg
+cat MP4Flow-<version>-Mac-AppleSilicon.dmg.sha256
 ```
 
-2つの SHA-256 値は一致している必要があります。一致しない場合は ZIP を削除し、[公式 Releases ページ](https://github.com/ixiehao/MP4Flow/releases/latest)からもう一度ダウンロードしてください。
+2つの SHA-256 値は一致している必要があります。一致しない場合は DMG を削除し、[公式 Releases ページ](https://github.com/ixiehao/MP4Flow/releases/latest)からもう一度ダウンロードしてください。
 
 ## 中文
 
 ### 下载 MP4Flow
 
-1. 从 [GitHub Releases](https://github.com/ixiehao/MP4Flow/releases/latest) 下载当前版本的 `.zip`；同一页还有对应的 `.sha256` 校验文件。
-2. 解压 ZIP，把 **MP4Flow** 拖到 **Applications（应用程序）**。
+1. 从 [GitHub Releases](https://github.com/ixiehao/MP4Flow/releases/latest) 下载当前版本的 `.dmg`；同一页还有对应的 `.sha256` 校验文件。
+2. 打开 DMG，把 **MP4Flow** 拖到 **Applications（应用程序）**。
 3. 安装应用所需的两个本地视频工具：
 
    ```sh
@@ -78,10 +78,10 @@ MP4Flow 支持 macOS 13 Ventura 或更高版本，并兼容 Apple 芯片与 Inte
 
 ```sh
 cd ~/Downloads
-shasum -a 256 MP4Flow-<version>-Mac-AppleSilicon.zip
-cat MP4Flow-<version>-Mac-AppleSilicon.zip.sha256
+shasum -a 256 MP4Flow-<version>-Mac-AppleSilicon.dmg
+cat MP4Flow-<version>-Mac-AppleSilicon.dmg.sha256
 ```
 
-两处 SHA-256 值必须完全一致。如果不一致，请删除该 ZIP，并从[官方 Release 页面](https://github.com/ixiehao/MP4Flow/releases/latest)重新下载。
+两处 SHA-256 值必须完全一致。如果不一致，请删除该 DMG，并从[官方 Release 页面](https://github.com/ixiehao/MP4Flow/releases/latest)重新下载。
 
-Developer ID signed and Apple-notarized. The optional compatibility backend uses FFmpeg and libmpv under LGPL 2.1 or later. Corresponding source, license texts, patches and local replacement instructions are included in each app. [Corresponding source and runtime](https://github.com/ixiehao/NextFramePlayer/releases/tag/v0.2.0).
+Developer ID signed and Apple-notarized. The optional compatibility backend uses FFmpeg and libmpv under LGPL 2.1 or later. License texts and local replacement instructions are included in each app; complete corresponding source, patches and build tools are available separately from the same release. [Corresponding source and build tools](https://github.com/ixiehao/MP4Flow/releases/latest).

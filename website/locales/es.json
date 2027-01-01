@@ -92,10 +92,10 @@
   "lightweightLabel": "Gratis, de código abierto y local.",
   "nativeLabel": "Nativa para macOS",
   "chipGuide": "Elige tu chip: menú Apple → Acerca de este Mac.",
-  "releaseInstall": "Elige el ZIP de tu Mac, descomprímelo y arrastra la app a Aplicaciones. Ambas versiones tienen firma Developer ID y notarización de Apple. Intel se probó con Rosetta; quedan pendientes las pruebas en hardware Intel y macOS anteriores compatibles.",
+  "releaseInstall": "Abre el DMG correspondiente a tu Mac y arrastra la app a Aplicaciones. Ambas versiones tienen firma Developer ID y notarización de Apple. Intel se probó con Rosetta; quedan pendientes las pruebas en hardware Intel y macOS anteriores compatibles.",
   "releaseChecksum": "Sumas SHA-256",
-  "releaseLicense": "El motor opcional usa FFmpeg y libmpv bajo LGPL 2.1 o posterior. Cada app incluye el código fuente correspondiente, las licencias, los parches y las instrucciones de sustitución.",
-  "releaseSource": "Código fuente y runtime",
+  "releaseLicense": "El motor opcional usa FFmpeg y libmpv bajo LGPL 2.1 o posterior. Cada app incluye las licencias y las instrucciones de sustitución; el código fuente correspondiente, los parches y las herramientas de compilación están disponibles por separado en la misma versión.",
+  "releaseSource": "Código fuente y herramientas de compilación",
   "releaseTools": "Herramientas de compilación",
   "releaseNotice": "Aviso LGPL",
   "releaseCredits": "Gracias a Paweł Kuna y a los colaboradores de Tabler Icons por los iconos de interfaz con licencia MIT."

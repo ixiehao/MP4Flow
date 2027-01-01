@@ -37,9 +37,9 @@
 
 ## ダウンロードと導入
 
-1. **アプリを入れる。** [最新リリース](https://github.com/ixiehao/MP4Flow/releases/latest). Mac のチップに合う ZIP を展開し、アプリを「アプリケーション」に移動してください。両版とも Developer ID 署名・Apple 公証済みです。Intel 版は Rosetta で検証済みですが、Intel 実機と旧対応 macOS は未検証です。
+1. **アプリを入れる。** [最新リリース](https://github.com/ixiehao/MP4Flow/releases/latest). Mac のチップに合う DMG を開き、アプリを「アプリケーション」にドラッグしてください。両版とも Developer ID 署名・Apple 公証済みです。Intel 版は Rosetta で検証済みですが、Intel 実機と旧対応 macOS は未検証です。
 
-オプションの互換バックエンドには LGPL 2.1 以降の FFmpeg と libmpv を使用しています。対応するソース、ライセンス、パッチ、ローカル置換手順を各アプリに同梱しています。 [対応するソースとランタイム](https://github.com/ixiehao/NextFramePlayer/releases/tag/v0.2.0).
+オプションの互換バックエンドには LGPL 2.1 以降の FFmpeg と libmpv を使用しています。ライセンスとローカル置換手順は各アプリに同梱され、対応するソース、パッチ、ビルドツールは同じリリースから別途入手できます。 [対応するソースとビルドツール](https://github.com/ixiehao/MP4Flow/releases/latest).
 
 2. **FFmpeg と ffprobe を設定します。** MP4Flow を開き、メニューバーの「ヘルプ → 依存ツールを確認…」を選びます。
 

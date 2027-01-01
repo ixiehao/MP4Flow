@@ -92,10 +92,10 @@
   "lightweightLabel": "無料、オープンソース、ローカル処理。",
   "nativeLabel": "macOSネイティブ",
   "chipGuide": "チップを確認：Appleメニュー → このMacについて。",
-  "releaseInstall": "Mac のチップに合う ZIP を展開し、アプリを「アプリケーション」に移動してください。両版とも Developer ID 署名・Apple 公証済みです。Intel 版は Rosetta で検証済みですが、Intel 実機と旧対応 macOS は未検証です。",
+  "releaseInstall": "Mac のチップに合う DMG を開き、アプリを「アプリケーション」にドラッグしてください。両版とも Developer ID 署名・Apple 公証済みです。Intel 版は Rosetta で検証済みですが、Intel 実機と旧対応 macOS は未検証です。",
   "releaseChecksum": "SHA-256 チェックサム",
-  "releaseLicense": "オプションの互換バックエンドには LGPL 2.1 以降の FFmpeg と libmpv を使用しています。対応するソース、ライセンス、パッチ、ローカル置換手順を各アプリに同梱しています。",
-  "releaseSource": "対応するソースとランタイム",
+  "releaseLicense": "オプションの互換バックエンドには LGPL 2.1 以降の FFmpeg と libmpv を使用しています。ライセンスとローカル置換手順は各アプリに同梱され、対応するソース、パッチ、ビルドツールは同じリリースから別途入手できます。",
+  "releaseSource": "対応するソースとビルドツール",
   "releaseTools": "ビルドツール",
   "releaseNotice": "LGPL の配布通知",
   "releaseCredits": "MIT ライセンスのインターフェースアイコンを提供する Paweł Kuna と Tabler Icons の貢献者に感謝します。"

@@ -37,9 +37,9 @@ Vous pouvez aussi changer la résolution de sortie. Tout le traitement vidéo se
 
 ## Télécharger et installer
 
-1. **Installez l’app.** [dernière version](https://github.com/ixiehao/MP4Flow/releases/latest). Choisissez le ZIP adapté à votre Mac, décompressez-le et glissez l’app dans Applications. Les deux versions sont signées Developer ID et notarisées par Apple. Intel a été testé sous Rosetta ; les tests sur matériel Intel et anciennes versions compatibles restent à faire.
+1. **Installez l’app.** [dernière version](https://github.com/ixiehao/MP4Flow/releases/latest). Ouvrez le DMG adapté à votre Mac, puis glissez l’app dans Applications. Les deux versions sont signées Developer ID et notarisées par Apple. Intel a été testé sous Rosetta ; les tests sur matériel Intel et anciennes versions compatibles restent à faire.
 
-Le moteur facultatif utilise FFmpeg et libmpv sous LGPL 2.1 ou ultérieure. Le code source correspondant, les licences, les correctifs et les instructions de remplacement sont inclus. [Sources et environnement d’exécution](https://github.com/ixiehao/NextFramePlayer/releases/tag/v0.2.0).
+Le moteur facultatif utilise FFmpeg et libmpv sous LGPL 2.1 ou ultérieure. Les licences et les instructions de remplacement sont incluses ; le code source correspondant, les correctifs et les outils de compilation sont disponibles séparément dans la même version. [Sources et outils de compilation](https://github.com/ixiehao/MP4Flow/releases/latest).
 
 2. **Configurez FFmpeg et ffprobe.** Ouvrez MP4Flow et choisissez « Aide → Vérifier les dépendances… » dans la barre des menus.
 

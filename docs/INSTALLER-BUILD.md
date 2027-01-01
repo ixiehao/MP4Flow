@@ -33,9 +33,28 @@ For an app-only build, set `MP4FLOW_ARCH=arm64` (or `x86_64`) and `APP_OUTPUT_PA
 
 ## Signing and distribution
 
-The current distribution uses ad-hoc signing and is not notarized; no Developer ID certificate is required for this workflow. Verify the final mounted app with `codesign --verify --deep --strict --verbose=2`, verify the exact single architecture in each native build, and test launch, dependency detection and conversion from the packaged app. An ad-hoc signature verifies the bundle's integrity but does not establish an Apple-verified publisher identity. Gatekeeper may require the user to approve the downloaded app in macOS Privacy & Security; describe that limitation accurately without recommending that users disable Gatekeeper globally.
+The default local test workflow uses ad-hoc signing and is not notarized; it requires no Developer ID certificate. Verify the final mounted app with `codesign --verify --deep --strict --verbose=2`, verify the exact single architecture in each native build, and test launch, dependency detection and conversion from the packaged app. An ad-hoc signature verifies the bundle's integrity but does not establish an Apple-verified publisher identity. Gatekeeper may require the user to approve the downloaded app in macOS Privacy & Security; describe that limitation accurately without recommending that users disable Gatekeeper globally.
 
-If Developer ID signing is adopted later, sign nested executable code first, sign the app, notarize the final distribution, staple the ticket, and verify Gatekeeper on a clean Mac. Generate the checksum only after the final artifact is complete. Do not label an ad-hoc build as notarized.
+The formal `--formal` workflow preserves the verified nested Developer ID runtime, signs the app, notarizes and staples the app, then signs, notarizes and staples the final DMG. It verifies the mounted app and the final image, and records the submission identities and logs in the specified evidence directory. Verify Gatekeeper and the actual installation on the target environments. Generate the checksum only after the final artifact is complete. Do not label an ad-hoc build as notarized.
+
+## Formal 1.7.0 DMG repack
+
+The 1.7.0 formal path uses the fixed Kit 0.3.1 and the already published, SHA-256-verified architecture-specific 1.7.0 ZIP as its signed runtime input. The app executable is rebuilt from the pinned source and stripped after its matching dSYM is generated. The complete corresponding source archive is prepared from the independently validated common source distribution and its per-architecture build records. The runtime and offline licenses remain in each app.
+
+`Scripts/formal_compatibility.py prepare-source INPUT INPUT_SHA256 OUTPUT` creates `MP4Flow-1.7.0-CompatibilitySource.zip` and checks every pinned source and build-tool input. Use the new archive's exact SHA-256 in both builds.
+
+```sh
+DEVELOPER_ID_APPLICATION="Developer ID Application: …" \
+NOTARYTOOL_PROFILE="…" \
+MP4FLOW_RELEASE_RUNTIME_ZIP="/path/to/verified-architecture-release.zip" \
+MP4FLOW_RELEASE_RUNTIME_SHA256="…" \
+MP4FLOW_CORRESPONDING_SOURCE="/path/to/MP4Flow-1.7.0-CompatibilitySource.zip" \
+MP4FLOW_CORRESPONDING_SOURCE_SHA256="…" \
+MP4FLOW_NOTARY_EVIDENCE_DIR="/path/to/evidence" \
+./Scripts/package-dmg.sh --formal --arch arm64 --output-dir /path/to/new-output
+```
+
+Run separately with `--arch x86_64` and its matching runtime ZIP/hash. The formal output uses the public DMG filename and saves the stripped app, dSYM, provenance and final SHA-256 sidecar alongside it. The corresponding source archive and its checksum accompany the two DMGs in the same GitHub Release. No build tools are required to install or run the app.
 
 ## Compatibility evidence
 

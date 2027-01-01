@@ -62,8 +62,14 @@ codesign --force --sign - --timestamp=none "$STAGED_APP"
 codesign --verify --deep --strict --verbose=2 "$STAGED_APP"
 python3 Scripts/verify_native_binary.py --arch "$ARCHITECTURE" --bundle --require-kit "$STAGED_APP"
 if [[ "${NFP_ENABLE_LIBMPV:-0}" == 1 ]]; then
-  [[ -n "${NFP_COMPATIBILITY_ARCHIVE:-}" ]] || { echo "Compatibility staging requires the fixed archive" >&2; exit 2; }
-  python3 "$KIT_SOURCE/Scripts/stage-compatibility-runtime.py" "$NFP_COMPATIBILITY_ARCHIVE" "$STAGED_APP"
+  if [[ -n "${MP4FLOW_RELEASE_RUNTIME_ZIP:-}" ]]; then
+    : "${MP4FLOW_RELEASE_RUNTIME_SHA256:?Specify the frozen release ZIP SHA-256}"
+    python3 Scripts/formal_compatibility.py stage "$STAGED_APP" "$ARCHITECTURE" \
+      "$MP4FLOW_RELEASE_RUNTIME_ZIP" "$MP4FLOW_RELEASE_RUNTIME_SHA256"
+  else
+    [[ -n "${NFP_COMPATIBILITY_ARCHIVE:-}" ]] || { echo "Compatibility staging requires the fixed archive" >&2; exit 2; }
+    python3 "$KIT_SOURCE/Scripts/stage-compatibility-runtime.py" "$NFP_COMPATIBILITY_ARCHIVE" "$STAGED_APP"
+  fi
   codesign --force --sign - --timestamp=none "$STAGED_APP"
   codesign --verify --deep --strict "$STAGED_APP"
 fi

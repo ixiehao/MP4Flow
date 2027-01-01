@@ -10,6 +10,18 @@
 
 **한국어** — 최초 환경 점검에서 텍스트 자막 입히기를 지원하는 ffmpeg-full을 선택할 수 있으며, 설치 실패 후 재시도할 수 있습니다.
 
+## 1.7.0 — 2026-12-31 (DMG repack 2027-01-01)
+
+**English** — Added optional libmpv compatibility playback and a precise trim timeline with NextFramePlayerKit 0.3.1. The repack restores dual-architecture DMG installation, retains the fixed runtime, and offers the complete corresponding source and build tools separately.
+
+**简体中文** — 接入 NextFramePlayerKit 0.3.1 的可选 libmpv 兼容播放和精确剪切时间轴。重打包恢复双架构 DMG 安装，内置固定运行时，完整对应源码与构建工具可单独下载。
+
+**日本語** — NextFramePlayerKit 0.3.1 のオプション互換再生と精密なトリミングタイムラインに対応。再パッケージで両アーキテクチャの DMG を復元し、ランタイムを同梱、対応するソースとビルドツールを別途提供します。
+
+**한국어** — NextFramePlayerKit 0.3.1의 선택형 libmpv 호환 재생과 정밀 자르기 타임라인을 지원합니다. 재패키징으로 두 아키텍처의 DMG를 제공하며, 고정 런타임은 포함하고 대응 소스 및 빌드 도구는 별도로 제공합니다.
+
+macOS 13+ · Apple Silicon / Intel · Developer ID signed and Apple-notarized · Intel Rosetta tested; native Intel hardware and older supported macOS installations await physical-device verification.
+
 ## 1.6.2 — 2026-12-26
 
 **English** — Integrated [NextFramePlayerKit 0.2.2](https://github.com/ixiehao/NextFramePlayer) for native trim playback and precise seeking. Set trim boundaries from the playhead, and resume pending exports after dependency setup.

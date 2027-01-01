@@ -92,10 +92,10 @@
   "lightweightLabel": "免费开源，本机处理。",
   "nativeLabel": "原生 macOS",
   "chipGuide": "按芯片选择：苹果菜单 → 关于本机。",
-  "releaseInstall": "按 Mac 芯片选择 ZIP，解压后将 App 拖入「应用程序」。两版均通过 Developer ID 签名和 Apple 公证。Intel 已在 Rosetta 环境实测，Intel 实机及旧版支持系统仍待验收。",
+  "releaseInstall": "按 Mac 芯片选择 DMG，打开后将 App 拖入「应用程序」。两版均通过 Developer ID 签名和 Apple 公证。Intel 已在 Rosetta 环境实测，Intel 实机及旧版支持系统仍待验收。",
   "releaseChecksum": "SHA-256 校验值",
-  "releaseLicense": "可选兼容后端采用 LGPL 2.1 或更新版本许可的 FFmpeg 与 libmpv。每份应用内均附对应源码、许可证、补丁及本地替换说明。",
-  "releaseSource": "对应源码及运行时",
+  "releaseLicense": "可选兼容后端采用 LGPL 2.1 或更新版本许可的 FFmpeg 与 libmpv。应用内附许可证及本地替换说明，完整对应源码、补丁与构建工具可在同一发行页面单独下载。",
+  "releaseSource": "对应源码及构建工具",
   "releaseTools": "构建工具",
   "releaseNotice": "LGPL 分发声明",
   "releaseCredits": "感谢 Paweł Kuna 与 Tabler Icons 贡献者提供 MIT 许可的界面图标。"
