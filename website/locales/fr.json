@@ -29,7 +29,7 @@
   "downloadBody": "Téléchargez la dernière version ou compilez le code source.\nGratuit, open source, sur votre Mac.",
   "getLatest": "Télécharger MP4Flow",
   "viewSource": "Code source",
-  "downloadNote": "macOS 13+ · Kit 0.3.1 · Signature Developer ID et notarisation Apple. La lecture compatible est incluse ; la conversion peut nécessiter FFmpeg et ffprobe installés localement.",
+  "downloadNote": "macOS 13+ · Kit 0.3.1 · Signature Developer ID et notarisation Apple. La lecture compatible peut être installée à la demande ; la conversion peut nécessiter FFmpeg et ffprobe installés localement.",
   "footerTagline": "Des outils vidéo simples, sur votre Mac.",
   "starAsk": "Si MP4Flow vous est utile, ajoutez-lui une étoile sur GitHub : cela aide d’autres personnes à le découvrir.",
   "footerPrivacy": "Confidentialité",
@@ -94,9 +94,10 @@
   "chipGuide": "Choisissez la puce : menu Apple → À propos de ce Mac.",
   "releaseInstall": "Ouvrez le DMG adapté à votre Mac, puis glissez l’app dans Applications. Les deux versions sont signées Developer ID et notarisées par Apple. Intel a été testé sous Rosetta ; les tests sur matériel Intel et anciennes versions compatibles restent à faire.",
   "releaseChecksum": "Sommes SHA-256",
-  "releaseLicense": "Le moteur facultatif utilise FFmpeg et libmpv sous LGPL 2.1 ou ultérieure. Les licences et les instructions de remplacement sont incluses ; le code source correspondant, les correctifs et les outils de compilation sont disponibles séparément dans la même version.",
+  "releaseLicense": "Le moteur facultatif utilise FFmpeg et libmpv sous LGPL 2.1 ou ultérieure. Les licences et les instructions de remplacement sont incluses ; le code source correspondant, les correctifs et les outils de compilation sont disponibles séparément dans la même version. Installez le moteur compatible à la demande depuis le menu Aide ou l’éditeur de découpage.",
   "releaseSource": "Sources et outils de compilation",
   "releaseTools": "Outils de compilation",
   "releaseNotice": "Avis LGPL",
-  "releaseCredits": "Merci à Paweł Kuna et aux contributeurs de Tabler Icons pour les icônes d’interface sous licence MIT."
+  "releaseCredits": "Merci à Paweł Kuna et aux contributeurs de Tabler Icons pour les icônes d’interface sous licence MIT.",
+  "releaseEngine": "Moteur compatible facultatif"
 }

@@ -561,3 +561,14 @@
 "正在预览片段 %d。" = "区間 %d をプレビュー中。";
 "输入秒数或时间码，画面随之定位。" = "秒数またはタイムコードを入力すると、その位置を表示します。";
 "在预览画面上滚动以定位，按住 Option 可微调。" = "プレビュー上でスクロールして再生位置を移動できます。Option キーを押すと微調整できます。";
+
+"compat.engine.title" = "互換再生エンジン";
+"compat.engine.menu" = "互換再生エンジンをインストール…";
+"compat.engine.prompt" = "オプションの互換エンジンが未インストールです。公式リリースから %@ をダウンロードするか、対応するローカル ZIP を選択してください。ネイティブ再生と変換はそのまま使用できます。";
+"compat.engine.installed" = "互換エンジンはインストール・検証済みです。";
+"compat.engine.download" = "ダウンロードしてインストール";
+"compat.engine.local" = "ローカル ZIP を選択…";
+"compat.engine.failed" = "互換エンジンのインストールに失敗しました";
+"compat.engine.license" = "オプションエンジンは LGPL 2.1 以降の FFmpeg と libmpv を使用します。対応するソースとビルドツールは別途入手できます。";
+"compat.engine.licenses" = "互換エンジンのライセンスを表示";
+"compat.engine.source" = "対応するソースをダウンロード";

@@ -29,7 +29,7 @@
   "downloadBody": "最新版をダウンロード、またはソースからビルド。\n無料・オープンソース。あなたの Mac で動きます。",
   "getLatest": "MP4Flow を入手",
   "viewSource": "ソースコード",
-  "downloadNote": "macOS 13+ · Kit 0.3.1 · Developer ID 署名・Apple 公証済み. 互換再生ランタイムを同梱しています。動画変換には別途 FFmpeg と ffprobe が必要な場合があります。",
+  "downloadNote": "macOS 13+ · Kit 0.3.1 · Developer ID 署名・Apple 公証済み. 必要に応じて互換再生エンジンをインストールできます。動画変換には別途 FFmpeg と ffprobe が必要な場合があります。",
   "footerTagline": "動画のシンプルな道具。すべて Mac で。",
   "starAsk": "MP4Flow が役に立ったら、GitHub でスターを付けていただけると嬉しいです。",
   "footerPrivacy": "プライバシー",
@@ -94,9 +94,10 @@
   "chipGuide": "チップを確認：Appleメニュー → このMacについて。",
   "releaseInstall": "Mac のチップに合う DMG を開き、アプリを「アプリケーション」にドラッグしてください。両版とも Developer ID 署名・Apple 公証済みです。Intel 版は Rosetta で検証済みですが、Intel 実機と旧対応 macOS は未検証です。",
   "releaseChecksum": "SHA-256 チェックサム",
-  "releaseLicense": "オプションの互換バックエンドには LGPL 2.1 以降の FFmpeg と libmpv を使用しています。ライセンスとローカル置換手順は各アプリに同梱され、対応するソース、パッチ、ビルドツールは同じリリースから別途入手できます。",
+  "releaseLicense": "オプションの互換バックエンドには LGPL 2.1 以降の FFmpeg と libmpv を使用しています。ライセンスとローカル置換手順は各アプリに同梱され、対応するソース、パッチ、ビルドツールは同じリリースから別途入手できます。 必要なときにヘルプメニューまたはトリミング画面から互換エンジンをインストールできます。",
   "releaseSource": "対応するソースとビルドツール",
   "releaseTools": "ビルドツール",
   "releaseNotice": "LGPL の配布通知",
-  "releaseCredits": "MIT ライセンスのインターフェースアイコンを提供する Paweł Kuna と Tabler Icons の貢献者に感謝します。"
+  "releaseCredits": "MIT ライセンスのインターフェースアイコンを提供する Paweł Kuna と Tabler Icons の貢献者に感謝します。",
+  "releaseEngine": "オプションの互換エンジン"
 }

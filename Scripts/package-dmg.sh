@@ -6,6 +6,7 @@ ARCHITECTURE="all"
 OUTPUT_DIR="${OUTPUT_DIR:-$PROJECT_DIR/dist}"
 PREFLIGHT_ONLY=false
 FORMAL=false
+EXTERNAL_ENGINE=false
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --arch|--output-dir)
@@ -14,8 +15,9 @@ while [[ $# -gt 0 ]]; do
       shift 2 ;;
     --preflight-only) PREFLIGHT_ONLY=true; shift ;;
     --formal) FORMAL=true; shift ;;
+    --external-engine) EXTERNAL_ENGINE=true; shift ;;
     --help|-h)
-      printf 'Usage: %s [--arch all|arm64|x86_64] [--output-dir PATH] [--preflight-only] [--formal]\n' "$0"
+      printf 'Usage: %s [--arch all|arm64|x86_64] [--output-dir PATH] [--preflight-only] [--formal [--external-engine]]\n' "$0"
       exit 0 ;;
     *) printf 'Unknown option: %s\n' "$1" >&2; exit 2 ;;
   esac
@@ -29,13 +31,20 @@ if $FORMAL; then
   [[ "$ARCHITECTURE" != all ]] || { echo 'Formal builds require one explicit architecture and its frozen runtime input' >&2; exit 2; }
   : "${DEVELOPER_ID_APPLICATION:?Specify Developer ID Application identity}"
   : "${NOTARYTOOL_PROFILE:?Specify the existing notarytool keychain profile}"
-  : "${MP4FLOW_RELEASE_RUNTIME_ZIP:?Specify the frozen architecture-specific release ZIP}"
-  : "${MP4FLOW_RELEASE_RUNTIME_SHA256:?Specify the frozen release ZIP SHA-256}"
+  if $EXTERNAL_ENGINE; then
+    : "${MP4FLOW_ENGINE_METADATA:?Specify the pinned architecture-specific engine metadata}"
+  else
+    : "${MP4FLOW_RELEASE_RUNTIME_ZIP:?Specify the frozen architecture-specific release ZIP}"
+    : "${MP4FLOW_RELEASE_RUNTIME_SHA256:?Specify the frozen release ZIP SHA-256}"
+  fi
   : "${MP4FLOW_CORRESPONDING_SOURCE:?Specify the complete corresponding source archive}"
   : "${MP4FLOW_CORRESPONDING_SOURCE_SHA256:?Specify the corresponding source archive SHA-256}"
   : "${MP4FLOW_NOTARY_EVIDENCE_DIR:?Specify a durable notarization evidence directory}"
   [[ "$DEVELOPER_ID_APPLICATION" == 'Developer ID Application: '* ]] || exit 2
   export NFP_ENABLE_LIBMPV=1
+elif $EXTERNAL_ENGINE; then
+  echo '--external-engine is part of the formal release path' >&2
+  exit 2
 fi
 VERSION="$(python3 "$PROJECT_DIR/Scripts/build_contract.py" metadata "$PROJECT_DIR" CFBundleShortVersionString)"
 [[ ! -L "$OUTPUT_DIR" && ( ! -e "$OUTPUT_DIR" || -d "$OUTPUT_DIR" ) ]] || {
@@ -102,7 +111,7 @@ for target in "${ARCHITECTURES[@]}"; do
     chip=AppleSilicon
     [[ "$target" == arm64 ]] || chip=Intel
     ARTIFACT_NAME="MP4Flow-$VERSION-Mac-$chip"
-    VERIFY_ARGS+=(--compatibility-runtime)
+    if $EXTERNAL_ENGINE; then VERIFY_ARGS+=(--external-engine); else VERIFY_ARGS+=(--compatibility-runtime); fi
   fi
   STAGE_DIR="$(mktemp -d "$OUTPUT_DIR/.mp4flow-$target.XXXXXX")"
   [[ -n "$STAGE_DIR" && -d "$STAGE_DIR" && "$STAGE_DIR" == "$OUTPUT_DIR/.mp4flow-$target."* ]] || {
@@ -140,8 +149,10 @@ for target in "${ARCHITECTURES[@]}"; do
   xcrun dsymutil "$APP_PATH/Contents/MacOS/MP4Flow" -o "$SYMBOLS_PATH"
   xcrun strip -S -x "$APP_PATH/Contents/MacOS/MP4Flow"
   if $FORMAL; then
-    python3 Scripts/formal_compatibility.py split "$APP_PATH" "$target" \
-      "$MP4FLOW_CORRESPONDING_SOURCE" "$MP4FLOW_CORRESPONDING_SOURCE_SHA256"
+    if ! $EXTERNAL_ENGINE; then
+      python3 Scripts/formal_compatibility.py split "$APP_PATH" "$target" \
+        "$MP4FLOW_CORRESPONDING_SOURCE" "$MP4FLOW_CORRESPONDING_SOURCE_SHA256"
+    fi
     codesign --force --options runtime --timestamp --sign "$DEVELOPER_ID_APPLICATION" "$APP_PATH"
   else
     codesign --force --sign - --timestamp=none "$APP_PATH"

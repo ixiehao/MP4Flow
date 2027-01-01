@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-ko.webp" width="790" alt="MP4Flow — MP4로 변환하고 간편하게 편집하세요. 동영상 일괄 변환, 자르기, 크롭, 병합."></p>
 
-**가볍고 쓰기 쉬운 macOS용 동영상 편집 및 변환 앱입니다.** 무료 오픈 소스, 로컬 처리. 호환 재생 런타임이 포함되어 있습니다. 변환에는 별도의 FFmpeg 및 ffprobe 설치가 필요할 수 있습니다.
+**가볍고 쓰기 쉬운 macOS용 동영상 편집 및 변환 앱입니다.** 무료 오픈 소스, 로컬 처리. 필요할 때 호환 재생 엔진을 별도로 설치할 수 있습니다. 변환에는 별도의 FFmpeg 및 ffprobe 설치가 필요할 수 있습니다.
 
 [**Mac용 다운로드**](https://github.com/ixiehao/MP4Flow/releases/latest) · [공식 사이트](https://ixiehao.github.io/MP4Flow/ko/) · [문제 신고](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -40,6 +40,8 @@
 1. **앱을 설치하세요.** [최신 버전 페이지](https://github.com/ixiehao/MP4Flow/releases/latest). Mac 칩에 맞는 DMG를 열고 앱을 응용 프로그램으로 드래그하세요. 두 버전 모두 Developer ID 서명과 Apple 공증을 완료했습니다. Intel 버전은 Rosetta에서 검증했으며 Intel 실기기 및 이전 지원 macOS 검증은 남아 있습니다.
 
 선택형 호환 백엔드는 LGPL 2.1 이상인 FFmpeg와 libmpv를 사용합니다. 라이선스와 로컬 교체 안내는 앱에 포함되며, 대응 소스와 패치 및 빌드 도구는 같은 릴리스에서 별도로 받을 수 있습니다. [대응 소스 및 빌드 도구](https://github.com/ixiehao/MP4Flow/releases/latest).
+
+필요한 경우 도움말 메뉴 또는 자르기 창에서 선택형 호환 엔진을 설치하세요.
 
 2. **FFmpeg와 ffprobe를 설정하세요.** MP4Flow를 열고 메뉴 막대에서 ‘도움말 → 의존성 확인…’를 선택하세요.
 

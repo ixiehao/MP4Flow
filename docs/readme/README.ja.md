@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-ja.webp" width="790" alt="MP4Flow — MP4 に変換。 動画編集も手軽に。 動画の一括変換、トリミング、クロップ、結合。"></p>
 
-**軽くて使いやすい macOS 用の動画編集・変換アプリ。** 無料、オープンソース、ローカル処理。 互換再生ランタイムを同梱しています。動画変換には別途 FFmpeg と ffprobe が必要な場合があります。
+**軽くて使いやすい macOS 用の動画編集・変換アプリ。** 無料、オープンソース、ローカル処理。 必要に応じて互換再生エンジンをインストールできます。動画変換には別途 FFmpeg と ffprobe が必要な場合があります。
 
 [**Mac 版をダウンロード**](https://github.com/ixiehao/MP4Flow/releases/latest) · [公式サイト](https://ixiehao.github.io/MP4Flow/ja/) · [不具合を報告](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -40,6 +40,8 @@
 1. **アプリを入れる。** [最新リリース](https://github.com/ixiehao/MP4Flow/releases/latest). Mac のチップに合う DMG を開き、アプリを「アプリケーション」にドラッグしてください。両版とも Developer ID 署名・Apple 公証済みです。Intel 版は Rosetta で検証済みですが、Intel 実機と旧対応 macOS は未検証です。
 
 オプションの互換バックエンドには LGPL 2.1 以降の FFmpeg と libmpv を使用しています。ライセンスとローカル置換手順は各アプリに同梱され、対応するソース、パッチ、ビルドツールは同じリリースから別途入手できます。 [対応するソースとビルドツール](https://github.com/ixiehao/MP4Flow/releases/latest).
+
+必要なときにヘルプメニューまたはトリミング画面から互換エンジンをインストールできます。
 
 2. **FFmpeg と ffprobe を設定します。** MP4Flow を開き、メニューバーの「ヘルプ → 依存ツールを確認…」を選びます。
 

@@ -37,24 +37,22 @@ The default local test workflow uses ad-hoc signing and is not notarized; it req
 
 The formal `--formal` workflow preserves the verified nested Developer ID runtime, signs the app, notarizes and staples the app, then signs, notarizes and staples the final DMG. It verifies the mounted app and the final image, and records the submission identities and logs in the specified evidence directory. Verify Gatekeeper and the actual installation on the target environments. Generate the checksum only after the final artifact is complete. Do not label an ad-hoc build as notarized.
 
-## Formal 1.7.0 DMG repack
+## Formal 1.7.0 Build 35 DMG repack
 
-The 1.7.0 formal path uses the fixed Kit 0.3.1 and the already published, SHA-256-verified architecture-specific 1.7.0 ZIP as its signed runtime input. The app executable is rebuilt from the pinned source and stripped after its matching dSYM is generated. The complete corresponding source archive is prepared from the independently validated common source distribution and its per-architecture build records. The runtime and offline licenses remain in each app.
+Build 35 uses the fixed Kit 0.3.1 and the separately delivered, previously notarized engine archives. The native app is rebuilt from the release source with a matching external dSYM and contains only the engine metadata and offline license material. Runtime installation is initiated by the user; it verifies the exact archive SHA-256 and size and the fixed signed runtime before selection. The complete corresponding source and pinned build tools accompany the installers and engines in the same release.
 
-`Scripts/formal_compatibility.py prepare-source INPUT INPUT_SHA256 OUTPUT` creates `MP4Flow-1.7.0-CompatibilitySource.zip` and checks every pinned source and build-tool input. Use the new archive's exact SHA-256 in both builds.
+Use `Scripts/formal_compatibility.py prepare-source INPUT INPUT_SHA256 OUTPUT --external-engine` to prepare `MP4Flow-1.7.0-CompatibilitySource.zip`. With the verified, published engine archive bytes under the corresponding MP4Flow public filename, `Scripts/formal_compatibility.py external-metadata ARCH ENGINE ENGINE_SHA256 SOURCE SOURCE_SHA256 OUTPUT_JSON` creates the architecture-specific pinned metadata. Older engine archive root names are recorded separately so the public filename may be product-specific while the notarized bytes remain identical.
 
 ```sh
 DEVELOPER_ID_APPLICATION="Developer ID Application: …" \
 NOTARYTOOL_PROFILE="…" \
-MP4FLOW_RELEASE_RUNTIME_ZIP="/path/to/verified-architecture-release.zip" \
-MP4FLOW_RELEASE_RUNTIME_SHA256="…" \
+MP4FLOW_ENGINE_METADATA="/path/to/engine-arm64.json" \
 MP4FLOW_CORRESPONDING_SOURCE="/path/to/MP4Flow-1.7.0-CompatibilitySource.zip" \
 MP4FLOW_CORRESPONDING_SOURCE_SHA256="…" \
-MP4FLOW_NOTARY_EVIDENCE_DIR="/path/to/evidence" \
-./Scripts/package-dmg.sh --formal --arch arm64 --output-dir /path/to/new-output
+./Scripts/package-dmg.sh --formal --external-engine --arch arm64 --output-dir /path/to/new-output
 ```
 
-Run separately with `--arch x86_64` and its matching runtime ZIP/hash. The formal output uses the public DMG filename and saves the stripped app, dSYM, provenance and final SHA-256 sidecar alongside it. The corresponding source archive and its checksum accompany the two DMGs in the same GitHub Release. No build tools are required to install or run the app.
+Run separately with `--arch x86_64` and its matching metadata. The final DMG, SHA-256, app, dSYM and provenance are written to the fresh architecture-specific group. The independent engine and source archives are published as separate attachments. The original `--formal` bundled-runtime path is retained for the earlier repackage comparison.
 
 ## Compatibility evidence
 

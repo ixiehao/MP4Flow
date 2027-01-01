@@ -80,6 +80,20 @@ class CorrespondingSourceTests(unittest.TestCase):
             for language, notice in formal.NOTICES.items():
                 self.assertIn(notice, (catalogs / f'{language}.lproj/Localizable.strings').read_text())
 
+    def test_external_metadata_requires_expected_release_and_architecture(self):
+        record = {"architecture": "arm64", "runtimeManifestSHA256": formal.MANIFEST["arm64"],
+                  "sourceURL": formal.SOURCE_URL, "sourceSHA256": "a" * 64,
+                  "fileName": "MP4Flow-1.7.0-Mac-AppleSilicon-CompatibilityEngine.zip",
+                  "url": "https://github.com/ixiehao/MP4Flow/releases/download/v1.7.0/MP4Flow-1.7.0-Mac-AppleSilicon-CompatibilityEngine.zip",
+                  "archiveRoot": "engine-arm64", "sha256": "b" * 64, "bytes": 100}
+        formal.validate_external_metadata(record, "arm64")
+        with self.assertRaises(ValueError):
+            formal.validate_external_metadata(record, "x86_64")
+        with self.assertRaises(ValueError):
+            formal.validate_external_metadata({**record, "url": "https://example.invalid/engine.zip"}, "arm64")
+        with self.assertRaises(ValueError):
+            formal.validate_external_metadata({**record, "archiveRoot": "../outside"}, "arm64")
+
     def test_stage_rejects_wrong_source_before_unpack(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

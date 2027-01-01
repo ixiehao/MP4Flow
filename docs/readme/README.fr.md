@@ -4,7 +4,7 @@
 
 <p align="center"><img src="../promotion/mp4flow-overview-fr.webp" width="790" alt="MP4Flow — Convertissez en MP4. Montez facilement. Conversion par lots, découpe, recadrage et assemblage."></p>
 
-**Un outil de montage et de conversion vidéo léger et simple à utiliser sur macOS.** Gratuit, open source et local. La lecture compatible est incluse ; la conversion peut nécessiter FFmpeg et ffprobe installés localement.
+**Un outil de montage et de conversion vidéo léger et simple à utiliser sur macOS.** Gratuit, open source et local. La lecture compatible peut être installée à la demande ; la conversion peut nécessiter FFmpeg et ffprobe installés localement.
 
 [**Télécharger pour Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Site officiel](https://ixiehao.github.io/MP4Flow/fr/) · [Signaler un problème](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -40,6 +40,8 @@ Vous pouvez aussi changer la résolution de sortie. Tout le traitement vidéo se
 1. **Installez l’app.** [dernière version](https://github.com/ixiehao/MP4Flow/releases/latest). Ouvrez le DMG adapté à votre Mac, puis glissez l’app dans Applications. Les deux versions sont signées Developer ID et notarisées par Apple. Intel a été testé sous Rosetta ; les tests sur matériel Intel et anciennes versions compatibles restent à faire.
 
 Le moteur facultatif utilise FFmpeg et libmpv sous LGPL 2.1 ou ultérieure. Les licences et les instructions de remplacement sont incluses ; le code source correspondant, les correctifs et les outils de compilation sont disponibles séparément dans la même version. [Sources et outils de compilation](https://github.com/ixiehao/MP4Flow/releases/latest).
+
+Installez le moteur compatible à la demande depuis le menu Aide ou l’éditeur de découpage.
 
 2. **Configurez FFmpeg et ffprobe.** Ouvrez MP4Flow et choisissez « Aide → Vérifier les dépendances… » dans la barre des menus.
 

@@ -69,7 +69,7 @@ def verify_kit_resources(app):
         raise ValueError("NextFramePlayerKit PlaybackSession is not linked")
 
 
-def verify_bundle(app, architecture, symbols=None, require_kit=False, compatibility_runtime=False):
+def verify_bundle(app, architecture, symbols=None, require_kit=False, compatibility_runtime=False, external_engine=False):
     import plistlib
     app = Path(app)
     with (app / "Contents/Info.plist").open("rb") as file:
@@ -91,6 +91,9 @@ def verify_bundle(app, architecture, symbols=None, require_kit=False, compatibil
             raise ValueError(f"Missing bundled license or notice: {notice}")
     forbidden = {".ttf", ".otf", ".ttc", ".woff", ".woff2"}
     runtime = resources / "G0Runtime"
+    if external_engine:
+        from formal_compatibility import verify_external
+        verify_external(app, architecture)
     if compatibility_runtime:
         from formal_compatibility import verify_runtime
         verify_runtime(app, architecture)
@@ -112,10 +115,11 @@ if __name__ == "__main__":
     parser.add_argument("--bundle", action="store_true")
     parser.add_argument("--require-kit", action="store_true")
     parser.add_argument("--compatibility-runtime", action="store_true")
+    parser.add_argument("--external-engine", action="store_true")
     parser.add_argument("path")
     args = parser.parse_args()
     if args.bundle:
-        verify_bundle(args.path, args.arch, args.symbols, args.require_kit, args.compatibility_runtime)
+        verify_bundle(args.path, args.arch, args.symbols, args.require_kit, args.compatibility_runtime, args.external_engine)
     else:
         verify(args.path, args.arch, args.symbols)
     print(f"Verified {args.arch}, macOS {MINIMUM_MACOS}" + (", matching dSYM" if args.symbols else ""))

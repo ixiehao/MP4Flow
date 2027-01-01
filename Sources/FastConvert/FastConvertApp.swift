@@ -64,6 +64,13 @@ struct MP4FlowApp: App {
                     dependencyCheckRequested = true
                     appDelegate.openMainWindow?()
                 }
+                #if NFP_LIBMPV_COMPATIBILITY
+                Button(L10n.text("compat.engine.menu")) {
+                    Task { @MainActor in
+                        _ = await MP4FlowCompatibilityEngine.shared.prepare(language: L10n.language, showInstalledStatus: true)
+                    }
+                }
+                #endif
                 if let update = updateChecker.availableUpdate {
                     Button(L10n.format("发现新版本 v%@", update.version)) {
                         updateChecker.openDownloadPage()
@@ -1581,6 +1588,8 @@ private struct TrimEditor: View {
     @StateObject private var playback = TrimPlayback()
     #if NFP_LIBMPV_COMPATIBILITY
     @State private var g0Window: CompatibilityWindow?
+    @ObservedObject private var compatibilityEngine = MP4FlowCompatibilityEngine.shared
+    @State private var compatibilityTask: Task<Void, Never>?
     #endif
     @State private var loadError: String?
     /// Set while the code (not the user) rewrites the range, so the text fields
@@ -1604,6 +1613,7 @@ private struct TrimEditor: View {
                 #if NFP_LIBMPV_COMPATIBILITY
                 Button(PlayerText.string("Compatibility Playback", language: PlayerText.systemLanguage(preferences: [L10n.language.rawValue])), action: openG0Compatibility)
                     .accessibilityIdentifier("mp4flow-g0-compatibility")
+                    .disabled(compatibilityEngine.isPreparing)
                 #endif
                 Picker(L10n.text("剪辑方式"), selection: $showsSegments) {
                     Text(L10n.text("单段剪辑")).tag(false)
@@ -1658,6 +1668,8 @@ private struct TrimEditor: View {
         .onAppear { loadDuration() }
         .onDisappear {
             #if NFP_LIBMPV_COMPATIBILITY
+            compatibilityTask?.cancel()
+            compatibilityTask=nil
             g0Window?.close();g0Window=nil
             #endif
             inspectionTask?.cancel()
@@ -1930,14 +1942,20 @@ private struct TrimEditor: View {
     }
 
     #if NFP_LIBMPV_COMPATIBILITY
-    private func openG0Compatibility(){
-        let preference = PlayerText.systemLanguage(preferences: [L10n.language.rawValue])
-        do{
-            let window=try MP4FlowG0Bridge.open(source:source,playback:playback,language:preference)
-            g0Window?.close()
-            g0Window=window
+    private func openG0Compatibility() {
+        guard compatibilityTask == nil else { return }
+        let language = L10n.language
+        let preference = PlayerText.systemLanguage(preferences: [language.rawValue])
+        compatibilityTask = Task { @MainActor in
+            defer { compatibilityTask = nil }
+            guard let runtime = await compatibilityEngine.prepare(language: language), !Task.isCancelled else { return }
+            if duration <= 0 { loadDuration() }
+            do {
+                let window = try MP4FlowG0Bridge.open(source: source, playback: playback, runtime: runtime, language: preference)
+                g0Window?.close()
+                g0Window = window
+            } catch { CompatibilityWindow.showError(error, language: preference) }
         }
-        catch{CompatibilityWindow.showError(error, language: preference)}
     }
     #endif
 

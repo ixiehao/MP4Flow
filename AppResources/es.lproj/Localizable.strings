@@ -562,3 +562,14 @@
 "正在预览片段 %d。" = "Vista previa del tramo %d.";
 "输入秒数或时间码，画面随之定位。" = "Introduce segundos o un código de tiempo para actualizar la vista previa.";
 "在预览画面上滚动以定位，按住 Option 可微调。" = "Desplázate sobre la vista previa para cambiar de posición. Mantén Option para ajustar con más precisión.";
+
+"compat.engine.title" = "Motor de reproducción compatible";
+"compat.engine.menu" = "Instalar el motor compatible…";
+"compat.engine.prompt" = "El motor opcional no está instalado. Descarga %@ desde la versión oficial o elige el ZIP local correspondiente. La reproducción nativa y la conversión siguen disponibles.";
+"compat.engine.installed" = "El motor compatible está instalado y verificado.";
+"compat.engine.download" = "Descargar e instalar";
+"compat.engine.local" = "Elegir ZIP local…";
+"compat.engine.failed" = "Error al instalar el motor compatible";
+"compat.engine.license" = "El motor opcional usa FFmpeg y libmpv bajo LGPL 2.1 o posterior. El código fuente y las herramientas de compilación están disponibles por separado.";
+"compat.engine.licenses" = "Ver licencias del motor";
+"compat.engine.source" = "Descargar código fuente correspondiente";

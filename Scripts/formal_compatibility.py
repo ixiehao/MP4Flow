@@ -126,7 +126,7 @@ def verify_build_inputs(archive, root, architecture):
             raise ValueError(f"Corresponding build input mismatch: {name}")
 
 
-def prepare_source(source, expected, destination):
+def prepare_source(source, expected, destination, external_engine=False):
     verify_hash(source, expected)
     if destination.exists():
         raise ValueError("Refusing to replace a corresponding source archive")
@@ -136,13 +136,15 @@ def prepare_source(source, expected, destination):
             verify_build_inputs(original, root, architecture)
         new_root = destination.stem
         with zipfile.ZipFile(destination, "x", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as result:
+            runtime_description = ("The optional compatibility engine is delivered separately from the native app." if external_engine
+                                   else "The fixed optional compatibility runtime is bundled in the app.")
             for info in original.infolist():
                 relative = PurePosixPath(info.filename).relative_to(root)
                 if info.is_dir() or any(part.startswith("._") for part in relative.parts) or relative == PurePosixPath("README.md"):
                     continue
                 if relative.name == "Compatibility-README.md":
                     payload = (f"MP4Flow 1.7.0 fixed optional compatibility runtime ({relative.parts[0]}).\n"
-                               f"The runtime is bundled in the installer; source, patches and build tools are included in this archive.\n"
+                               f"{runtime_description} Source, patches and build tools are included in this archive.\n"
                                f"See README-Release.md for rebuild and replacement instructions. {RELEASE_URL}\n").encode()
                 elif relative.name == "LGPL-NOTICE.txt":
                     payload = (f"FFmpeg and libmpv are distributed under LGPL 2.1 or later. The original copyrights remain with their respective authors. "
@@ -153,11 +155,11 @@ def prepare_source(source, expected, destination):
                 result.writestr(f"{new_root}/{relative}", payload)
             result.writestr(f"{new_root}/README.md", f"""# MP4Flow 1.7.0 compatibility libraries — corresponding source
 
-MP4Flow bundles the fixed optional FFmpeg/libmpv runtime for the selected architecture. FFmpeg and libmpv are distributed under LGPL 2.1 or later; their original copyrights and the user's modification and reverse-engineering rights are preserved. See each architecture's licenses and README-Release.md for build and replacement instructions.
+{runtime_description} FFmpeg and libmpv are distributed under LGPL 2.1 or later; their original copyrights and the user's modification and reverse-engineering rights are preserved. See each architecture's licenses and README-Release.md for build and replacement instructions.
 
 The shared `sources/` and `build-tools/` directories contain the exact inputs for both architecture-specific build records. The included Kit source archive is the fixed 0.3.1 revision {KIT_COMMIT}. The host application source is available at {RELEASE_URL}.
 
-Complete corresponding source and build tools are available free of charge with the binary installers at {RELEASE_URL}. The app includes the runtime, license texts and instructions, so playback does not require a separate download.
+Complete corresponding source and build tools are available free of charge with the binary installers at {RELEASE_URL}. License texts and instructions are available offline. Native MP4 playback does not require a separate download.
 """)
     with zipfile.ZipFile(destination) as result:
         for architecture in MANIFEST:
@@ -225,6 +227,102 @@ Runtime manifest SHA-256: `{MANIFEST[architecture]}`.
     record_path.write_text(json.dumps(record, indent=2) + "\n")
 
 
+def external_metadata(architecture, engine, expected, source, source_sha, destination):
+    verify_hash(engine, expected)
+    verify_hash(source, source_sha)
+    with zipfile.ZipFile(engine) as archive:
+        root = archive_root(archive)
+    expected_chip = "AppleSilicon" if architecture == "arm64" else "Intel"
+    name = f"MP4Flow-1.7.0-Mac-{expected_chip}-CompatibilityEngine.zip"
+    if engine.name != name:
+        raise ValueError("Engine must use the formal public product and architecture name")
+    record = {
+        "url": f"https://github.com/ixiehao/MP4Flow/releases/download/v1.7.0/{name}",
+        "fileName": name, "archiveRoot": root, "architecture": architecture,
+        "bytes": engine.stat().st_size, "sha256": expected,
+        "runtimeManifestSHA256": MANIFEST[architecture],
+        "sourceURL": SOURCE_URL, "sourceSHA256": source_sha,
+    }
+    with zipfile.ZipFile(engine) as archive:
+        if zip_digest(archive, f"{root}/G0Runtime/bin/trusted-manifest.txt") != MANIFEST[architecture]:
+            raise ValueError("Separate engine manifest mismatch")
+    destination.write_text(json.dumps(record, indent=2) + "\n")
+
+
+def validate_external_metadata(record, architecture):
+    chip = "AppleSilicon" if architecture == "arm64" else "Intel"
+    name = f"MP4Flow-1.7.0-Mac-{chip}-CompatibilityEngine.zip"
+    root = record["archiveRoot"]
+    if (record["architecture"] != architecture or record["runtimeManifestSHA256"] != MANIFEST[architecture]
+            or record["sourceURL"] != SOURCE_URL or record["fileName"] != name
+            or record["url"] != f"https://github.com/ixiehao/MP4Flow/releases/download/v1.7.0/{name}"
+            or not re.fullmatch(r"[A-Za-z0-9._-]+", root) or root in {".", ".."}
+            or not isinstance(record["bytes"], int) or record["bytes"] <= 0
+            or not re.fullmatch(r"[0-9a-f]{64}", record["sha256"])
+            or not re.fullmatch(r"[0-9a-f]{64}", record["sourceSHA256"])):
+        raise ValueError("External engine metadata identity mismatch")
+
+
+def stage_external(app, architecture, metadata_path, source, expected):
+    verify_hash(source, expected)
+    record = json.loads(metadata_path.read_text())
+    validate_external_metadata(record, architecture)
+    if record["sourceSHA256"] != expected:
+        raise ValueError("External engine metadata and source identity mismatch")
+    distribution = resources(app) / "G0Distribution"
+    if distribution.exists() or (resources(app) / "G0Runtime").exists():
+        raise ValueError("External-engine app must start without bundled runtime or sources")
+    distribution.mkdir()
+    with zipfile.ZipFile(source) as archive:
+        root = archive_root(archive)
+        verify_build_inputs(archive, root, architecture)
+        prefix = f"{root}/{architecture}/licenses/"
+        for name in archive.namelist():
+            if name.startswith(prefix) and not name.endswith("/"):
+                relative = PurePosixPath(name).relative_to(prefix.rstrip("/"))
+                target = distribution / "licenses" / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(archive.read(name))
+        rebuild = archive.read(f"{root}/{architecture}/README-Release.md").decode()
+        (distribution / "README-Release.md").write_text(f"Corresponding source and build tools are available at {SOURCE_URL}. The optional engine is installed separately; download the full source archive before rebuilding.\n\n" + rebuild)
+    (distribution / "LGPL-NOTICE.txt").write_text(f"""MP4Flow optional compatibility playback — third-party software
+
+FFmpeg (https://ffmpeg.org/) and libmpv (https://mpv.io/) are distributed under the GNU Lesser General Public License, version 2.1 or later. The original copyrights remain with their respective authors. The engine uses dynamically linked libraries. Users may modify these libraries for their own use and reverse engineer the combined work to debug those modifications.
+
+The optional compatibility engine is downloaded or installed by the user separately from the native app. The complete corresponding source code, patches, build records and tools are available free of charge alongside the binary attachments at {SOURCE_URL}. SHA-256: {expected}.
+
+The complete license texts are included in licenses/FFmpeg-LGPL-2.1.txt and licenses/mpv-LICENSE.LGPL.txt. The rebuild and local replacement instructions remain available in README-Release.md.
+""")
+    with (distribution / "Download Corresponding Source.webloc").open("wb") as stream:
+        plistlib.dump({"URL": SOURCE_URL}, stream)
+    shutil.copy2(metadata_path, resources(app) / "CompatibilityEngine.json")
+    kit_record = resources(app) / "NextFramePlayerKit-build.json"
+    provenance = json.loads(kit_record.read_text())
+    if provenance["commit"] != KIT_COMMIT:
+        raise ValueError("Unexpected Kit revision for external engine")
+    provenance.update({"runtimeManifestSHA256": MANIFEST[architecture], "runtimeArchitecture": architecture,
+                       "runtimeMinimumMacOS": "13.0", "compatibilityEngine": record,
+                       "correspondingSource": {"url": SOURCE_URL, "sha256": expected}})
+    kit_record.write_text(json.dumps(provenance, indent=2) + "\n")
+    verify_external(app, architecture)
+
+
+def verify_external(app, architecture):
+    expected = MANIFEST[architecture]
+    binary = app / "Contents/MacOS/MP4Flow"
+    record = json.loads((resources(app) / "CompatibilityEngine.json").read_text())
+    provenance = json.loads((resources(app) / "NextFramePlayerKit-build.json").read_text())
+    validate_external_metadata(record, architecture)
+    if (record["architecture"] != architecture or record["runtimeManifestSHA256"] != expected
+            or provenance["compatibilityEngine"] != record or provenance["commit"] != KIT_COMMIT
+            or expected.encode() not in binary.read_bytes() or (resources(app) / "G0Runtime").exists()
+            or (resources(app) / "G0Distribution/sources").exists()):
+        raise ValueError("External engine app identity mismatch")
+    for name in ("README-Release.md", "LGPL-NOTICE.txt", "licenses/FFmpeg-LGPL-2.1.txt", "licenses/mpv-LICENSE.LGPL.txt", "Download Corresponding Source.webloc"):
+        if not (resources(app) / "G0Distribution" / name).is_file():
+            raise ValueError(f"Missing offline compatibility reference: {name}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="action", required=True)
@@ -241,9 +339,32 @@ def main():
     source.add_argument("source", type=Path)
     source.add_argument("sha256")
     source.add_argument("destination", type=Path)
+    source.add_argument("--external-engine", action="store_true")
+    external = commands.add_parser("external-metadata")
+    external.add_argument("architecture", choices=MANIFEST)
+    external.add_argument("engine", type=Path)
+    external.add_argument("engine_sha")
+    external.add_argument("source", type=Path)
+    external.add_argument("source_sha")
+    external.add_argument("destination", type=Path)
+    external_stage = commands.add_parser("stage-external")
+    external_stage.add_argument("app", type=Path)
+    external_stage.add_argument("architecture", choices=MANIFEST)
+    external_stage.add_argument("metadata", type=Path)
+    external_stage.add_argument("source", type=Path)
+    external_stage.add_argument("source_sha")
+    external_verify = commands.add_parser("verify-external")
+    external_verify.add_argument("app", type=Path)
+    external_verify.add_argument("architecture", choices=MANIFEST)
     args = parser.parse_args()
     if args.action == "prepare-source":
-        prepare_source(args.source, args.sha256, args.destination)
+        prepare_source(args.source, args.sha256, args.destination, args.external_engine)
+    elif args.action == "external-metadata":
+        external_metadata(args.architecture, args.engine, args.engine_sha, args.source, args.source_sha, args.destination)
+    elif args.action == "stage-external":
+        stage_external(args.app, args.architecture, args.metadata, args.source, args.source_sha)
+    elif args.action == "verify-external":
+        verify_external(args.app, args.architecture)
     elif args.action == "verify":
         verify_runtime(args.app, args.architecture)
     elif args.action == "stage":

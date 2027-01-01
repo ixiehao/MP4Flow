@@ -561,3 +561,14 @@
 "正在预览片段 %d。" = "구간 %d 미리보기 중입니다.";
 "输入秒数或时间码，画面随之定位。" = "초 또는 타임코드를 입력하면 해당 위치를 미리 볼 수 있습니다.";
 "在预览画面上滚动以定位，按住 Option 可微调。" = "미리보기 위에서 스크롤하여 재생 위치를 이동할 수 있습니다. Option 키를 누르면 미세하게 조정할 수 있습니다.";
+
+"compat.engine.title" = "호환 재생 엔진";
+"compat.engine.menu" = "호환 재생 엔진 설치…";
+"compat.engine.prompt" = "선택형 호환 엔진이 설치되지 않았습니다. 공식 릴리스에서 %@를 다운로드하거나 일치하는 로컬 ZIP을 선택하세요. 기본 재생 및 변환 기능은 계속 사용할 수 있습니다.";
+"compat.engine.installed" = "호환 엔진이 설치되었으며 검증되었습니다.";
+"compat.engine.download" = "다운로드 및 설치";
+"compat.engine.local" = "로컬 ZIP 선택…";
+"compat.engine.failed" = "호환 엔진 설치 실패";
+"compat.engine.license" = "선택형 엔진은 LGPL 2.1 이상인 FFmpeg와 libmpv를 사용합니다. 대응 소스 및 빌드 도구는 별도로 제공됩니다.";
+"compat.engine.licenses" = "호환 엔진 라이선스 보기";
+"compat.engine.source" = "대응 소스 다운로드";

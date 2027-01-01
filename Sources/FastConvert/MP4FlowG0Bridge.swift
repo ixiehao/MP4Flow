@@ -6,7 +6,7 @@ import Foundation
 enum MP4FlowG0Bridge {
     /// Inspect the editable source using the same verified probe as the compatibility window.
     static func inspect(source: URL, runtime: CompatibilityRuntime? = nil) async -> EditorMediaInfo? {
-        guard let trusted = try? (runtime ?? .configured()), trusted.trustedAvailable else { return nil }
+        guard let trusted = try? (runtime ?? MP4FlowCompatibilityEngine.shared.configured()), trusted.trustedAvailable else { return nil }
         let media = await EditorMediaProbe.inspect(source: source, using: trusted.ffprobe)
         withExtendedLifetime(trusted) {} // Keep the verified snapshot alive through the subprocess.
         return media
@@ -14,7 +14,7 @@ enum MP4FlowG0Bridge {
 
     static func open(source:URL,playback:TrimPlayback,runtime:CompatibilityRuntime?=nil,language:PlayerLanguage = .system,
                      didApply:((HostFrameSelection)->Void)?=nil)throws->CompatibilityWindow{
-        let verifiedRuntime = try runtime ?? .configured()
+        let verifiedRuntime = try runtime ?? MP4FlowCompatibilityEngine.shared.configured()
         guard verifiedRuntime.trustedAvailable else { throw TrustedRuntimeError(code: verifiedRuntime.trustedError ?? "TRUSTED_RUNTIME_REJECTED") }
         playback.finishWheelScrub()
         let wasPlaying=playback.isPlaying

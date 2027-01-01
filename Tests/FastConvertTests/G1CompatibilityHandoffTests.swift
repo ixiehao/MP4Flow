@@ -50,10 +50,26 @@ final class G1CompatibilityHandoffTests: XCTestCase {
         print("G1_FRAME_CONFIRMED frame=\(expected) time=\(panel.lastCommit?.confirmedSourceTime ?? -1) decoder=\(panel.statusLabel.stringValue)")
     }
     func testMP4FlowTrimHandoff() async throws {
+        try await handoff(using: runtime())
+    }
+
+    func testInstalledEngineTrimHandoff() async throws {
+        let archive = try environment("MP4FLOW_TEST_ENGINE_ARCHIVE")
+        let metadata = try environment("MP4FLOW_TEST_ENGINE_METADATA")
+        let asset = try JSONDecoder().decode(MP4FlowCompatibilityEngine.Asset.self, from: Data(contentsOf: metadata))
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let suite = "MP4Flow.G1Installed.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite); try? FileManager.default.removeItem(at: root) }
+        let engine = MP4FlowCompatibilityEngine(defaults: defaults, installRoot: root, asset: asset)
+        _ = try engine.install(archive: archive, asset: asset)
+        try await handoff(using: engine.configured())
+    }
+
+    private func handoff(using rt: CompatibilityRuntime) async throws {
         _ = NSApplication.shared
         let source = try environment("NFP_G1_FIXTURE")
         let bytes = try Data(contentsOf: source)
-        let rt = try runtime()
         let info = await MP4FlowG0Bridge.inspect(source: source, runtime: rt)
         let playback = TrimPlayback()
         defer { playback.close() }

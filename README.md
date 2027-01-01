@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/promotion/mp4flow-overview-en.webp" width="790" alt="MP4Flow — Convert videos to MP4, trim, crop and merge clips."></p>
 
-**A lightweight, easy-to-use macOS video editor and converter.** Free, open source and local. Compatibility playback is bundled. Video conversion may still require locally installed FFmpeg and ffprobe.
+**A lightweight, easy-to-use macOS video editor and converter.** Free, open source and local. Optional compatibility playback can be installed on demand. Video conversion may still require locally installed FFmpeg and ffprobe.
 
 [**Download for Mac**](https://github.com/ixiehao/MP4Flow/releases/latest) · [Website](https://ixiehao.github.io/MP4Flow/) · [Report an issue](https://github.com/ixiehao/MP4Flow/issues/new/choose)
 
@@ -40,6 +40,8 @@ You can also change output resolution. All video processing stays on your Mac.
 1. **Install the app.** [latest release](https://github.com/ixiehao/MP4Flow/releases/latest). Choose the DMG for your Mac, open it, and drag the app to Applications. Both apps are Developer ID signed and Apple-notarized. Intel was tested under Rosetta; native Intel hardware and older supported macOS versions await verification.
 
 The optional compatibility backend uses FFmpeg and libmpv under LGPL 2.1 or later. License texts and local replacement instructions are included in each app; complete corresponding source, patches and build tools are available separately from the same release. [Corresponding source and build tools](https://github.com/ixiehao/MP4Flow/releases/latest).
+
+Install the optional compatibility engine from the Help menu or the trim editor when needed.
 
 2. **Set up FFmpeg and ffprobe.** Open MP4Flow and choose “Help → Check Dependencies…” from the menu bar.
 
