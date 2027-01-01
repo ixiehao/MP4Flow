@@ -181,14 +181,26 @@ def split(app, architecture, source, expected):
             member = f"{root}/{relative}" if relative.startswith("sources/") else f"{root}/{architecture}/{relative}"
             if zip_digest(archive, member) != digest(path):
                 raise ValueError(f"Corresponding source or build material mismatch: {relative}")
-    # The complete corresponding source archive has been independently matched.
-    shutil.rmtree(source_dir)
+    bundle = resources(app) / "NextFramePlayer_NextFramePlayerKit.bundle"
+    localized = {}
+    for language, notice_text in NOTICES.items():
+        catalogs = list(bundle.rglob(f"{language}.lproj/Localizable.strings"))
+        if len(catalogs) != 1:
+            raise ValueError(f"Expected one compatibility catalog in {language}")
+        catalog = catalogs[0]
+        text, count = re.subn(r'(?m)^"Compatibility libraries notice" = "[^"\n]*";$',
+                             lambda _: f'"Compatibility libraries notice" = "{notice_text}";', catalog.read_text())
+        if count != 1:
+            raise ValueError(f"Missing compatibility source notice in {language}")
+        localized[catalog] = text
     notice = distribution / "LGPL-NOTICE.txt"
     text = notice.read_text()
     old = "The corresponding source archives, exact dependency hashes, upstream license texts, local patches, and build instructions are included in each application's Contents/Resources/G0Distribution directory. The separate pinned build-tools archive accompanies every release and is available alongside the binary packages."
     replacement = f"The corresponding source archives, exact dependency hashes, upstream license texts, local patches, build instructions, and pinned build tools are freely available in {SOURCE_NAME} alongside the binary installers at {RELEASE_URL}. License texts and the local rebuild/replacement instructions remain available in the application's Contents/Resources/G0Distribution directory."
     if old not in text:
         raise ValueError("Unexpected LGPL notice; review before changing source placement")
+    # Complete source and localization checks before altering the candidate.
+    shutil.rmtree(source_dir)
     notice.write_text(text.replace(old, replacement))
     rebuild = distribution / "README-Release.md"
     rebuild.write_text(f"Complete sources and build tools are in {SOURCE_URL}; download and extract that archive before following these rebuild instructions.\n\n" + rebuild.read_text())
@@ -205,14 +217,7 @@ Runtime manifest SHA-256: `{MANIFEST[architecture]}`.
 """)
     with (distribution / "Download Corresponding Source.webloc").open("wb") as stream:
         plistlib.dump({"URL": SOURCE_URL}, stream)
-    bundle = resources(app) / "NextFramePlayer_NextFramePlayerKit.bundle"
-    for language, notice_text in NOTICES.items():
-        catalog = bundle / f"{language}.lproj/Localizable.strings"
-        text = catalog.read_text()
-        text, count = re.subn(r'(?m)^"Compatibility libraries notice" = "[^"\n]*";$',
-                             lambda _: f'"Compatibility libraries notice" = "{notice_text}";', text)
-        if count != 1:
-            raise ValueError(f"Missing compatibility source notice in {language}")
+    for catalog, text in localized.items():
         catalog.write_text(text)
     record_path = resources(app) / "NextFramePlayerKit-build.json"
     record = json.loads(record_path.read_text())
