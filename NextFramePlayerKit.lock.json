@@ -1,8 +1,8 @@
 {
-  "kitVersion": "0.3.1",
-  "kitCommit": "1951fbce7e7502d63e89b4f0ef4404fec0188a58",
-  "kitTag": "Kit-v0.3.1",
-  "hostCommit": "4fc0cd2ede59656437d4b1b25ea7216b7646d892",
-  "verifiedAt": "2026-12-31",
-  "regression": "ARM 与 Intel 候选均成功编译；Intel Rosetta 真实业务入口定向验收通过；LGPL 许可和源码声明已补齐；实体 Intel 13/14 尚未验收。"
+  "kitVersion": "0.2.2",
+  "kitCommit": "07faf3ae5a20dd6d3c6cf2af4698e2e7e53428ed",
+  "kitTag": "Kit-v0.2.2",
+  "hostCommit": "8be03bbed7ca39df4a0c08ae4b175d7ed27b78bd",
+  "verifiedAt": "2026-12-26",
+  "regression": "Default Kit build: 229 tests, 223 passed, 6 skipped, 0 failures"
 }

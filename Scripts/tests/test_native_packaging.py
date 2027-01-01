@@ -243,6 +243,10 @@ class NativeBinaryContractTests(unittest.TestCase):
             (resources / "Unlicensed.ttf").write_bytes(b"font")
             with mock.patch.object(verify_native_binary, "verify"), self.assertRaises(ValueError):
                 verify_native_binary.verify_bundle(app, "arm64")
+            (resources / "Unlicensed.ttf").unlink()
+            (resources / "G0Runtime").mkdir()
+            with mock.patch.object(verify_native_binary, "verify"), self.assertRaisesRegex(ValueError, "lightweight native Kit"):
+                verify_native_binary.verify_bundle(app, "arm64")
 
 
 class PackagingScriptFailureTests(unittest.TestCase):

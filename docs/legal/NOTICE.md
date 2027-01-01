@@ -28,6 +28,6 @@ You are responsible for having the rights and permissions needed to convert, edi
 
 Names such as Apple, macOS, Homebrew, FFmpeg, and GitHub may be trademarks of their respective owners. Their use here is descriptive only and does not imply affiliation, sponsorship, or endorsement.
 
-## Acknowledgements and optional compatibility backend
+## Acknowledgements and the MP4Flow 1.7.0 compatibility runtime
 
-Thanks to Paweł Kuna and Tabler Icons, MediaPlayback, FFmpeg and mpv contributors. The optional playback runtime is dynamically linked and includes related LGPL source, licenses and replacement instructions: [LGPL distribution notice](https://github.com/ixiehao/NextFramePlayer/releases/download/v0.2.0/LGPL-NOTICE.txt). The 32 bundled MP4Flow Tabler outline SVGs were byte-identical to both v3.49.0 and v3.57.0.
+Thanks to Paweł Kuna and Tabler Icons, MediaPlayback, FFmpeg and mpv contributors. MP4Flow 1.7.0 distributed a dynamically linked compatibility runtime; its corresponding LGPL source, licenses and replacement instructions remain available: [LGPL distribution notice](https://github.com/ixiehao/NextFramePlayer/releases/download/v0.2.0/LGPL-NOTICE.txt). The 32 bundled MP4Flow Tabler outline SVGs were byte-identical to both v3.49.0 and v3.57.0.

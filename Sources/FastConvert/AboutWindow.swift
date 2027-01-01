@@ -1,8 +1,5 @@
 import AppKit
 import SwiftUI
-#if NFP_LIBMPV_COMPATIBILITY
-import NextFramePlayerKit
-#endif
 
 @MainActor
 final class AboutWindow: NSWindow {
@@ -129,9 +126,6 @@ private struct AboutLicensesView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("FFmpeg / ffprobe").font(.headline)
                         Text(language.text("about.ffmpegLicense")).foregroundStyle(.secondary)
-                    #if NFP_LIBMPV_COMPATIBILITY
-                    CompatibilityLicenseNotice(language: PlayerText.systemLanguage(preferences: [language.rawValue]))
-                    #endif
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

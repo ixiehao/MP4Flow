@@ -61,12 +61,6 @@ xattr -cr "$STAGED_APP"
 codesign --force --sign - --timestamp=none "$STAGED_APP"
 codesign --verify --deep --strict --verbose=2 "$STAGED_APP"
 python3 Scripts/verify_native_binary.py --arch "$ARCHITECTURE" --bundle --require-kit "$STAGED_APP"
-if [[ "${NFP_ENABLE_LIBMPV:-0}" == 1 ]]; then
-  [[ -n "${NFP_COMPATIBILITY_ARCHIVE:-}" ]] || { echo "Compatibility staging requires the fixed archive" >&2; exit 2; }
-  python3 "$KIT_SOURCE/Scripts/stage-compatibility-runtime.py" "$NFP_COMPATIBILITY_ARCHIVE" "$STAGED_APP"
-  codesign --force --sign - --timestamp=none "$STAGED_APP"
-  codesign --verify --deep --strict "$STAGED_APP"
-fi
 # Unlike mv, exclusive rename cannot merge into a destination created after preflight.
 python3 Scripts/build_contract.py publish "$STAGED_APP" "$APP_PATH"
 printf 'Built %s (%s)\n' "$APP_PATH" "$ARCHITECTURE"

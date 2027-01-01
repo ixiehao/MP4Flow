@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**English** — Restored the lightweight native NextFramePlayerKit 0.2.2 and the automatic FFmpeg proxy fallback for trim previews. FFmpeg and ffprobe use the same locally installed toolchain as conversion.
+
+**简体中文** — 恢复轻量原生 NextFramePlayerKit 0.2.2 和剪辑预览的自动 FFmpeg 代理回退。FFmpeg 与 ffprobe 沿用转换流程所使用的本机工具。
+
+**日本語** — 軽量なネイティブ NextFramePlayerKit 0.2.2 と FFmpeg による自動プロキシプレビューを復元。変換とプレビューで同じローカル FFmpeg・ffprobe を使用します。
+
+**한국어** — 경량 네이티브 NextFramePlayerKit 0.2.2와 자동 FFmpeg 프록시 미리 보기를 복원했습니다. 변환과 미리 보기는 동일한 로컬 FFmpeg 및 ffprobe를 사용합니다.
+
 **English** — Environment Check can install ffmpeg-full on first setup for text-subtitle burning and shows an explicit retry action after a failed installation.
 
 **简体中文** — 环境体检首次安装时可选支持烧录文字字幕的 ffmpeg-full，安装失败后提供明确的重试入口。
@@ -9,6 +17,16 @@
 **日本語** — 初回の環境チェックで文字字幕の焼き込みに対応する ffmpeg-full を選択でき、インストール失敗後に再試行できます。
 
 **한국어** — 최초 환경 점검에서 텍스트 자막 입히기를 지원하는 ffmpeg-full을 선택할 수 있으며, 설치 실패 후 재시도할 수 있습니다.
+
+## 1.7.0 — 2026-12-31
+
+**English** — Added a separate compatibility-playback window powered by NextFramePlayerKit 0.3.1 and libmpv for source-frame selection.
+
+**简体中文** — 接入 NextFramePlayerKit 0.3.1 和 libmpv，在独立兼容播放窗口中支持源帧选取。
+
+**日本語** — NextFramePlayerKit 0.3.1 と libmpv による互換再生ウィンドウを追加し、元動画のフレーム選択に対応しました。
+
+**한국어** — NextFramePlayerKit 0.3.1과 libmpv 기반의 호환 재생 창을 추가해 원본 프레임을 선택할 수 있도록 했습니다.
 
 ## 1.6.2 — 2026-12-26
 
