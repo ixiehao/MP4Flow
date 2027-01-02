@@ -2,8 +2,13 @@ import AVFoundation
 import Combine
 import Foundation
 import MediaPlayback
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
+
+#if canImport(ClipGlanceKit)
+import ClipGlanceKit
+#else
 import NextFramePlayerKit
+#endif
 #endif
 
 @MainActor
@@ -13,7 +18,7 @@ final class TrimPlayback: ObservableObject {
         case kept
     }
 
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
     private let legacyPlayer: AVPlayer
     @Published private(set) var player: AVPlayer
     private var sharedSession: PlaybackSession?
@@ -67,6 +72,7 @@ final class TrimPlayback: ObservableObject {
     private var proxyFile: URL?
     private var awaitingSeek = false
     private var wheelScrub: WheelScrub?
+    private var stepVideoOutput: (item: AVPlayerItem, output: AVPlayerItemVideoOutput)?
 
     func open(source: URL, media: EditorMediaInfo, at start: Double, ffmpeg: URL?) {
         close()
@@ -123,6 +129,7 @@ final class TrimPlayback: ObservableObject {
         if usesProxy && !containsProxyTime(target) {
             // Keep the loaded image while the user moves outside its window.
             // The settled target opens a single new proxy.
+            releaseStepVideoOutput()
             task?.cancel()
             player.currentItem?.cancelPendingSeeks()
             player.pause()
@@ -150,7 +157,7 @@ final class TrimPlayback: ObservableObject {
     }
 
     func step(by count: Int, from enteredPosition: Double?) async -> Bool {
-        guard let media else { return false }
+        guard count != 0, let media else { return false }
         let anchor = enteredPosition ?? position
         let margin = Double(abs(count) + 1) * media.frameDuration
         let needsSurroundingFrames = window.map { slice in
@@ -158,20 +165,24 @@ final class TrimPlayback: ObservableObject {
                       : slice.end < duration && slice.end - anchor < margin
         } ?? false
         move(to: anchor, play: false, replace: needsSurroundingFrames)
-        if let task { await task.value }
-        guard !Task.isCancelled, let item = player.currentItem, !unavailable else { return false }
+        guard let request = task else { return false }
+        await request.value
+        guard !Task.isCancelled, !request.isCancelled, task == request,
+              let item = player.currentItem, !unavailable else { return false }
         guard count < 0 ? item.canStepBackward : item.canStepForward else { return false }
 
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
         if let session = sharedSession, session.player.currentItem === item {
             let previous = session.lastCommit
             session.step(by: count)
             while session.isSeeking {
                 do { try await Task.sleep(for: .milliseconds(10)) }
                 catch { return false }
-                guard sharedSession === session, session.player.currentItem === item else { return false }
+                guard task == request, !request.isCancelled,
+                      sharedSession === session, session.player.currentItem === item else { return false }
             }
-            guard !Task.isCancelled, session.notice == nil, let moment = session.lastCommit,
+            guard !Task.isCancelled, task == request, !request.isCancelled,
+                  session.notice == nil, let moment = session.lastCommit,
                   moment != previous, moment.requestedTime == nil else { return false }
             position = bounded(moment.confirmedTime)
             return true
@@ -179,19 +190,40 @@ final class TrimPlayback: ObservableObject {
 #endif
 
         let before = item.currentTime().seconds
+        guard before.isFinite else { return false }
+        // Without a video consumer AVPlayerItem can step by 250 ms instead
+        // of one sample. Use an existing output or supply one for this step.
+        let output = item.outputs.contains { $0 is AVPlayerItemVideoOutput }
+            ? nil : AVPlayerItemVideoOutput(pixelBufferAttributes: nil)
+        if let output {
+            item.add(output)
+            stepVideoOutput = (item, output)
+        }
+        defer {
+            if let output, stepVideoOutput?.output === output { releaseStepVideoOutput() }
+        }
         item.step(byCount: count)
         // The player may report the new time a tick after the step returns.
-        var last = before
+        var last: Double?
         for _ in 0..<24 {
-            try? await Task.sleep(nanoseconds: 25_000_000)
-            guard !Task.isCancelled, player.currentItem === item else { return false }
+            do { try await Task.sleep(for: .milliseconds(25)) }
+            catch { return false }
+            guard !Task.isCancelled, !request.isCancelled, task == request,
+                  player.currentItem === item else { return false }
             let current = item.currentTime().seconds
-            guard current.isFinite else { continue }
-            if abs(current - before) > 0.000_001 && abs(current - last) < 0.000_001 { break }
+            let distance = (current - before) * (count > 0 ? 1 : -1)
+            guard current.isFinite, distance > 0.000_001 else { continue }
+            if let last, abs(current - last) < 0.000_001 { break }
             last = current
         }
-        if last.isFinite { position = bounded(last + (window?.offset ?? 0)) }
+        guard let last else { return false }
+        position = bounded(last + (window?.offset ?? 0))
         return true
+    }
+
+    private func releaseStepVideoOutput() {
+        if let stepVideoOutput { stepVideoOutput.item.remove(stepVideoOutput.output) }
+        stepVideoOutput = nil
     }
 
     func displayChanged(_ item: AVPlayerItem, ready: Bool) {
@@ -220,7 +252,7 @@ final class TrimPlayback: ObservableObject {
         determiningCompatibility = false
         detachObservers()
         clearItem()
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
         sharedSourceUnavailable = false
 #endif
         if let workspace { try? FileManager.default.removeItem(at: workspace) }
@@ -260,6 +292,7 @@ final class TrimPlayback: ObservableObject {
     }
 
     private func updatePlayback(to time: Double, play: Bool, replace: Bool, tolerance: TimeInterval) {
+        releaseStepVideoOutput()
         position = bounded(time)
         isPlaying = play
         player.pause()
@@ -285,7 +318,7 @@ final class TrimPlayback: ObservableObject {
             }
         }
         do {
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
             // Only the direct source has the same clock as the editor. The
             // existing composition and short proxy paths retain their own mapping.
             if preview == nil, nativeAsset != nil, !sharedSourceUnavailable,
@@ -326,7 +359,7 @@ final class TrimPlayback: ObservableObject {
         }
     }
 
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
     private func loadSharedSource(at target: Double, tolerance: TimeInterval) async throws -> Bool {
         guard let source else { return false }
         let session: PlaybackSession
@@ -442,11 +475,12 @@ final class TrimPlayback: ObservableObject {
     }
 
     private func clearItem() {
+        releaseStepVideoOutput()
         displayDeadline?.cancel()
         displayDeadline = nil
         itemStatus?.invalidate()
         itemStatus = nil
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
         sharedStateObserver?.cancel()
         sharedStateObserver = nil
         if let session = sharedSession {

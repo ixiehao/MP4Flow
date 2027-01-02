@@ -116,7 +116,7 @@ for target in "${ARCHITECTURES[@]}"; do
   # Local Kit overrides make SwiftPM remove Package.resolved. Restore the exact
   # original lock after the formal build so source identity remains reproducible.
   LOCK_SNAPSHOT=""
-  if $FORMAL && [[ -n "${MP4FLOW_NEXTFRAMEPLAYER_PATH:-}" && -f Package.resolved ]]; then
+  if $FORMAL && [[ -n "${MP4FLOW_CLIPGLANCE_PATH:-${MP4FLOW_NEXTFRAMEPLAYER_PATH:-}}" && -f Package.resolved ]]; then
     LOCK_SNAPSHOT="$STAGE_DIR/resolved-before.json"
     cp Package.resolved "$LOCK_SNAPSHOT"
   fi

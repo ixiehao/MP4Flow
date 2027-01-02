@@ -206,10 +206,10 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), [source.lastPathComponent])
     }
 
-    func testDefaultBuildIncludesNextFramePlayerKit() {
-#if !canImport(NextFramePlayerKit)
+    func testDefaultBuildIncludesSharedPlayerKit() {
+#if !canImport(ClipGlanceKit) && !canImport(NextFramePlayerKit)
         XCTAssertEqual(ProcessInfo.processInfo.environment["MP4FLOW_DISABLE_NEXTFRAMEPLAYER"], "1",
-                       "Default Swift and CI builds must link the real NextFramePlayerKit")
+                       "Default Swift and CI builds must link the real playback Kit")
 #endif
     }
 
@@ -239,7 +239,7 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertTrue(playback.canScrubWithWheel)
         playback.player.volume = 0.23
         playback.player.isMuted = true
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
         XCTAssertTrue(playback.usesSharedPlayback)
         let sourcePlayer = playback.player
 #endif
@@ -255,7 +255,7 @@ final class EditorPreviewTests: XCTestCase {
         try await waitForPreview(playback)
         XCTAssertEqual(playback.player.volume, 0.23, accuracy: 0.001)
         XCTAssertTrue(playback.player.isMuted)
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
         XCTAssertFalse(playback.usesSharedPlayback)
         XCTAssertNil(sourcePlayer.currentItem, "Leaving the source must release the shared item")
 #endif
@@ -270,7 +270,7 @@ final class EditorPreviewTests: XCTestCase {
         XCTAssertEqual(playback.sourcePosition, 0.96, accuracy: 0.001)
         XCTAssertEqual(playback.player.volume, 0.23, accuracy: 0.001)
         XCTAssertTrue(playback.player.isMuted)
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
         XCTAssertTrue(playback.usesSharedPlayback)
 #endif
 
@@ -280,12 +280,39 @@ final class EditorPreviewTests: XCTestCase {
         try await waitForCurrentTime(playback, 0.4)
         XCTAssertEqual(playback.sourcePosition, 0.4, accuracy: 0.001, "A newer explicit seek supersedes a wheel gesture")
 
+        let item = try XCTUnwrap(playback.player.currentItem)
+        let originalOutputs = Set(item.outputs.map(ObjectIdentifier.init))
         let forward = await playback.step(by: 5, from: 0.4)
         XCTAssertTrue(forward)
         XCTAssertEqual(playback.sourcePosition, 0.6, accuracy: 0.001)
+        XCTAssertEqual(Set(item.outputs.map(ObjectIdentifier.init)), originalOutputs,
+                       "A step must release its temporary video output")
+
+        let borrowedOutput = AVPlayerItemVideoOutput(pixelBufferAttributes: nil)
+        item.add(borrowedOutput)
         let backward = await playback.step(by: -5, from: nil)
         XCTAssertTrue(backward)
         XCTAssertEqual(playback.sourcePosition, 0.4, accuracy: 0.001)
+        XCTAssertEqual(Set(item.outputs.map(ObjectIdentifier.init)), originalOutputs.union([ObjectIdentifier(borrowedOutput)]),
+                       "A step must preserve an output owned by the caller")
+        item.remove(borrowedOutput)
+
+#if !canImport(ClipGlanceKit) && !canImport(NextFramePlayerKit)
+        let pendingStep = Task { await playback.step(by: 5, from: 0.4) }
+        let stepDeadline = TestDeadline(seconds: 2)
+        while Set(item.outputs.map(ObjectIdentifier.init)) == originalOutputs, stepDeadline.hasTimeRemaining {
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        XCTAssertNotEqual(Set(item.outputs.map(ObjectIdentifier.init)), originalOutputs,
+                          "The pending legacy step should own a temporary output")
+        playback.seek(to: 0.2)
+        let supersededStep = await pendingStep.value
+        XCTAssertFalse(supersededStep)
+        try await waitForCurrentTime(playback, 0.2)
+        XCTAssertEqual(playback.sourcePosition, 0.2, accuracy: 0.001)
+        XCTAssertEqual(Set(item.outputs.map(ObjectIdentifier.init)), originalOutputs,
+                       "Superseding the step must release its temporary output")
+#endif
     }
 
     @MainActor func testTrimPlaybackMakesNearbyVideoPreviewForUnsupportedSource() async throws {
@@ -313,7 +340,7 @@ final class EditorPreviewTests: XCTestCase {
         playback.open(source: source, media: media, at: 20, ffmpeg: ffmpeg)
         try await waitForPreview(playback)
         XCTAssertTrue(playback.usesProxy)
-#if canImport(NextFramePlayerKit)
+#if canImport(ClipGlanceKit) || canImport(NextFramePlayerKit)
         XCTAssertFalse(playback.usesSharedPlayback, "Compatibility proxy time belongs to the host")
 #endif
         XCTAssertEqual(playback.sourcePosition, 20, accuracy: 0.01)

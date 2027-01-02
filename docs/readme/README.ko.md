@@ -27,7 +27,7 @@
 | **영상 밝게** | 밝기와 어두운 영역을 부드럽게 조정해요. 편집하며 결과를 바로 확인하세요. |
 | **약한 노이즈 제거** | 어두운 장면의 거친 노이즈를 줄여요. 필요할 때만 약한 노이즈 제거를 켜세요. |
 
-[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer)는 프레임 단위로 정밀하게 탐색할 수 있는 macOS 네이티브 동영상 플레이어입니다. NextFramePlayerKit 0.2.2가 MP4Flow의 구간 자르기 미리 보기를 지원합니다.
+[ClipGlance](https://github.com/ixiehao/ClipGlance)는 프레임 단위로 정밀하게 탐색할 수 있는 macOS 네이티브 동영상 플레이어입니다. NextFramePlayerKit 0.2.2가 MP4Flow의 구간 자르기 미리 보기를 지원합니다.
 
 대기열의 **영상 편집**에서 화면을 자르거나 비율을 보정하세요. 밝기와 노이즈 제거는 **화면 조정**에 있어요. **적용**한 뒤 **시작**을 눌러 내보내세요.
 

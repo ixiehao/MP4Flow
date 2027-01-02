@@ -27,7 +27,7 @@
 | **画面提亮** | 调节亮度，温和提亮暗部。边调整边预览，让偏暗画面更易看清。 |
 | **轻度降噪** | 减轻暗部画面中的噪点。按需开启，让提亮后的画面更干净。 |
 
-[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) 是一款支持精确帧定位的原生 macOS 视频播放器，其 NextFramePlayerKit 0.2.2 为 MP4Flow 的剪辑预览提供播放支持。
+[ClipGlance](https://github.com/ixiehao/ClipGlance) 是一款支持精确帧定位的原生 macOS 视频播放器，其 NextFramePlayerKit 0.2.2 为 MP4Flow 的剪辑预览提供播放支持。
 
 在队列中打开 **画面编辑**，裁切或矫正比例；提亮与降噪都在 **画面调整** 中。点击 **应用编辑**，再 **开始转换** 导出。
 
