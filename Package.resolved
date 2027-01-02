@@ -1,11 +1,11 @@
 {
   "pins" : [
     {
-      "identity" : "nextframeplayer",
+      "identity" : "clipglance",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/ixiehao/NextFramePlayer.git",
+      "location" : "https://github.com/ixiehao/ClipGlance.git",
       "state" : {
-        "revision" : "07faf3ae5a20dd6d3c6cf2af4698e2e7e53428ed"
+        "revision" : "92baea2e2f44f698a836cbd85bd1483eeab93bb3"
       }
     }
   ],

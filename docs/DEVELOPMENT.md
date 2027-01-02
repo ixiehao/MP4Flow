@@ -38,12 +38,12 @@ The script creates a new native `.app` and refuses to replace existing output; s
 ### Shared ClipGlanceKit integration
 
 The default SwiftPM build and both native CI architectures use
-[NextFramePlayerKit](https://github.com/ixiehao/NextFramePlayer), pinned to the frozen
-`Kit-v0.2.2` commit declared in `Package.swift`, `Package.resolved` and
-`ClipGlanceKit.lock.json` (still the verified historical 0.x `NextFramePlayerKit` revision). Publish the central Kit updater with support for both lock filenames before publishing the host transition. The app build verifies the selected checkout
+[ClipGlanceKit](https://github.com/ixiehao/ClipGlance), pinned to the Native
+`Kit-v1.0.0` commit declared in `Package.swift`, `Package.resolved` and
+`ClipGlanceKit.lock.json`. The app build verifies the selected checkout
 against the lock and includes its license and build identity.
 
-The new local override selects `ClipGlanceKit` and takes precedence if both overrides are set. The historical local override and default remote revision still use the old module; the no-Kit switch overrides either. To test a different authorized checkout before updating the lock, use a separate
+The `MP4FLOW_CLIPGLANCE_PATH` override selects `ClipGlanceKit` and takes precedence if both overrides are set. The historical `MP4FLOW_NEXTFRAMEPLAYER_PATH` override selects `NextFramePlayerKit`; the no-Kit switch overrides either. To test a different authorized checkout before updating the lock, use a separate
 SwiftPM scratch directory. Inspect the genuine editor regression, then update
 the dependency and lock together. For a legacy comparison build, explicitly
 disable the Kit; the default build and installers require it.
@@ -62,7 +62,7 @@ a composition or proxy and restores a new source session on return. A failed sha
 session falls back to the existing preview path. Compatible Kit updates reuse this
 adapter.
 
-MP4Flow 1.7.1 keeps the small native Kit pinned at 0.2.2. The host lock selects the `native` update channel tracked by ClipGlance, so only an approved native release is offered by the update reminder. The external FFmpeg
+The published MP4Flow 1.7.1 uses the small native Kit 0.2.2. Current source builds pin Native ClipGlanceKit 1.0.0 instead. The host lock selects the `native` update channel tracked by ClipGlance, so only an approved native release is offered by the update reminder. The external FFmpeg
 installation selected by Dependency Check also provides the compatibility
 preview; both installer architectures must pass format and trim regression
 before changing the pin.
