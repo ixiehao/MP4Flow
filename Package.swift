@@ -5,11 +5,11 @@ import Foundation
 let clipGlancePath = ProcessInfo.processInfo.environment["MP4FLOW_CLIPGLANCE_PATH"].flatMap { $0.isEmpty ? nil : $0 }
 let legacyPlayerPath = ProcessInfo.processInfo.environment["MP4FLOW_NEXTFRAMEPLAYER_PATH"].flatMap { $0.isEmpty ? nil : $0 }
 let playerPath = clipGlancePath ?? legacyPlayerPath
-let playerProduct = clipGlancePath == nil ? "NextFramePlayerKit" : "ClipGlanceKit"
+let playerProduct = clipGlancePath == nil && legacyPlayerPath != nil ? "NextFramePlayerKit" : "ClipGlanceKit"
 let disablePlayer = ProcessInfo.processInfo.environment["MP4FLOW_DISABLE_NEXTFRAMEPLAYER"] == "1"
 let playerDependency: Package.Dependency = playerPath.map { .package(path: $0) }
-    ?? .package(url: "https://github.com/ixiehao/NextFramePlayer.git", revision: "07faf3ae5a20dd6d3c6cf2af4698e2e7e53428ed")
-let playerPackage = playerPath.map { URL(fileURLWithPath: $0).standardizedFileURL.lastPathComponent } ?? "NextFramePlayer"
+    ?? .package(url: "https://github.com/ixiehao/ClipGlance.git", revision: "92baea2e2f44f698a836cbd85bd1483eeab93bb3")
+let playerPackage = playerPath.map { URL(fileURLWithPath: $0).standardizedFileURL.lastPathComponent } ?? "ClipGlance"
 let playerDependencies = disablePlayer ? [] : [playerDependency]
 let playerTargets: [Target.Dependency] = disablePlayer ? [] : [.product(name: playerProduct, package: playerPackage)]
 

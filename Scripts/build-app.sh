@@ -48,7 +48,7 @@ cp AppResources/Info.plist "$STAGED_APP/Contents/Info.plist"
 cp AppResources/AppIcon.icns AppResources/ASSET_NOTICES.md AppResources/Tabler-Icons-LICENSE.txt "$STAGED_APP/Contents/Resources/"
 cp LICENSE "$STAGED_APP/Contents/Resources/MP4Flow-LICENSE.txt"
 cp Vendor/MediaPlayback/LICENSE "$STAGED_APP/Contents/Resources/MediaPlayback-LICENSE.txt"
-KIT_SOURCE="${MP4FLOW_CLIPGLANCE_PATH:-${MP4FLOW_NEXTFRAMEPLAYER_PATH:-$SCRATCH_PATH/checkouts/NextFramePlayer}}"
+KIT_SOURCE="${MP4FLOW_CLIPGLANCE_PATH:-${MP4FLOW_NEXTFRAMEPLAYER_PATH:-$SCRATCH_PATH/checkouts/ClipGlance}}"
 python3 "$PROJECT_DIR/Scripts/build_contract.py" stage-kit "$PROJECT_DIR" "$KIT_SOURCE" "$STAGED_APP/Contents/Resources"
 KIT_BUNDLE=NextFramePlayer_NextFramePlayerKit.bundle
 if [[ -f "$STAGED_APP/Contents/Resources/ClipGlanceKit-build.json" ]]; then KIT_BUNDLE=ClipGlance_ClipGlanceKit.bundle; fi

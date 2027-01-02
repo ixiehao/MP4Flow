@@ -57,7 +57,7 @@ The historical 1.7.0 Build 35 source, optional engine and corresponding source r
 Cross-compiling Intel on Apple Silicon proves the binary can be built, not that it ran on physical Intel hardware. Rosetta execution, native hardware tests and old/new macOS acceptance are separate results. See [platform support and future macOS readiness](PLATFORMS.md). Preserve each matching dSYM outside disposable caches. `python3 -m unittest discover -s Scripts/tests -v` covers failure and concurrent-publication boundaries without touching installed apps.
 ## ClipGlanceKit and installer licenses
 
-The default SwiftPM build resolves the pinned public `NextFramePlayerKit` 0.x commit in `ClipGlanceKit.lock.json`. The new `MP4FLOW_CLIPGLANCE_PATH` override selects the renamed `ClipGlanceKit` module; the existing `MP4FLOW_NEXTFRAMEPLAYER_PATH` selects the older module.
+The default SwiftPM build resolves the pinned Native `ClipGlanceKit` 1.0.0 commit in `ClipGlanceKit.lock.json`. The `MP4FLOW_CLIPGLANCE_PATH` override selects `ClipGlanceKit`; the historical `MP4FLOW_NEXTFRAMEPLAYER_PATH` selects `NextFramePlayerKit`.
 A local checkout override for an installer must be a clean Git checkout of the
 same commit. The app builder copies the three frozen licenses (Kit,
 MediaPlayback, and Tabler) and records the Kit version, revision, and license
