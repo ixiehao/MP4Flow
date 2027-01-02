@@ -35,20 +35,21 @@ Run media regression after its documented dependencies are available. To create 
 
 The script creates a new native `.app` and refuses to replace existing output; select `MP4FLOW_ARCH=arm64` or `x86_64` and a new `APP_OUTPUT_PATH` when needed. It is not a test or a notarized release. See [native packaging](INSTALLER-BUILD.md).
 
-### Shared NextFramePlayerKit integration
+### Shared ClipGlanceKit integration
 
 The default SwiftPM build and both native CI architectures use
 [NextFramePlayerKit](https://github.com/ixiehao/NextFramePlayer), pinned to the frozen
 `Kit-v0.2.2` commit declared in `Package.swift`, `Package.resolved` and
-`NextFramePlayerKit.lock.json`. The app build verifies the selected checkout
+`ClipGlanceKit.lock.json` (still the verified historical 0.x `NextFramePlayerKit` revision). Publish the central Kit updater with support for both lock filenames before publishing the host transition. The app build verifies the selected checkout
 against the lock and includes its license and build identity.
 
-To test a different authorized checkout before updating the lock, use a separate
+The new local override selects `ClipGlanceKit` and takes precedence if both overrides are set. The historical local override and default remote revision still use the old module; the no-Kit switch overrides either. To test a different authorized checkout before updating the lock, use a separate
 SwiftPM scratch directory. Inspect the genuine editor regression, then update
 the dependency and lock together. For a legacy comparison build, explicitly
 disable the Kit; the default build and installers require it.
 
 ```sh
+MP4FLOW_CLIPGLANCE_PATH=/absolute/path/ClipGlance swift test --scratch-path .build/clipglance-tests --filter EditorPreviewTests
 MP4FLOW_NEXTFRAMEPLAYER_PATH=/absolute/path/NextFramePlayer swift test --scratch-path .build/nextframe-tests --filter EditorPreviewTests
 MP4FLOW_DISABLE_NEXTFRAMEPLAYER=1 swift test --scratch-path .build/legacy-tests --filter EditorPreviewTests
 ```

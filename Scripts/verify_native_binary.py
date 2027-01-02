@@ -2,12 +2,11 @@
 """Verify one native CPU slice, deployment target and matching crash symbols."""
 import argparse
 import hashlib
-import json
 from pathlib import Path
 import re
 import subprocess
 
-from build_contract import ARCHITECTURES, KIT_LICENSES, KIT_RECORD, MINIMUM_MACOS
+from build_contract import ARCHITECTURES, KIT_MODULES, MINIMUM_MACOS, kit_bundle_name, kit_license_paths, kit_record, kit_record_name
 
 
 def output(*args):
@@ -50,23 +49,25 @@ def verify(binary, architecture, symbols=None):
 
 def verify_kit_resources(app):
     resources = app / "Contents/Resources"
-    record = json.loads((resources / KIT_RECORD).read_text())
+    module, record = kit_record(resources)
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", record.get("version", "")) or not re.fullmatch(r"[0-9a-f]{40}", record.get("commit", "")):
-        raise ValueError("Invalid bundled NextFramePlayerKit provenance")
-    if set(record["licenses"]) != set(KIT_LICENSES):
+        raise ValueError("Invalid bundled Kit provenance")
+    if set(record["licenses"]) != set(kit_license_paths(module)):
         raise ValueError("The three frozen Kit licenses must be recorded")
     for name, digest in record["licenses"].items():
         if hashlib.sha256((resources / name).read_bytes()).hexdigest() != digest:
             raise ValueError(f"Bundled Kit license does not match frozen source: {name}")
-    kit_bundle = resources / "NextFramePlayer_NextFramePlayerKit.bundle"
+    kit_bundle = resources / kit_bundle_name(module)
+    if any((resources / kit_bundle_name(other)).exists() for other in KIT_MODULES if other != module):
+        raise ValueError("Unexpected resource bundle from another Kit module")
     tabs = list(kit_bundle.rglob("Tabler/LICENSE.txt"))
-    if len(tabs) != 1 or hashlib.sha256(tabs[0].read_bytes()).hexdigest() != record["licenses"]["NextFramePlayer-Tabler-LICENSE.txt"]:
+    if len(tabs) != 1 or hashlib.sha256(tabs[0].read_bytes()).hexdigest() != record["licenses"]["ClipGlance-Tabler-LICENSE.txt" if module == "ClipGlanceKit" else "NextFramePlayer-Tabler-LICENSE.txt"]:
         raise ValueError("Missing or mismatched Kit Tabler resource license")
     if not list(kit_bundle.rglob("Tabler/*.svg")):
-        raise ValueError("Missing NextFramePlayerKit resource bundle")
+        raise ValueError("Missing selected Kit resource bundle")
     symbols = output("xcrun", "nm", "-gU", str(app / "Contents/MacOS/MP4Flow"))
-    if not any("NextFramePlayerKit" in line and "PlaybackSession" in line for line in symbols.splitlines()):
-        raise ValueError("NextFramePlayerKit PlaybackSession is not linked")
+    if not any(module in line and "PlaybackSession" in line for line in symbols.splitlines()):
+        raise ValueError(f"{module} PlaybackSession is not linked")
 
 
 def verify_bundle(app, architecture, symbols=None, require_kit=False):
@@ -96,7 +97,7 @@ def verify_bundle(app, architecture, symbols=None, require_kit=False):
     if any(path.name in {"G0Runtime", "G0Distribution", "CompatibilityEngine.json"} or path.name.startswith("libmpv.")
            for path in app.rglob("*")):
         raise ValueError("MP4Flow installers require the lightweight native Kit without a bundled compatibility engine")
-    if require_kit or (resources / KIT_RECORD).is_file():
+    if require_kit or any((resources / kit_record_name(module)).is_file() for module in KIT_MODULES):
         verify_kit_resources(app)
     verify(app / "Contents/MacOS/MP4Flow", architecture, symbols)
 

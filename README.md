@@ -27,7 +27,7 @@
 | **Brighten Video** | Adjust brightness and gently lift shadows. Preview the result as you edit. |
 | **Light Denoise** | Reduce visible grain in dark scenes. Enable a light touch of noise reduction when needed. |
 
-[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) is a native macOS video player designed for frame-accurate browsing. Its NextFramePlayerKit 0.2.2 powers MP4Flow’s trim preview.
+[ClipGlance](https://github.com/ixiehao/ClipGlance) is a native macOS video player designed for frame-accurate browsing. Its NextFramePlayerKit 0.2.2 powers MP4Flow’s trim preview.
 
 In the queue, open **Edit Video** to crop or fix proportions. Use **Image Adjustments** for brightness and denoise. Click **Apply**, then **Start** to export.
 

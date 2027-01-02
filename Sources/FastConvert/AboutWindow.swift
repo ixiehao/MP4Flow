@@ -118,7 +118,11 @@ private struct AboutLicensesView: View {
                     license("MP4Flow · MIT", resource: "MP4Flow-LICENSE")
                     license("MediaPlayback · MIT", resource: "MediaPlayback-LICENSE")
                     license("Tabler Icons Outline · MIT", resource: "Tabler-Icons-LICENSE")
-                    if Bundle.main.url(forResource: "NextFramePlayerKit-build", withExtension: "json") != nil {
+                    if Bundle.main.url(forResource: "ClipGlanceKit-build", withExtension: "json") != nil {
+                        license("ClipGlanceKit · MIT", resource: "ClipGlance-LICENSE")
+                        license("ClipGlanceKit / MediaPlayback · MIT", resource: "ClipGlance-MediaPlayback-LICENSE")
+                        license("ClipGlanceKit / Tabler Icons · MIT", resource: "ClipGlance-Tabler-LICENSE")
+                    } else if Bundle.main.url(forResource: "NextFramePlayerKit-build", withExtension: "json") != nil {
                         license("NextFramePlayerKit · MIT", resource: "NextFramePlayer-LICENSE")
                         license("NextFramePlayerKit / MediaPlayback · MIT", resource: "NextFramePlayer-MediaPlayback-LICENSE")
                         license("NextFramePlayerKit / Tabler Icons · MIT", resource: "NextFramePlayer-Tabler-LICENSE")

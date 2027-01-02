@@ -27,7 +27,7 @@
 | **Éclaircir l’image** | Réglez la luminosité et éclaircissez les ombres en douceur, avec aperçu en direct. |
 | **Réduire le bruit** | Atténuez le grain dans les scènes sombres. Activez une réduction légère du bruit au besoin. |
 
-[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) est un lecteur vidéo natif pour macOS, conçu pour parcourir les images avec précision. Son NextFramePlayerKit 0.2.2 alimente l’aperçu de découpe de MP4Flow.
+[ClipGlance](https://github.com/ixiehao/ClipGlance) est un lecteur vidéo natif pour macOS, conçu pour parcourir les images avec précision. Son NextFramePlayerKit 0.2.2 alimente l’aperçu de découpe de MP4Flow.
 
 Dans la file, ouvrez **Modifier la vidéo** pour recadrer ou corriger le ratio. La luminosité et le bruit se règlent dans **Réglage de l’image**. Cliquez sur **Appliquer**, puis **Démarrer** pour exporter.
 

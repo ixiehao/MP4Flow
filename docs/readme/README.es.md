@@ -27,7 +27,7 @@
 | **Aclarar imagen** | Ajusta el brillo y aclara las sombras con suavidad. Mira el resultado mientras editas. |
 | **Reducir ruido** | Reduce el grano en escenas oscuras. Activa una reducción ligera de ruido cuando la necesites. |
 
-[NextFramePlayer](https://github.com/ixiehao/NextFramePlayer) es un reproductor de video nativo para macOS con navegación precisa por fotogramas. Su NextFramePlayerKit 0.2.2 proporciona la vista previa de corte de MP4Flow.
+[ClipGlance](https://github.com/ixiehao/ClipGlance) es un reproductor de video nativo para macOS con navegación precisa por fotogramas. Su NextFramePlayerKit 0.2.2 proporciona la vista previa de corte de MP4Flow.
 
 En la cola, abre **Editar video** para recortar o corregir la proporción. El brillo y el ruido se ajustan en **Ajustes de imagen**. Pulsa **Aplicar** y luego **Iniciar** para exportar.
 

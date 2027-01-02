@@ -22,6 +22,44 @@ KIT_LICENSES = {
 }
 
 
+LOCK_NAMES = ("ClipGlanceKit.lock.json", "NextFramePlayerKit.lock.json")
+KIT_MODULES = ("ClipGlanceKit", "NextFramePlayerKit")
+
+
+def kit_record_name(module):
+    return f"{module}-build.json"
+
+
+def kit_bundle_name(module):
+    return "ClipGlance_ClipGlanceKit.bundle" if module == "ClipGlanceKit" else "NextFramePlayer_NextFramePlayerKit.bundle"
+
+
+def kit_license_paths(module):
+    if module == "NextFramePlayerKit":
+        return KIT_LICENSES
+    return {"ClipGlance-LICENSE.txt": "LICENSE",
+            "ClipGlance-MediaPlayback-LICENSE.txt": "Vendor/MediaPlayback/LICENSE",
+            "ClipGlance-Tabler-LICENSE.txt": "Sources/ClipGlanceKit/Resources/Tabler/LICENSE.txt"}
+
+
+def kit_record(resources):
+    matches = [module for module in KIT_MODULES if (resources / kit_record_name(module)).is_file()]
+    if len(matches) != 1:
+        raise ValueError("Expected exactly one Kit build record")
+    module = matches[0]
+    record = json.loads((resources / kit_record_name(module)).read_text())
+    if record.get("module", "NextFramePlayerKit") != module:
+        raise ValueError("Kit build record does not identify the selected module")
+    return module, record
+
+
+def locked_kit(project):
+    matches = [Path(project) / name for name in LOCK_NAMES if (Path(project) / name).is_file()]
+    if len(matches) != 1:
+        raise ValueError("Expected exactly one canonical or historical Kit lock")
+    return json.loads(matches[0].read_text())
+
+
 def metadata(project):
     with (Path(project) / "AppResources/Info.plist").open("rb") as file:
         info = plistlib.load(file)
@@ -84,26 +122,32 @@ def stage_kit(project, kit_path, resources):
     """Record the pinned checkout and copy its three original licenses."""
     kit_path = Path(kit_path).resolve()
     resources = Path(resources)
-    lock = json.loads((Path(project) / "NextFramePlayerKit.lock.json").read_text())
+    lock = locked_kit(project)
+    modules = [name for name in KIT_MODULES if (kit_path / "Sources" / name / "Resources").is_dir()]
+    if len(modules) != 1:
+        raise ValueError("Frozen checkout must contain exactly one Kit module")
+    module = modules[0]
     version, revision = lock["kitVersion"], lock["kitCommit"]
     if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or not re.fullmatch(r"[0-9a-f]{40}", revision):
-        raise ValueError("Invalid NextFramePlayerKit version lock")
+        raise ValueError("Invalid Kit version lock")
     if command("git", "-C", str(kit_path), "rev-parse", "--show-toplevel") != str(kit_path):
-        raise ValueError("NextFramePlayerKit must be a standalone frozen Git checkout")
+        raise ValueError("Kit must be a standalone frozen Git checkout")
     if command("git", "-C", str(kit_path), "rev-parse", "HEAD") != revision:
-        raise ValueError("Resolved NextFramePlayerKit checkout does not match the lock")
+        raise ValueError("Resolved Kit checkout does not match the lock")
     if command("git", "-C", str(kit_path), "status", "--porcelain", "--untracked-files=all"):
-        raise ValueError("NextFramePlayerKit checkout must be clean")
+        raise ValueError("Kit checkout must be clean")
     licenses = {}
-    for name, relative in KIT_LICENSES.items():
+    for name, relative in kit_license_paths(module).items():
         source = kit_path / relative
         if not source.is_file() or source.is_symlink() or not source.stat().st_size:
-            raise ValueError(f"Missing frozen NextFramePlayerKit license: {relative}")
+            raise ValueError(f"Missing frozen {module} license: {relative}")
         data = source.read_bytes()
         (resources / name).write_bytes(data)
         licenses[name] = hashlib.sha256(data).hexdigest()
     record = {"version": version, "commit": revision, "licenses": licenses}
-    (resources / KIT_RECORD).write_text(json.dumps(record, indent=2) + "\n")
+    if module == "ClipGlanceKit":
+        record["module"] = module
+    (resources / kit_record_name(module)).write_text(json.dumps(record, indent=2) + "\n")
 
 
 def write_provenance(project, architecture, output, bundle=None, formal=False):
@@ -122,7 +166,8 @@ def write_provenance(project, architecture, output, bundle=None, formal=False):
         "signing": "Developer ID Application" if formal else "ad-hoc", "notarized": formal,
     }
     if bundle is not None:
-        record["nextframeplayer_kit"] = json.loads((Path(bundle) / "Contents/Resources" / KIT_RECORD).read_text())
+        module, kit = kit_record(Path(bundle) / "Contents/Resources")
+        record["clipglance_kit" if module == "ClipGlanceKit" else "nextframeplayer_kit"] = kit
     Path(output).write_text(json.dumps(record, indent=2) + "\n")
 
 

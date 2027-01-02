@@ -120,6 +120,44 @@ class BuildContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_contract.stage_kit(self.project, kit, output)
 
+    def test_renamed_kit_stage_validates_only_canonical_resources_and_record(self):
+        kit = self.root / "ClipGlance"
+        kit.mkdir()
+        subprocess.run(["git", "init", "-q", str(kit)], check=True, capture_output=True)
+        licenses = build_contract.kit_license_paths("ClipGlanceKit")
+        for relative in licenses.values():
+            source = kit / relative
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text(relative)
+        subprocess.run(["git", "-C", str(kit), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(kit), "-c", "user.name=QA", "-c",
+                        "user.email=qa@example.invalid", "commit", "-qm", "kit"], check=True)
+        revision = build_contract.command("git", "-C", str(kit), "rev-parse", "HEAD")
+        lock = self.project / "ClipGlanceKit.lock.json"
+        lock.write_text(json.dumps({"kitVersion": "1.0.0", "kitCommit": revision}))
+        app = self.root / "Example.app"
+        output = app / "Contents/Resources"
+        output.mkdir(parents=True)
+        build_contract.stage_kit(self.project, kit, output)
+        module, record = build_contract.kit_record(output)
+        self.assertEqual(module, "ClipGlanceKit")
+        self.assertEqual(record["commit"], revision)
+        self.assertFalse((output / "NextFramePlayerKit-build.json").exists())
+        for name, relative in licenses.items():
+            self.assertEqual((output / name).read_bytes(), (kit / relative).read_bytes())
+        tabler = output / "ClipGlance_ClipGlanceKit.bundle/Contents/Resources/Tabler"
+        tabler.mkdir(parents=True)
+        (tabler / "LICENSE.txt").write_bytes((kit / licenses["ClipGlance-Tabler-LICENSE.txt"]).read_bytes())
+        (tabler / "play.svg").write_text("<svg/>")
+        with mock.patch.object(verify_native_binary, "output", return_value="ClipGlanceKit PlaybackSession"):
+            verify_native_binary.verify_kit_resources(app)
+        (output / "NextFramePlayer_NextFramePlayerKit.bundle").mkdir()
+        with self.assertRaisesRegex(ValueError, "Unexpected resource bundle"):
+            verify_native_binary.verify_kit_resources(app)
+        (self.project / "NextFramePlayerKit.lock.json").write_bytes(lock.read_bytes())
+        with self.assertRaisesRegex(ValueError, "exactly one"):
+            build_contract.stage_kit(self.project, kit, output)
+
     @unittest.skipUnless(sys.platform == "darwin", "Darwin exclusive rename contract")
     def test_exclusive_publication_moves_verified_staging_on_same_volume(self):
         staging_parent = self.project / ".staging"
